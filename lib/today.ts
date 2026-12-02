@@ -41,6 +41,20 @@ export function daylightLine(now: Date): string {
   return `${base} · The sun is down`;
 }
 
+/** Sun times for the daylight tile: clock strings, what is left, and how far through the day the sun is (0 to 1). */
+export function daylightParts(now: Date): { sunrise: string; sunset: string; left: string; fraction: number } {
+  const sun = sunTimes(now, VALLEY.lat, VALLEY.lon, utcOffsetHours(now, ZONE));
+  const total = sun.sunset.getTime() - sun.sunrise.getTime();
+  const fraction = total > 0 ? Math.min(1, Math.max(0, (now.getTime() - sun.sunrise.getTime()) / total)) : 0;
+  const left =
+    now < sun.sunrise
+      ? `Sun is up in ${span(sun.sunrise.getTime() - now.getTime())}`
+      : now < sun.sunset
+        ? `${span(sun.sunset.getTime() - now.getTime())} left`
+        : 'The sun is down';
+  return { sunrise: clock(sun.sunrise), sunset: clock(sun.sunset), left, fraction };
+}
+
 /** Highest number in a forecast wind string such as "5 to 15 mph". */
 export function windFromText(text: string): number | null {
   const nums = (text.match(/\d+/g) ?? []).map(Number);
