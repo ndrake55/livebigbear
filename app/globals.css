@@ -227,3 +227,51 @@ select.signup-input { width: 100%; appearance: auto; }
 .sponsor-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .sponsor-row { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 16px; background: var(--card); border-radius: 16px; text-decoration: none; color: var(--ink); }
 .sponsor-mark { width: 44px; height: 44px; border-radius: 12px; background: #0a0d26; display: flex; align-items: center; justify-content: center; flex: none; }
+
+/* Home screen: mountain header and tiles */
+.shell-home { padding-top: 0; gap: 14px; }
+.hero { position: relative; margin: 0 -20px; background: #0d1b2a; color: #fff; overflow: hidden; border-radius: 0 0 24px 24px; }
+.hero-art { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 230px; display: block; }
+.hero-body { position: relative; padding: 20px 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+.hero .checked { color: #b9c7d6; }
+.hero .chip { background: rgba(13, 27, 42, 0.55); border-color: #4a6583; color: #fff; }
+.hero .chip-on { background: #fff; border-color: #fff; color: var(--ink); }
+.hero-now { display: flex; flex-direction: column; gap: 2px; }
+.hero-label { font-size: 13px; font-weight: 600; color: #b9c7d6; }
+.hero-temp { font-size: 88px; font-weight: 800; line-height: 1; letter-spacing: -3px; }
+.hero-text { font-size: 17px; font-weight: 500; }
+.hero-verdict { display: flex; align-items: center; gap: 12px; border-radius: 18px; padding: 16px 18px; text-decoration: none; }
+.hero-verdict-text { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.hero-verdict h1 { margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -0.5px; }
+.hero-chev { font-size: 26px; font-weight: 600; }
+.hero-open { background: #d3ecef; color: #0a4650; }
+.hero-chains { background: #f6c453; color: #12202e; }
+.hero-closed { background: #5a1220; color: #fff; }
+.hero-unknown { background: #e3e8ee; color: #2f3f4f; }
+.bento { background: var(--card); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; text-decoration: none; }
+.bento-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.bento-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.bento-head h2 { margin: 0; }
+.bento-head a { font-size: 13px; font-weight: 600; color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+.bento-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.bento-value { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
+.bento-note { font-size: 13px; color: var(--muted); }
+.bento-strong { font-size: 15px; font-weight: 700; }
+.bento-art { margin-top: 8px; max-width: 100%; }
+.road-rows { display: flex; flex-direction: column; }
+.road-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.road-row .row-text { flex: 1; }
+.road-dot { width: 10px; height: 10px; border-radius: 5px; flex: none; background: #9aa8b6; }
+.dot-open { background: #1c7c54; }
+.dot-r1, .dot-r2, .dot-r3 { background: #d98a1c; }
+.dot-closed { background: #b42318; }
+.cam { background: var(--card); border-radius: 20px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.cam-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #22344a; }
+.cam-frame iframe, .cam-play, .cam-play img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cam-play { padding: 0; background: none; cursor: pointer; }
+.cam-play img { object-fit: cover; }
+.cam-button { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 32px; background: rgba(13, 27, 42, 0.75); display: flex; align-items: center; justify-content: center; }
+.cam-live { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 6px; background: rgba(13, 27, 42, 0.8); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 20px; pointer-events: none; }
+.cam-dot { width: 8px; height: 8px; border-radius: 4px; background: #ff5a4f; }
+.cam-text { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 4px; }
+.cam-more { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }

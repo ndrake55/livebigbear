@@ -84,3 +84,61 @@ export function WeatherSection({ weather, place }: { weather: Weather; place: st
     </section>
   );
 }
+
+/** The handful of "right now" figures the home screen shows, taken from the freshest source. */
+export function readNow(weather: Weather): { temp: number | null; text: string; wind: string; snow: { value: string; note: string }; measured: boolean } | null {
+  if (!weather.ok) return null;
+  const obs = isFresh(weather.observation, new Date()) ? weather.observation : null;
+  const first = weather.periods[0];
+  return {
+    temp: obs?.tempF ?? first?.temperature ?? null,
+    text: obs?.text || first?.short || '',
+    wind: obs?.windMph != null ? (obs.windMph === 0 ? 'Calm' : `Wind ${obs.windMph} mph`) : first?.wind ? `Wind ${first.wind.replace(/\s+[A-Z]{1,3}$/, '')}` : '',
+    snow: snowText(weather.snow24hIn),
+    measured: Boolean(obs),
+  };
+}
+
+/** Weather warnings, shown near the top of the home screen. */
+export function WeatherAlerts({ weather }: { weather: Weather }) {
+  if (!weather.ok || weather.alerts.length === 0) return null;
+  return (
+    <div>
+      {weather.alerts.map((a, i) => (
+        <div key={i} className="alert">
+          <strong>{a.event}</strong>
+          {a.headline && <span>{a.headline}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The next few forecast periods as a list. */
+export function ForecastList({ weather, place }: { weather: Weather; place: string }) {
+  return (
+    <section>
+      <h2>Forecast, {place}</h2>
+      <div className="list">
+        {!weather.ok && (
+          <div className="row row-static">
+            <span className="row-text">
+              <span className="row-name">Weather unavailable</span>
+              <span className="row-sub">The National Weather Service is not responding right now.</span>
+            </span>
+          </div>
+        )}
+        {weather.ok &&
+          weather.periods.slice(0, 4).map((p, i) => (
+            <div key={i} className="row row-static">
+              <span className="row-text">
+                <span className="row-name">{p.name}</span>
+                <span className="row-sub">{p.short}</span>
+              </span>
+              <span className="temp">{p.temperature === null ? '' : `${p.isDaytime ? 'High' : 'Low'} ${p.temperature}°`}</span>
+            </div>
+          ))}
+      </div>
+    </section>
+  );
+}
