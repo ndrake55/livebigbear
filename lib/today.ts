@@ -1,6 +1,7 @@
 import type { Air } from './air';
 import type { RouteSummary } from './caltrans';
 import { isChains } from './status';
+import { type Phase, phaseFrom } from './scene';
 import { sunTimes, utcOffsetHours } from './sun';
 import { isFresh, type Weather } from './weather';
 
@@ -42,7 +43,7 @@ export function daylightLine(now: Date): string {
 }
 
 /** Sun times for the daylight tile: clock strings, what is left, and how far through the day the sun is (0 to 1). */
-export function daylightParts(now: Date): { sunrise: string; sunset: string; left: string; fraction: number } {
+export function daylightParts(now: Date): { sunrise: string; sunset: string; left: string; fraction: number; phase: Phase } {
   const sun = sunTimes(now, VALLEY.lat, VALLEY.lon, utcOffsetHours(now, ZONE));
   const total = sun.sunset.getTime() - sun.sunrise.getTime();
   const fraction = total > 0 ? Math.min(1, Math.max(0, (now.getTime() - sun.sunrise.getTime()) / total)) : 0;
@@ -52,7 +53,7 @@ export function daylightParts(now: Date): { sunrise: string; sunset: string; lef
       : now < sun.sunset
         ? `${span(sun.sunset.getTime() - now.getTime())} left`
         : 'The sun is down';
-  return { sunrise: clock(sun.sunrise), sunset: clock(sun.sunset), left, fraction };
+  return { sunrise: clock(sun.sunrise), sunset: clock(sun.sunset), left, fraction, phase: phaseFrom(now, sun.sunrise, sun.sunset) };
 }
 
 /** Highest number in a forecast wind string such as "5 to 15 mph". */
