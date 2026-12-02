@@ -14,11 +14,13 @@ import { InstallLink } from './install-hint';
 import { SignupForm } from './signup-form';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from './sponsor-row';
+import { paletteFor, parseScene, skyFrom } from '@/lib/scene';
+import { HeroArt } from './hero-art';
 import { LiveCam } from './live-cam';
 import { ForecastList, readNow, WeatherAlerts } from './weather-section';
 
 /** The home screen. With `picked`, the weather and wording are for that community. */
-export async function HomeView({ demo, picked }: { demo?: string; picked?: Community }) {
+export async function HomeView({ demo, picked, scene }: { demo?: string; picked?: Community; scene?: string }) {
   const community = picked ?? COMMUNITIES[0];
   const [snap, weather, fireData, air, lake] = await Promise.all([
     loadSnapshot(demo),
@@ -41,6 +43,8 @@ export async function HomeView({ demo, picked }: { demo?: string; picked?: Commu
   const levels = snap.routes.map((r) => r.level);
   const mood = levels.includes('closed') ? 'closed' : levels.some(isChains) ? 'chains' : levels.every((l) => l === 'unknown') ? 'unknown' : 'open';
   const place = picked ? picked.name : 'Big Bear';
+  // The header artwork follows the real hour and weather. `scene` (such as "dusk-snow") previews one look.
+  const look = parseScene(scene) ?? { phase: sun.phase, sky: skyFrom(now?.text) };
   const cam = EXTRA_CAMERAS.find((c) => c.id === 'veterans-park' && c.kind === 'youtube');
   // The sun's place on the daylight arc: a half circle from sunrise on the left to sunset on the right.
   const angle = Math.PI * (1 - sun.fraction);
@@ -50,18 +54,8 @@ export async function HomeView({ demo, picked }: { demo?: string; picked?: Commu
 
   return (
     <div className="shell shell-home">
-      <header className="hero">
-        <svg className="hero-art" aria-hidden="true" viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">
-          <circle cx="40" cy="20" r="2" fill="#dfe8f0" />
-          <circle cx="120" cy="50" r="1.5" fill="#dfe8f0" />
-          <circle cx="300" cy="14" r="2" fill="#dfe8f0" />
-          <circle cx="350" cy="60" r="1.5" fill="#dfe8f0" />
-          <circle cx="210" cy="30" r="1.5" fill="#dfe8f0" />
-          <path d="M0 150 70 80l50 46 60-86 70 90 50-44 90 70v114H0z" fill="#1a2f47" />
-          <path d="M180 40l22 28-12-6-10 10-11-12zM70 80l18 17-11-3-9 8-9-9z" fill="#e8eef4" />
-          <path d="M0 190 90 130l70 50 80-70 150 90v30H0z" fill="#24405e" />
-          <path d="M0 230v-22l24-34 22 34 20-30 22 30 26-38 24 38 22-28 22 28 24-36 26 36 22-30 22 30 24-34 24 34 26-30 20 30v22z" fill="#0f2233" />
-        </svg>
+      <header className="hero" style={{ background: paletteFor(look.phase, look.sky).sky }}>
+        <HeroArt phase={look.phase} sky={look.sky} />
         <div className="hero-body">
           <div className="top">
             <Link href="/" className="brand">
