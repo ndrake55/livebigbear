@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../sponsor-row';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/explore' },
@@ -42,6 +44,8 @@ export default function ExplorePage() {
           </Link>
         ))}
       </div>
+      <SponsorRow sponsor={SPONSORS.explore} />
+
       <p className="note">
         <Link href="/about">About Live Big Bear</Link>: who runs it and where the data comes from.
       </p>

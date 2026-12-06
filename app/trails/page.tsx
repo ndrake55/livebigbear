@@ -5,6 +5,8 @@ import { buildToday } from '@/lib/today';
 import { popularity, ratingsFor, ratingText } from '@/lib/ratings';
 import { getTrails, USE_LABEL, type TrailUse } from '@/lib/trails';
 import { getWeather } from '@/lib/weather';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../sponsor-row';
 
 export const revalidate = 1800;
 
@@ -180,6 +182,8 @@ export default async function TrailsPage({ searchParams }: { searchParams: Promi
           Show only trails within {NEAR_MILES} miles
         </Link>
       )}
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <p className="note">
         Most popular starts from our own ranking of the best-known trails and shifts as visitors rate them. Open

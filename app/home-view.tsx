@@ -157,6 +157,8 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </div>
       </section>
 
+      <SponsorRow sponsor={SPONSORS.home} />
+
       {snowOn && (
         <section id="snowpack" className="bento">
           <div className="bento-head">
@@ -283,8 +285,6 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
 
       <ForecastList weather={weather} place={picked ? picked.name : 'whole valley'} />
       {now?.measured && <p className="note">Temperature and wind measured at Big Bear Airport.</p>}
-
-      <SponsorRow sponsor={SPONSORS.home} />
 
       {alertsOn() && (
         <section className="card">

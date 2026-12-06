@@ -8,6 +8,8 @@ import { ratingFor } from '@/lib/ratings';
 import { crumbs, jsonLd, placeLd, SITE } from '@/lib/site';
 import { PlaceMap } from '../../place-map';
 import { RateStars } from '../../rate-stars';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../../sponsor-row';
 
 export const revalidate = 1800;
 
@@ -92,6 +94,8 @@ export default async function CampgroundPage({ params }: Props) {
       </a>
 
       <RateStars item={`camp:${camp.slug}`} what="campground" />
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <p className="note">
         This page does not show whether the campground is open for the season or has sites free; Recreation.gov

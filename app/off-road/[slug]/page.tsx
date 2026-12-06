@@ -8,6 +8,8 @@ import { ratingFor } from '@/lib/ratings';
 import { crumbs, jsonLd, placeLd } from '@/lib/site';
 import { PlaceMap } from '../../place-map';
 import { RateStars } from '../../rate-stars';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../../sponsor-row';
 
 export const revalidate = 1800;
 
@@ -117,6 +119,8 @@ export default async function OffRoadRoutePage({ params }: Props) {
       )}
 
       <RateStars item={`offroad:${route.slug}`} what="route" />
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <p className="note">
         Directions open in your map app. A route that
