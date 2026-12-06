@@ -112,6 +112,8 @@ export function stormMail(
   roads: string[] = [],
   /** For snow and warning emails: what the email is about. */
   about?: { inches?: number; alert?: WeatherAlert },
+  /** For the morning summary: a ready-made line on snow on the ground, such as "Snow on the ground: in town 4 in, up high 14 in". */
+  ground = '',
 ): Mail {
   const site = siteUrl();
   const v = verdict(routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level })), APPROACHES);
@@ -146,7 +148,7 @@ export function stormMail(
     weather?.ok && weather.snow24hIn !== null && weather.snow24hIn >= 0.1 ? `Snow forecast for the next 24 hours: ${weather.snow24hIn} inches.` : '';
   const alert = weather?.ok && weather.alerts[0] ? `${weather.alerts[0].event} in effect.` : '';
   // A snow or warning email already says its own news in the headline.
-  const extra = [kind === 'warning' ? '' : alert, kind === 'snow' ? '' : snow].filter(Boolean).join(' ');
+  const extra = [kind === 'warning' ? '' : alert, kind === 'snow' ? '' : snow, kind === 'morning' && ground ? `${ground}.` : ''].filter(Boolean).join(' ');
 
   const text = [
     opening,
@@ -261,6 +263,8 @@ export async function runStormEmails(
   weather: Weather | null,
   now: Date,
   send: (mail: Mail) => Promise<void> = sendMail,
+  /** A line on snow on the ground for the morning summary, or '' to leave it out. */
+  ground = '',
 ): Promise<SendResult> {
   if (process.env.STORM_EMAILS === 'off') return { sent: 0, failed: 0, skipped: 'Storm emails are switched off.' };
   const p = plan(routes, newlyChanged, now);
@@ -287,7 +291,7 @@ export async function runStormEmails(
     const roadKind = p.kind;
     const about = (p.kind === 'closure' ? p.closed : affected(routes)).map((r) => r.def.id);
     const people = everyone.filter((s) => wants(s.prefs, roadKind, about, date, weekday, p.kind === 'morning' ? p.hour : undefined));
-    add(await deliver(p.key, roadKind, people, (s, unsub, one, manage) => stormMail(s.email, roadKind, routes, weather, now, unsub, one, manage, s.prefs.roads), now, send));
+    add(await deliver(p.key, roadKind, people, (s, unsub, one, manage) => stormMail(s.email, roadKind, routes, weather, now, unsub, one, manage, s.prefs.roads, undefined, ground), now, send));
   }
 
   for (const w of wx) {
