@@ -11,6 +11,7 @@ import { runProbes } from '@/lib/probes';
 import { getTrails } from '@/lib/trails';
 import { getOffRoad } from '@/lib/offroad';
 import { getLake } from '@/lib/lake';
+import { getSnowReport } from '@/lib/snow-report';
 import { getListed } from '@/lib/trailheads';
 import storedLines from '@/lib/road-lines.json';
 import { plan, recentSends, weatherPlans } from '@/lib/storm-mail';
@@ -28,7 +29,7 @@ export const metadata: Metadata = { title: 'Data check', robots: { index: false 
 
 /** Plain diagnostic page: is the Caltrans feed answering, and which points land on which route? */
 export default async function StatusPage() {
-  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, listed, roadLines] = await Promise.all([
+  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, runs, listed, roadLines] = await Promise.all([
     getSnapshot(),
     getWeather(COMMUNITIES[0]),
     getCameras(),
@@ -39,6 +40,7 @@ export default async function StatusPage() {
     getTrails(),
     getOffRoad(),
     getLake(),
+    getSnowReport(),
     getListed(),
     Promise.resolve({ ok: Object.keys(storedLines).length > 0, text: `Stored in the app: ${Object.entries(storedLines).map(([k, v]) => `${k} ${(v as unknown[]).length} pieces`).join(', ')}` }),
   ]);
@@ -187,6 +189,13 @@ export default async function StatusPage() {
             <span className="row-sub">{lake.ok ? `Water ${lake.tempF ?? '?'}°F, ${lake.downFt ?? '?'} ft down, ${lake.ramps.map((r) => `${r.name} ${r.open ? 'open' : 'closed'}`).join(', ') || 'no ramps found'}` : lake.error}</span>
           </span>
           <span className={`tag ${lake.ok ? 'tag-open' : 'tag-closed'}`}>{lake.ok ? 'Working' : 'Problem'}</span>
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Resort snow report (on the runs)</span>
+            <span className="row-sub">{runs.steps.join(' | ') || 'Nothing tried yet.'}</span>
+          </span>
+          <span className={`tag ${runs.ok ? 'tag-open' : 'tag-unknown'}`}>{runs.ok ? 'Working' : 'Not found yet'}</span>
         </div>
         <div className="row">
           <span className="row-text">

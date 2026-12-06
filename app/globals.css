@@ -279,3 +279,5 @@ select.signup-input { width: 100%; appearance: auto; }
 .cam-dot { width: 8px; height: 8px; border-radius: 4px; background: #ff5a4f; }
 .cam-text { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 4px; }
 .cam-more { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.hero-runs { align-self: flex-start; margin-top: 8px; min-height: 36px; display: inline-flex; align-items: center; background: rgba(13, 27, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 18px; padding: 0 12px; font-size: 14px; font-weight: 600; color: #fff; text-decoration: none; }
+.runs-depth { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
