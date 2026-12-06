@@ -4,12 +4,13 @@ import { summarize } from '@/lib/caltrans';
 import { STORM_SAMPLE } from '@/lib/sample';
 import { stormMail } from '@/lib/storm-mail';
 import { STORM_WEATHER } from '@/lib/weather';
+import { snowpackLine, STORM_SNOWPACK } from '@/lib/snowpack';
 
 export const metadata: Metadata = { title: 'Sample storm-day email', robots: { index: false } };
 
 /** Shows what a storm-day email looks like, using made-up storm data. */
 export default function SampleEmailPage() {
-  const mail = stormMail('you@example.com', 'morning', summarize([...STORM_SAMPLE]), STORM_WEATHER, new Date(), '#', '#');
+  const mail = stormMail('you@example.com', 'morning', summarize([...STORM_SAMPLE]), STORM_WEATHER, new Date(), '#', '#', '', [], undefined, snowpackLine(STORM_SNOWPACK));
   return (
     <div className="shell">
       <Link href="/alerts" className="back">

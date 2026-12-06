@@ -279,3 +279,14 @@ describe('choosing when the morning summary arrives', () => {
     expect(normalizePrefs({ morningHour: '8' }).morningHour).toBe(8);
   });
 });
+
+describe('snow on the ground in the morning summary', () => {
+  const ground = 'Snow on the ground: in town 4 in, up high 14 in';
+  it('adds the line to the morning email only, and leaves it out when there is none', () => {
+    const morningMail = stormMail('a@example.com', 'morning', storm, STORM_WEATHER, morning, '#', '#', '', [], undefined, ground);
+    expect(morningMail.text).toContain(`${ground}.`);
+    expect(morningMail.html).toContain(ground);
+    expect(stormMail('a@example.com', 'closure', storm, STORM_WEATHER, morning, '#', '#', '', [], undefined, ground).text).not.toContain('Snow on the ground');
+    expect(stormMail('a@example.com', 'morning', storm, STORM_WEATHER, morning, '#', '#').text).not.toContain('Snow on the ground');
+  });
+});

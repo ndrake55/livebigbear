@@ -7,6 +7,8 @@ import { runStormEmails } from '@/lib/storm-mail';
 import { ensureEmailTables, purgeStale } from '@/lib/subscribers';
 import { runMorningTexts, runTextAlerts, textsOn } from '@/lib/text-plan';
 import { getWeather } from '@/lib/weather';
+import { showSnow } from '@/lib/ski';
+import { getSnowpack, snowpackLine } from '@/lib/snowpack';
 
 export const maxDuration = 60;
 
@@ -33,7 +35,12 @@ export async function GET(request: Request) {
     if (isMailConfigured()) {
       try {
         const weather = await getWeather(COMMUNITIES[0]).catch(() => null);
-        email = await runStormEmails(snap.routes, changed, weather, new Date());
+        // Snow on the ground goes in the morning summary when there is something to say. It is
+        // an extra, so a failure here never holds up the email.
+        const rightNow = new Date();
+        const pack = await getSnowpack().catch(() => null);
+        const ground = pack && showSnow(pack, rightNow) ? snowpackLine(pack) : '';
+        email = await runStormEmails(snap.routes, changed, weather, rightNow, undefined, ground);
       } catch (e) {
         email = { error: e instanceof Error ? e.message : 'email error' };
       }
