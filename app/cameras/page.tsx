@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getCameras, type Camera } from '@/lib/cameras';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../sponsor-row';
 
 export const revalidate = 300;
 
@@ -80,6 +82,8 @@ export default async function CamerasPage() {
           </section>
         );
       })}
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <p className="note">
         Cameras belong to their owners and can go offline without notice. See where each one is on the{' '}

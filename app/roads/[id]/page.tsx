@@ -8,6 +8,8 @@ import { LEVEL_COLOR, loadMapData } from '@/lib/mapdata';
 import { crumbs, jsonLd } from '@/lib/site';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { MapView } from '../../map/map-view';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../../sponsor-row';
 
 export const revalidate = 120;
 
@@ -129,6 +131,8 @@ export default async function RoutePage({ params, searchParams }: Props) {
           </div>
         </section>
       )}
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <footer className="foot">
         Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getOffRoad } from '@/lib/offroad';
 import { popularity, ratingsFor, ratingText } from '@/lib/ratings';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../sponsor-row';
 
 const SORTS = [
   { key: 'popular', label: 'Most popular' },
@@ -78,6 +80,8 @@ export default async function OffRoadPage({ searchParams }: { searchParams: Prom
           ))}
         </div>
       )}
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <p className="note">
         Most popular starts from our own ranking of the best-known routes and shifts as visitors rate them. Open a

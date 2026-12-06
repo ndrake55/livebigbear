@@ -8,12 +8,22 @@ export interface Sponsor {
   url: string;
 }
 
-/** The ad shown in each spot. An empty spot shows nothing at all. */
-export const SPONSORS: Record<'home', Sponsor | null> = {
-  home: {
-    id: 'somebody-cards',
-    name: 'Somebody.Cards',
-    line: 'One tap shares your number, site and socials.',
-    url: 'https://somebody.cards/?utm_source=livebigbear&utm_medium=sponsor&utm_campaign=home',
-  },
+const somebody = (line: string, campaign: string): Sponsor => ({
+  id: 'somebody-cards',
+  name: 'Somebody.Cards',
+  line,
+  url: `https://somebody.cards/?utm_source=livebigbear&utm_medium=sponsor&utm_campaign=${campaign}`,
+});
+
+/**
+ * The ad shown in each spot. An empty spot shows nothing at all.
+ * - home: the home screen and community pages
+ * - explore: the Explore page, aimed at local businesses
+ * - pages: every other public page (roads, trails, off-road, lake, cameras, camping)
+ * The Alerts pages, the map, and the Terms and Privacy pages carry no ads.
+ */
+export const SPONSORS: Record<'home' | 'explore' | 'pages', Sponsor | null> = {
+  home: somebody('One tap shares your number, site and socials.', 'home'),
+  explore: somebody('Run a business in Big Bear? Share it with one tap of a card.', 'explore'),
+  pages: somebody('One tap shares your number, site and socials.', 'pages'),
 };

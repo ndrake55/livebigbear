@@ -6,6 +6,8 @@ import { getLake, RAMPS, waterNote } from '@/lib/lake';
 import { buildToday } from '@/lib/today';
 import { getWeather } from '@/lib/weather';
 import { PlaceMap } from '../place-map';
+import { SPONSORS } from '@/lib/sponsors';
+import { SponsorRow } from '../sponsor-row';
 
 export const revalidate = 1800;
 
@@ -95,6 +97,8 @@ export default async function LakePage() {
           })}
         </div>
       </section>
+
+      <SponsorRow sponsor={SPONSORS.pages} />
 
       <p className="note">
         Lake figures are read from the Big Bear Municipal Water District, which manages the lake, and are checked
