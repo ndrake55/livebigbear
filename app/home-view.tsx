@@ -4,6 +4,7 @@ import { APPROACHES } from '@/lib/routes';
 import { isChains, LABEL, verdict } from '@/lib/status';
 import { EXTRA_CAMERAS } from '@/lib/cameras';
 import { getLake } from '@/lib/lake';
+import { isSkiSeason, RESORT_REPORT_URL, showSnow, snowmaking } from '@/lib/ski';
 import { depthText, getSnowpack, SNOWPACK_SOURCE_URL, snowpackLine, STORM_SNOWPACK } from '@/lib/snowpack';
 import { getAir } from '@/lib/air';
 import { describeFire, getFires, SAMPLE_FIRE } from '@/lib/fires';
@@ -31,7 +32,13 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
     getLake(),
     demo === 'storm' ? Promise.resolve(STORM_SNOWPACK) : getSnowpack(),
   ]);
-  const packLine = snowpackLine(pack, community.slug);
+  const rightNow = new Date();
+  // Snow figures show all winter, and outside winter only when there is snow to report.
+  const snowOn = showSnow(pack, rightNow);
+  const packLine = snowOn ? snowpackLine(pack, community.slug) : '';
+  const skiOn = isSkiSeason(rightNow);
+  const guns = weather.ok ? snowmaking(weather.periods) : null;
+  const ridge = (id: string) => pack.spots.find((p) => p.id === id);
   const today = buildToday(snap.routes, weather, new Date(), air);
   const fires = fireData.fires;
   const href = (slug?: string) => `/${slug ?? ''}${demo === 'storm' ? '?demo=storm' : ''}`;
@@ -150,7 +157,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </div>
       </section>
 
-      {pack.ok && (
+      {snowOn && (
         <section id="snowpack" className="bento">
           <div className="bento-head">
             <h2>Snow on the ground</h2>
@@ -172,6 +179,46 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
           <p className="note">
             Natural snow depth, estimated by the National Weather Service for the area around each spot and updated through the day. It is
             not the depth on the ski runs, where the resorts also make snow.
+          </p>
+        </section>
+      )}
+
+      {skiOn && (
+        <section id="ski" className="bento">
+          <div className="bento-head">
+            <h2>Ski resorts</h2>
+            <Link href="/cameras">Slope cameras</Link>
+          </div>
+          <div className="road-rows">
+            {guns && (
+              <div className="road-row">
+                <span className="row-text">
+                  <span className="row-name">Snowmaking weather</span>
+                  <span className="row-sub">{guns.detail}</span>
+                </span>
+                <span className={`tag today-${guns.rating}`}>{guns.label}</span>
+              </div>
+            )}
+            {pack.ok &&
+              [
+                ['snow-summit-top', 'Natural snow above Snow Summit'],
+                ['bear-mountain-top', 'Natural snow above Bear Mountain'],
+              ].map(([id, label]) => (
+                <div key={id} className="road-row">
+                  <span className="row-text">
+                    <span className="row-name">{label}</span>
+                    <span className="row-sub">{ridge(id)?.note}</span>
+                  </span>
+                  <span className="runs-depth">{depthText(ridge(id)?.inches ?? null)}</span>
+                </div>
+              ))}
+          </div>
+          <a className="button button-full" href={RESORT_REPORT_URL} target="_blank" rel="noopener noreferrer" style={{ marginTop: 12, textAlign: 'center', padding: '8px 14px' }}>
+            Resort snow report: lifts, trails and run depth
+          </a>
+          <p className="note">
+            Snow Summit, Bear Mountain and Snow Valley publish their own report. The snowmaking line is our rule of thumb from the forecast,
+            not the resorts’ plans.
           </p>
         </section>
       )}
