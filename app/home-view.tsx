@@ -4,6 +4,7 @@ import { APPROACHES } from '@/lib/routes';
 import { isChains, LABEL, verdict } from '@/lib/status';
 import { EXTRA_CAMERAS } from '@/lib/cameras';
 import { getLake } from '@/lib/lake';
+import { getSnowReport, RESORT_REPORT_URL, snowLine, STORM_RUNS } from '@/lib/snow-report';
 import { getAir } from '@/lib/air';
 import { describeFire, getFires, SAMPLE_FIRE } from '@/lib/fires';
 import { buildToday, daylightParts } from '@/lib/today';
@@ -22,13 +23,15 @@ import { ForecastList, readNow, WeatherAlerts } from './weather-section';
 /** The home screen. With `picked`, the weather and wording are for that community. */
 export async function HomeView({ demo, picked, scene }: { demo?: string; picked?: Community; scene?: string }) {
   const community = picked ?? COMMUNITIES[0];
-  const [snap, weather, fireData, air, lake] = await Promise.all([
+  const [snap, weather, fireData, air, lake, runs] = await Promise.all([
     loadSnapshot(demo),
     demo === 'storm' ? Promise.resolve(STORM_WEATHER) : getWeather(community),
     demo === 'storm' ? Promise.resolve({ ok: true, fires: [SAMPLE_FIRE] }) : getFires(),
     getAir(),
     getLake(),
+    demo === 'storm' ? Promise.resolve(STORM_RUNS) : getSnowReport(),
   ]);
+  const runsLine = runs.ok ? snowLine(runs) : '';
   const today = buildToday(snap.routes, weather, new Date(), air);
   const fires = fireData.fires;
   const href = (slug?: string) => `/${slug ?? ''}${demo === 'storm' ? '?demo=storm' : ''}`;
@@ -86,6 +89,11 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
             <span className="hero-text">
               {now ? [now.text, now.wind].filter(Boolean).join(' · ') || 'Weather on the way' : 'Weather is not responding right now.'}
             </span>
+            {runsLine && (
+              <a href="#runs" className="hero-runs">
+                {runsLine}
+              </a>
+            )}
           </div>
 
           <a href="#roads" className={`hero-verdict hero-${mood}`}>
@@ -141,6 +149,40 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
           ))}
         </div>
       </section>
+
+      {runs.ok && (
+        <section id="runs" className="bento">
+          <div className="bento-head">
+            <h2>On the runs</h2>
+            <a href={RESORT_REPORT_URL} target="_blank" rel="noopener noreferrer">
+              Resort report
+            </a>
+          </div>
+          <div className="road-rows">
+            {runs.mountains.map((m) => (
+              <div key={m.name} className="road-row">
+                <span className="row-text">
+                  <span className="row-name">{m.name}</span>
+                  <span className="row-sub">
+                    {[
+                      m.liftsOpen !== null && m.lifts !== null ? `${m.liftsOpen} of ${m.lifts} lifts` : '',
+                      m.trailsOpen !== null && m.trails !== null ? `${m.trailsOpen} of ${m.trails} trails` : '',
+                      m.new24In ? `${m.new24In} in new` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'No report yet'}
+                  </span>
+                </span>
+                <span className="runs-depth">{m.baseIn === null ? 'n/a' : `${m.baseIn} in`}</span>
+              </div>
+            ))}
+          </div>
+          <p className="note">
+            Snow depth on the runs, as reported by Big Bear Mountain Resort{runs.updated ? ` (${runs.updated})` : ''}. Much of it is machine-made,
+            so it is not the natural snowpack.
+          </p>
+        </section>
+      )}
 
       <div className="bento-pair">
         <div className="bento">
