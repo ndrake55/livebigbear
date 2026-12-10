@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
+import { AlertPrompt } from '../alert-prompt';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/explore' },
@@ -49,6 +50,7 @@ export default function ExplorePage() {
       <p className="note">
         <Link href="/about">About Live Big Bear</Link>: who runs it and where the data comes from.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

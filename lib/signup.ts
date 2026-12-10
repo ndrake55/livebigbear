@@ -2,6 +2,7 @@ import { canReceiveMail, isDisposable, normalizeEmail } from './email-check';
 import { confirmationMail, isMailConfigured, manageMail, sendMail, siteUrl, type Mail } from './mailer';
 import { allow, ensureEmailTables, forgetSendAttempt, requestSignup } from './subscribers';
 import { fingerprint, formAge, signLink } from './tokens';
+import { ROUTES } from './routes';
 
 export interface SignupInput {
   email: unknown;
@@ -10,6 +11,8 @@ export interface SignupInput {
   /** Token issued when the form loaded. */
   formToken: unknown;
   ip: string;
+  /** The road page the form was on, if any: a new subscriber starts with that road only. */
+  road?: unknown;
 }
 
 export interface SignupOutcome {
@@ -60,7 +63,8 @@ export async function handleSignup(
   }
   if (!(await mxOk(email))) return say(400, false, 'That email domain cannot receive mail. Check for a typo.');
 
-  const { sendTo, manageFor } = await requestSignup(email);
+  const road = ROUTES.find((x) => x.id === input.road)?.id;
+  const { sendTo, manageFor } = await requestSignup(email, road);
   if (manageFor) {
     // Already on the list: email the link to their settings. The reply on screen is the same
     // as for a new signup, so it never reveals who is subscribed.

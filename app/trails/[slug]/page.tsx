@@ -13,6 +13,7 @@ import { PlaceMap } from '../../place-map';
 import { RateStars } from '../../rate-stars';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
+import { AlertPrompt } from '../../alert-prompt';
 
 export const revalidate = 1800;
 
@@ -140,6 +141,7 @@ export default async function TrailPage({ params }: Props) {
       <p className="note">
         Directions open in your map app. The length covers the whole trail. This page does not show snow, downed trees or closures. Trail data: US Forest Service.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

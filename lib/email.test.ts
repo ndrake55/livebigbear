@@ -206,3 +206,26 @@ describe('Amazon bounce and complaint messages', () => {
     expect(isSnsUrl('http://sns.us-west-2.amazonaws.com/')).toBe(false);
   });
 });
+
+describe('signing up from a road page', () => {
+  it('starts a new subscriber with that road only', async () => {
+    const { requestSignup } = await import('./subscribers');
+    const { normalizePrefs } = await import('./prefs');
+    await ensureEmailTables();
+    await requestSignup('road@example.com', '330');
+    await requestSignup('all@example.com');
+    const rows = await sql`SELECT email, prefs FROM email_subscribers WHERE email IN ('road@example.com', 'all@example.com') ORDER BY email`;
+    expect(normalizePrefs(rows[1].prefs).roads).toEqual(['330']);
+    expect(normalizePrefs(rows[0].prefs).roads).toEqual([]);
+  });
+  it('never changes the roads of someone already on the list', async () => {
+    const { requestSignup, confirmSubscriber } = await import('./subscribers');
+    const { normalizePrefs } = await import('./prefs');
+    await ensureEmailTables();
+    const first = await requestSignup('keeper@example.com', '38');
+    await confirmSubscriber(first.sendTo!);
+    await requestSignup('keeper@example.com', '330');
+    const rows = await sql`SELECT prefs FROM email_subscribers WHERE email = 'keeper@example.com'`;
+    expect(normalizePrefs(rows[0].prefs).roads).toEqual(['38']);
+  });
+});

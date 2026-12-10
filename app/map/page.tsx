@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LEVEL_COLOR, loadMapData } from '@/lib/mapdata';
 import { loadSnapshot, pacificTime } from '@/lib/view';
+import { AlertPrompt } from '../alert-prompt';
 import { MapView } from './map-view';
 
 export const revalidate = 120;
@@ -52,6 +53,8 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
       <p className="note">
         Tap a road, camera or temperature for details. Zoom in to see every Caltrans chain control point.
       </p>
+
+      <AlertPrompt />
     </div>
   );
 }

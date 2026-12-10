@@ -7,6 +7,7 @@ import { getTrails, USE_LABEL, type TrailUse } from '@/lib/trails';
 import { getWeather } from '@/lib/weather';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
+import { AlertPrompt } from '../alert-prompt';
 
 export const revalidate = 1800;
 
@@ -203,6 +204,7 @@ export default async function TrailsPage({ searchParams }: { searchParams: Promi
       <p className="note">
         Looking for 4x4 and dirt bike routes? See <Link href="/off-road">off-road routes</Link>.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { getOffRoad } from '@/lib/offroad';
 import { popularity, ratingsFor, ratingText } from '@/lib/ratings';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
+import { AlertPrompt } from '../alert-prompt';
 
 const SORTS = [
   { key: 'popular', label: 'Most popular' },
@@ -92,6 +93,7 @@ export default async function OffRoadPage({ searchParams }: { searchParams: Prom
         by snow, mud, fire or a forest order, so check with the Big Bear Discovery Center before you go. Vehicles
         need to be street legal or carry a California green or red sticker. Route data: US Forest Service.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

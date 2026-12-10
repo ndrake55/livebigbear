@@ -10,6 +10,7 @@ import { loadSnapshot, pacificTime } from '@/lib/view';
 import { MapView } from '../../map/map-view';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
+import { AlertPrompt } from '../../alert-prompt';
 
 export const revalidate = 120;
 
@@ -81,6 +82,8 @@ export default async function RoutePage({ params, searchParams }: Props) {
         <h2>{question}</h2>
         <p className="lede">{answer}</p>
       </section>
+
+      <AlertPrompt road={{ id: r.def.id, name: r.def.name }} />
 
       {history && (
         <section>

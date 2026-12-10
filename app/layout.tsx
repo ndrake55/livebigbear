@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { InstallHint } from './install-hint';
+import { ALERTS_BOOT } from '@/lib/alerts-flag';
 import { alertsOn } from '@/lib/alerts-on';
+import { AlertsKnownCheck } from './alerts-flag';
 import { SITE } from '@/lib/site';
 import { VisitCounter } from './analytics';
 import { Nav } from './nav';
@@ -32,9 +34,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The boot script below may add data-alerts to this element before React starts.
+    <html lang="en" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: ALERTS_BOOT }} />
         {children}
+        <AlertsKnownCheck />
         <Nav alerts={alertsOn()} />
         <InstallHint />
         <VisitCounter />

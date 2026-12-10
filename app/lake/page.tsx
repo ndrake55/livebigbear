@@ -8,6 +8,7 @@ import { getWeather } from '@/lib/weather';
 import { PlaceMap } from '../place-map';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
+import { AlertPrompt } from '../alert-prompt';
 
 export const revalidate = 1800;
 
@@ -105,6 +106,7 @@ export default async function LakePage() {
         hourly. Ramp positions on the map are approximate; directions use the street address. Boats need a lake permit and a quagga mussel inspection before launching. Wind: National Weather
         Service.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

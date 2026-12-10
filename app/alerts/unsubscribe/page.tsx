@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { verifyLink } from '@/lib/tokens';
+import { ClearSignedUp } from '../../alerts-flag';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Unsubscribe', robots: { index: false } };
@@ -38,6 +39,7 @@ export default async function UnsubscribePage({
           Live Big Bear
         </Link>
       </header>
+      {state === 'done' && <ClearSignedUp />}
       <div className="title">
         <h1>{title}</h1>
         <p>{text}</p>

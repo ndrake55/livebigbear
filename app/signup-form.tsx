@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { markSignedUp } from '@/lib/alerts-flag';
 
 type State = { kind: 'idle' | 'sending' | 'done' | 'error'; message?: string };
 
@@ -9,8 +10,20 @@ type State = { kind: 'idle' | 'sending' | 'done' | 'error'; message?: string };
  * In "manage" mode the same request is worded for people who are already signed up: the server
  * emails them a link to their settings.
  */
-export function SignupForm({ mode = 'signup' }: { mode?: 'signup' | 'manage' }) {
-  const id = mode === 'manage' ? 'manage' : 'signup';
+export function SignupForm({
+  mode = 'signup',
+  road,
+  formId,
+}: {
+  mode?: 'signup' | 'manage';
+  /** A road id: a new subscriber starts with alerts for this road only. */
+  road?: string;
+  /** Only needed to tell two forms on one page apart. */
+  formId?: string;
+}) {
+  // A page can now hold more than one form, so each needs field ids of its own.
+  const auto = useId();
+  const id = formId ?? `${mode}${auto.replace(/[^a-zA-Z0-9]/g, '')}`;
   const [state, setState] = useState<State>({ kind: 'idle' });
   const token = useRef<{ t: string; at: number } | null>(null);
 
@@ -43,11 +56,14 @@ export function SignupForm({ mode = 'signup' }: { mode?: 'signup' | 'manage' }) 
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: data.get('email'), company: data.get('company'), t: token.current?.t ?? '' }),
+        body: JSON.stringify({ email: data.get('email'), company: data.get('company'), t: token.current?.t ?? '', road }),
       });
       const out = (await res.json()) as { ok?: boolean; message?: string };
       if (out.ok) {
         form.reset();
+        // Stop asking this device to sign up. The prompts go from the next page on, so the
+        // "check your inbox" message stays readable here.
+        markSignedUp();
         setState({ kind: 'done', message: mode === 'manage' ? 'If that address is signed up, a link to your settings is on its way. Check your inbox, and spam.' : out.message });
       } else {
         setState({ kind: 'error', message: out.message ?? 'Please try again.' });
