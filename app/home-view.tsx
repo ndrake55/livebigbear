@@ -18,6 +18,7 @@ import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from './sponsor-row';
 import { paletteFor, parseScene, skyFrom } from '@/lib/scene';
 import { HeroArt } from './hero-art';
+import { AlertPrompt } from './alert-prompt';
 import { LiveCam } from './live-cam';
 import { ForecastList, readNow, WeatherAlerts } from './weather-section';
 
@@ -157,7 +158,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </div>
       </section>
 
-      <SponsorRow sponsor={SPONSORS.home} />
+      <AlertPrompt id="top" />
 
       {snowOn && (
         <section id="snowpack" className="bento">
@@ -247,6 +248,9 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </Link>
       </div>
 
+      {/* Below the snow tiles in every season, and never beside a signup. */}
+      <SponsorRow sponsor={SPONSORS.home} />
+
       {cam && <LiveCam videoId={cam.src} name="Veterans Park camera" note="See the weather on Big Bear Boulevard. Tap to play." />}
 
       <div className="bento-pair">
@@ -287,12 +291,15 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
       {now?.measured && <p className="note">Temperature and wind measured at Big Bear Airport.</p>}
 
       {alertsOn() && (
-        <section className="card">
+        <section className="card alert-prompt">
           <h2>Free storm-day emails</h2>
           <p className="note" style={{ marginBottom: 12 }}>
             A morning summary when chains or closures are in effect. Nothing on clear days.
           </p>
-          <SignupForm />
+          <SignupForm formId="bottom" />
+          <p className="alert-prompt-text">
+            <Link href="/alerts#text">Want texts instead? $12 a year.</Link>
+          </p>
         </section>
       )}
 

@@ -63,7 +63,11 @@ export interface SignupResult {
  * Register interest from an address. Decides whether a confirmation email should be sent:
  * never to confirmed or blocked addresses, and at most once per 15 minutes to anyone.
  */
-export async function requestSignup(email: string): Promise<SignupResult> {
+/**
+ * `road` applies to a brand-new address only: it starts with alerts for that one road. Someone
+ * already on the list keeps the roads they chose.
+ */
+export async function requestSignup(email: string, road?: string): Promise<SignupResult> {
   const sql = getSql();
   const found = await sql`
     SELECT id, status,
@@ -71,7 +75,8 @@ export async function requestSignup(email: string): Promise<SignupResult> {
     FROM email_subscribers WHERE email = ${email}`;
   if (found.length === 0) {
     const made = await sql`
-      INSERT INTO email_subscribers (email, last_confirm_sent_at) VALUES (${email}, now())
+      INSERT INTO email_subscribers (email, last_confirm_sent_at, prefs)
+      VALUES (${email}, now(), ${JSON.stringify(road ? { roads: [road] } : {})}::jsonb)
       ON CONFLICT (email) DO NOTHING RETURNING id`;
     return { sendTo: made.length ? String(made[0].id) : null };
   }

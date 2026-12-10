@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { verifyLink } from '@/lib/tokens';
+import { MarkSignedUp } from '../../alerts-flag';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Confirm your email', robots: { index: false } };
@@ -33,6 +34,7 @@ export default async function ConfirmPage({
 
   return (
     <div className="shell">
+      {state === 'done' && <MarkSignedUp />}
       <header className="top">
         <Link href="/" className="brand">
           Live Big Bear

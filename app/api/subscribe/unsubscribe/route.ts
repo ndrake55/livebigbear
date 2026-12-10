@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { REMEMBER_COOKIE } from '@/lib/remember';
 import { ensureEmailTables, unsubscribe } from '@/lib/subscribers';
 import { verifyLink } from '@/lib/tokens';
 
@@ -32,7 +33,10 @@ export async function POST(request: Request) {
     }
   }
   if (fromPage) {
-    return NextResponse.redirect(new URL(`/alerts/unsubscribe?state=${done ? 'done' : 'error'}`, request.url), 303);
+    const res = NextResponse.redirect(new URL(`/alerts/unsubscribe?state=${done ? 'done' : 'error'}`, request.url), 303);
+    // This device is no longer a subscriber's, so the site may offer signup here again.
+    if (done) res.cookies.delete(REMEMBER_COOKIE);
+    return res;
   }
   return NextResponse.json({ ok: done }, { status: done ? 200 : 400 });
 }

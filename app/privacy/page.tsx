@@ -93,7 +93,7 @@ export default function PrivacyPage() {
       <S title="Cookies and tracking">
         <p className="lede">
           We use two small cookies, and only when needed. One remembers you on this device for 30 days after you open your alert settings,
-          so you do not need a new link each time. The other is set when you rate something, so one device counts once. We use no
+          so you do not need a new link each time. The other is set when you rate something, so one device counts once. Once you sign up, your browser also keeps a one-word note on your own device so we stop showing you signup prompts; it is never sent to us. We use no
           advertising cookies and no cross-site tracking.
         </p>
         <p className="lede">

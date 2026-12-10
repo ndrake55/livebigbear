@@ -10,6 +10,7 @@ import { PlaceMap } from '../../place-map';
 import { RateStars } from '../../rate-stars';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
+import { AlertPrompt } from '../../alert-prompt';
 
 export const revalidate = 1800;
 
@@ -127,6 +128,7 @@ export default async function OffRoadRoutePage({ params }: Props) {
         is in season can still be closed by snow, mud, fire or a forest order, so check with the Big Bear Discovery
         Center before you go. Route data: US Forest Service motor vehicle use map.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

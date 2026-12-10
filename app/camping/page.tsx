@@ -4,6 +4,7 @@ import { getCampgrounds } from '@/lib/camping';
 import { popularity, ratingsFor, ratingText } from '@/lib/ratings';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
+import { AlertPrompt } from '../alert-prompt';
 
 const SORTS = [
   { key: 'near', label: 'Nearest' },
@@ -94,6 +95,7 @@ export default async function CampingPage({ searchParams }: { searchParams: Prom
         Tap a campground for a map, directions and visitor ratings. This list does not show whether a
         campground is open for the season. Campground data: Recreation.gov. Forecasts: National Weather Service.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

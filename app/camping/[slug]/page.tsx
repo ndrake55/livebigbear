@@ -10,6 +10,7 @@ import { PlaceMap } from '../../place-map';
 import { RateStars } from '../../rate-stars';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
+import { AlertPrompt } from '../../alert-prompt';
 
 export const revalidate = 1800;
 
@@ -102,6 +103,7 @@ export default async function CampgroundPage({ params }: Props) {
         does. Many Big Bear campgrounds close for winter. Campground data: Recreation.gov. Forecast: National
         Weather Service.
       </p>
+      <AlertPrompt variant="line" />
     </div>
   );
 }

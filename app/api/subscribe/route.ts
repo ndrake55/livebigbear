@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const ip =
     request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   try {
-    const out = await handleSignup({ email: body.email, trap: body.company, formToken: body.t, ip });
+    const out = await handleSignup({ email: body.email, trap: body.company, formToken: body.t, ip, road: body.road });
     return NextResponse.json({ ok: out.ok, message: out.message }, { status: out.status, headers: noStore });
   } catch {
     return NextResponse.json(
