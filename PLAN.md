@@ -163,3 +163,10 @@ Cajon Pass does not do this yet.
 
 Brought over from Live Cajon Pass (its PR 36). Still built per visitor here: Terms and Privacy,
 and the trail, camping and off-road pages.
+
+## Scheduled job time limit (added Dec 18, 2026)
+The ten-minute job (`/api/cron/poll`) may now run for five minutes instead of one. Alert emails
+go five at a time and texts one at a time, and an email send is marked done before it starts, so
+a run that was cut off at 60 seconds left everyone not yet reached without the alert. Five
+minutes is room, not a fix: the sending queue from Live Cajon Pass (its PR 47) is the fix and
+comes over once it has proved itself there.
