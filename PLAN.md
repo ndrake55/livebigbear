@@ -170,3 +170,9 @@ go five at a time and texts one at a time, and an email send is marked done befo
 a run that was cut off at 60 seconds left everyone not yet reached without the alert. Five
 minutes is room, not a fix: the sending queue from Live Cajon Pass (its PR 47) is the fix and
 comes over once it has proved itself there.
+
+## Reply address on emails (added Dec 18, 2026)
+`EMAIL_REPLY_TO` (optional, set in Vercel) is the inbox that replies to any email from the site
+go to. Without it replies go to the sending address. It must be one plain email address;
+anything else is ignored, so a typing slip cannot stop emails going out. The data check page
+says which case applies without showing the address. Brought over from Live Cajon Pass (its PR 35).
