@@ -8,7 +8,7 @@
     "start": "next start",
     "test": "vitest run",
     "predev": "node scripts/copy-map-worker.mjs",
-    "prebuild": "node scripts/copy-map-worker.mjs"
+    "prebuild": "node scripts/check-no-wipe.mjs && node scripts/copy-map-worker.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1167.0",
