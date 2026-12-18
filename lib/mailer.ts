@@ -5,7 +5,11 @@ const cfg = () => ({
   secret: process.env.SES_SECRET_ACCESS_KEY ?? '',
   region: process.env.SES_REGION ?? '',
   from: process.env.EMAIL_FROM ?? '',
+  replyTo: (process.env.EMAIL_REPLY_TO ?? '').trim(),
 });
+
+/** The reply address as Amazon wants it, or nothing when it is not set or is not one plain address. */
+export const replyToList = (value: string): string[] | undefined => (/^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/.test(value) ? [value] : undefined);
 
 /** Email is switched on only when all four Amazon SES settings are present. */
 export function isMailConfigured(): boolean {
@@ -40,6 +44,8 @@ export async function sendMail(mail: Mail): Promise<void> {
   await client.send(
     new SendEmailCommand({
       FromEmailAddress: c.from,
+      // Replies go to the inbox set in EMAIL_REPLY_TO. Without it they go to the sending address.
+      ReplyToAddresses: replyToList(c.replyTo),
       Destination: { ToAddresses: [mail.to] },
       Content: {
         Simple: {

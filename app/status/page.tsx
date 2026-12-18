@@ -17,7 +17,7 @@ import storedLines from '@/lib/road-lines.json';
 import { plan, recentSends, weatherPlans } from '@/lib/storm-mail';
 import { getAir } from '@/lib/air';
 import { getCampgrounds } from '@/lib/camping';
-import { isMailConfigured } from '@/lib/mailer';
+import { isMailConfigured, replyToList } from '@/lib/mailer';
 import { ensureEmailTables, subscriberCounts } from '@/lib/subscribers';
 import { legalMissing } from '@/lib/legal';
 import { isSmsConfigured } from '@/lib/sms';
@@ -291,7 +291,7 @@ export default async function StatusPage() {
             <span className="row-name">Email sending (Amazon SES)</span>
             <span className="row-sub">
               {isMailConfigured()
-                ? 'All four settings found. Signup is switched on.'
+                ? `All four settings found. Signup is switched on. ${replyToList((process.env.EMAIL_REPLY_TO ?? '').trim()) ? 'Replies go to the reply address set in Vercel.' : process.env.EMAIL_REPLY_TO ? 'The reply address (EMAIL_REPLY_TO) is not one plain email address, so it is ignored.' : 'No reply address set (EMAIL_REPLY_TO), so replies go to the sending address.'}`
                 : 'Needs SES_ACCESS_KEY_ID, SES_SECRET_ACCESS_KEY, SES_REGION and EMAIL_FROM. Signup stays hidden until then.'}
             </span>
           </span>
