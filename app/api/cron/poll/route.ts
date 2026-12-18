@@ -13,7 +13,9 @@ import { getWeather } from '@/lib/weather';
 import { showSnow } from '@/lib/ski';
 import { getSnowpack, snowpackLine } from '@/lib/snowpack';
 
-export const maxDuration = 60;
+// Five minutes, the most Vercel allows this job. Alerts go out one subscriber after another, so a
+// large list needs the room: at 60 seconds, anyone not reached by then never got the alert.
+export const maxDuration = 300;
 
 export const dynamic = 'force-dynamic';
 
