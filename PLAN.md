@@ -130,3 +130,10 @@ test database with the app's real id columns, not yet against Neon.
 
 Brought over from Live Cajon Pass (its PR 34), with one fix: the restore there would be refused
 by the database for tables whose ids the database hands out. The store is this app's own.
+
+## Plain fallback page (added Dec 18, 2026)
+When a page cannot be made at all, `app/error.tsx` shows the plain fallback page
+(`app/plain-fallback.tsx`): no data, no database, no styles from the rest of the site, and links
+to Caltrans QuickMap, Caltrans road conditions, the CHP incident page and the Caltrans phone
+line. `app/global-error.tsx` shows the same page when the frame around every page fails. It never
+says a road is open or closed. Brought over from Live Cajon Pass (its PR 36).
