@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { REMEMBER_COOKIE, rememberOptions, rememberValue } from '@/lib/remember';
 import { confirmSubscriber, ensureEmailTables } from '@/lib/subscribers';
 import { verifyLink } from '@/lib/tokens';
+import { count } from '@/lib/track';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,7 @@ export async function POST(request: Request) {
     if (!id) return back('state=expired');
     await ensureEmailTables();
     if (!(await confirmSubscriber(id))) return back('state=expired');
+    await count('Email confirmed', {}, request);
     // Remember them on this device, so the Alerts page can take them straight to their settings.
     const res = back('state=done');
     res.cookies.set(REMEMBER_COOKIE, rememberValue(id), rememberOptions);

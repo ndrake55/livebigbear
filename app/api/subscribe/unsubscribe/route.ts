@@ -1,3 +1,4 @@
+import { count } from '@/lib/track';
 import { NextResponse } from 'next/server';
 import { REMEMBER_COOKIE } from '@/lib/remember';
 import { ensureEmailTables, unsubscribe } from '@/lib/subscribers';
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
     try {
       await ensureEmailTables();
       done = await unsubscribe(id);
+      if (done) await count('Email unsubscribed', {}, request);
     } catch {
       done = false;
     }

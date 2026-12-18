@@ -5,6 +5,7 @@ import { allow, ensureEmailTables, subscriberById } from '@/lib/subscribers';
 import { clientIp, formAndOwner, go } from '@/lib/text-http';
 import { textsOn } from '@/lib/text-plan';
 import { fingerprint } from '@/lib/tokens';
+import { count } from '@/lib/track';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
     if (!(await allow(`checkout:${fingerprint(clientIp(request))}`, 10, 60))) return go(request, '/alerts?text=busy');
     const person = id ? await subscriberById(id) : null;
     const url = await createCheckout({ site: siteUrl(), subscriberId: person?.id, email: person?.email });
+    await count('Text plan checkout started', {}, request);
     return Response.redirect(url, 303);
   } catch (e) {
     const message = e instanceof Error ? e.message : 'unknown error';
