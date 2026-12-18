@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { runBackup } from '@/lib/backup';
 import { getSnapshot } from '@/lib/caltrans';
@@ -7,6 +8,7 @@ import { isMailConfigured } from '@/lib/mailer';
 import { runStormEmails } from '@/lib/storm-mail';
 import { ensureEmailTables, purgeStale } from '@/lib/subscribers';
 import { runMorningTexts, runTextAlerts, textsOn } from '@/lib/text-plan';
+import { readyPaths, warmPages } from '@/lib/warm';
 import { getWeather } from '@/lib/weather';
 import { showSnow } from '@/lib/ski';
 import { getSnowpack, snowpackLine } from '@/lib/snowpack';
@@ -58,7 +60,16 @@ export async function GET(request: Request) {
     }
     // Once a night, a copy of the tables that cannot be rebuilt goes to the private backup store.
     const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
-    return NextResponse.json({ ok: true, changed, email, texts, backup });
+    // The built-ahead pages are marked out of date and asked for here, so the first visitor after a
+    // quiet stretch is not handed an old copy. Only the live site asks itself.
+    let pages: unknown = 'Not the live site.';
+    try {
+      for (const path of readyPaths()) revalidatePath(path);
+      if (process.env.VERCEL_ENV === 'production') pages = await warmPages();
+    } catch (e) {
+      pages = { error: e instanceof Error ? e.message : 'refresh error' };
+    }
+    return NextResponse.json({ ok: true, changed, email, texts, backup, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },

@@ -6,7 +6,8 @@ import { HomeView } from '../home-view';
 export const revalidate = 120;
 export const dynamicParams = false;
 
-type Props = { params: Promise<{ community: string }>; searchParams: Promise<{ demo?: string }> };
+// Built ahead for every town and refreshed every two minutes. Must not read the address: see app/page.tsx.
+type Props = { params: Promise<{ community: string }> };
 
 export function generateStaticParams() {
   return COMMUNITIES.map((c) => ({ community: c.slug }));
@@ -22,9 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CommunityPage({ params, searchParams }: Props) {
+export default async function CommunityPage({ params }: Props) {
   const picked = communityBySlug((await params).community);
   if (!picked) notFound();
-  const { demo } = await searchParams;
-  return <HomeView demo={demo} picked={picked} />;
+  return <HomeView picked={picked} />;
 }
