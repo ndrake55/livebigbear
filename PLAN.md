@@ -99,3 +99,16 @@ database so any camera can be switched off without a code change.
 - NWS_CONTACT_EMAIL — contact address sent with weather requests
 
 Never commit real secrets. `.env.example` must only ever hold blank placeholders.
+
+## Data safety (added Dec 17, 2026)
+The owner's rule: nothing may wipe or damage the tables that hold people's data.
+- The app only ever ADDS tables and columns (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`).
+  It never drops, empties, renames or removes one. A change that would do any of those to a table
+  holding people's data (email_subscribers and its text plan columns, text_log, item_ratings,
+  email_sends, route_status_log) is not made without asking the owner first and agreeing how the
+  data is kept.
+- `scripts/check-no-wipe.mjs` runs before every build, on Vercel too, and stops the build if such a
+  command appears in app/, lib/ or scripts/. Its list of exceptions is empty on purpose. Tests are
+  left out: they wipe their own throwaway database.
+- A delete must always have a WHERE.
+- Brought over from Live Cajon Pass (its PR 34). The two apps share no database.
