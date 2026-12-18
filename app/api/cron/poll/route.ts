@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { runBackup } from '@/lib/backup';
 import { getSnapshot } from '@/lib/caltrans';
 import { hasDb, recordStatusChanges } from '@/lib/db';
 import { COMMUNITIES } from '@/lib/communities';
@@ -55,7 +56,9 @@ export async function GET(request: Request) {
         texts = { error: e instanceof Error ? e.message : 'text error' };
       }
     }
-    return NextResponse.json({ ok: true, changed, email, texts });
+    // Once a night, a copy of the tables that cannot be rebuilt goes to the private backup store.
+    const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
+    return NextResponse.json({ ok: true, changed, email, texts, backup });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },

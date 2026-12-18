@@ -24,6 +24,8 @@ import { isSmsConfigured } from '@/lib/sms';
 import { checkPrice, isStripeConfigured } from '@/lib/stripe';
 import { textCounts, textsOn } from '@/lib/text-plan';
 
+import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/lib/backup';
+
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Data check', robots: { index: false } };
 
@@ -61,6 +63,9 @@ export default async function StatusPage() {
   const problems = hasDb()
     ? (await Promise.all(['checkout', 'return', 'portal', 'webhook', 'ended', 'fraud'].map(async (k) => ({ k, p: await readProblem(k) })))).filter((x) => x.p)
     : [];
+  const [backup, backupError, check] = hasDb()
+    ? await Promise.all([lastBackup(), lastBackupError(), storeCheck(new Date())]).catch(() => [null, null, { ok: false, detail: 'Could not read the backup notes.' }] as const)
+    : ([null, null, { ok: false, detail: '' }] as const);
   const eventsKey = process.env.SES_EVENTS_KEY ?? '';
   const stormPlan = plan(snap.routes, [], new Date());
   const sends = hasDb() ? await recentSends().catch(() => []) : [];
@@ -304,6 +309,17 @@ export default async function StatusPage() {
             </span>
           </span>
           {subsError && <span className="tag tag-closed">Failing</span>}
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Nightly backup</span>
+            <span className="row-sub">
+              {!backupOn()
+                ? 'Off. Connect a private Vercel Blob store to this project to switch it on.'
+                : `${backup ? `Last backup ${backup.date}: ${backup.rows.toLocaleString('en-US')} rows, ${Math.max(1, Math.round(backup.bytes / 1024))} KB.` : 'No backup yet. The first runs after 2 AM.'} Kept for ${KEEP_DAYS} days in the private store. ${check.detail}${backupError && (!backup || backupError.at.getTime() > Date.parse(backup.at)) ? ` Last error: ${backupError.value}` : ''}`}
+            </span>
+          </span>
+          <span className={`tag ${!backupOn() ? 'tag-unknown' : check.ok ? 'tag-open' : 'tag-closed'}`}>{!backupOn() ? 'Off' : check.ok ? 'Working' : 'Failing'}</span>
         </div>
         <div className="row">
           <span className="row-text">

@@ -112,3 +112,21 @@ The owner's rule: nothing may wipe or damage the tables that hold people's data.
   left out: they wipe their own throwaway database.
 - A delete must always have a WHERE.
 - Brought over from Live Cajon Pass (its PR 34). The two apps share no database.
+
+## Nightly backup (added Dec 17, 2026)
+lib/backup.ts. Once a day, on the first scheduled check at or after 2 AM Pacific, the tables that
+cannot be rebuilt (email_subscribers, which also holds the text plan; email_sends;
+route_status_log; text_log; item_ratings) are saved as one compressed file,
+`backups/YYYY-MM-DD.json.gz`, in a private Vercel Blob store connected to this project. The store
+deletes each file after 30 days. No static token is used: code on Vercel writes with the
+short-lived credential Vercel issues (BLOB_STORE_ID must be present). The data check page writes a
+small test file at most once an hour and shows the last backup.
+
+To restore: download the night's file from the store in the Vercel dashboard (Storage, the store,
+Manage Blobs), then have Claude run `restoreDump(unpack(file))` against the database. It only adds
+rows that are missing and never changes or removes a row, so it is safe to run twice or over live
+data. Rows keep their ids and the id counters are moved past them. Restore is tested against a
+test database with the app's real id columns, not yet against Neon.
+
+Brought over from Live Cajon Pass (its PR 34), with one fix: the restore there would be refused
+by the database for tables whose ids the database hands out. The store is this app's own.
