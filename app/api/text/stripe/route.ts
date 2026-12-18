@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
 import { cancelSubscription, chargeCustomer, readSession, validStripeSignature } from '@/lib/stripe';
+import { count } from '@/lib/track';
 import { applySubscriptionStatus, endPlanForCustomer, linkCheckout, sendCode, textsOn } from '@/lib/text-plan';
 
 export const dynamic = 'force-dynamic';
@@ -41,8 +42,11 @@ export async function POST(request: Request) {
       const paid = readSession(obj);
       const linked = paid ? await linkCheckout(paid) : null;
       if (linked?.needsCode) await sendCode(linked.phone).catch(() => false);
+      if (linked && event.type === 'checkout.session.completed') await count('Text plan paid');
     } else if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
       await applySubscriptionStatus(String(obj?.id ?? ''), event.type.endsWith('deleted') ? 'canceled' : String(obj?.status ?? ''));
+      // A refund or dispute cancels the subscription at Stripe, which arrives here as this same event.
+      if (event.type.endsWith('deleted')) await count('Text plan ended');
     } else if (event.type === 'charge.refunded') {
       // A full refund ends the plan, as the Terms say. A partial refund changes nothing.
       if (obj?.refunded === true) await endPlan(typeof obj.customer === 'string' ? obj.customer : String(obj.customer?.id ?? ''), 'a full refund');

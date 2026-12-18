@@ -19,6 +19,8 @@ export interface SignupOutcome {
   status: number;
   ok: boolean;
   message: string;
+  /** A confirmation email went out. For counting only: never sent to the visitor. */
+  newSignup?: boolean;
 }
 
 const SENT = 'Check your inbox for a link. It can take a minute, and may land in spam.';
@@ -89,5 +91,5 @@ export async function handleSignup(
     await forgetSendAttempt(sendTo);
     return say(502, false, 'We could not send the confirmation email. Please try again shortly.');
   }
-  return say(200, true, SENT);
+  return { ...say(200, true, SENT), newSignup: true };
 }

@@ -176,3 +176,14 @@ comes over once it has proved itself there.
 go to. Without it replies go to the sending address. It must be one plain email address;
 anything else is ignored, so a typing slip cannot stop emails going out. The data check page
 says which case applies without showing the address. Brought over from Live Cajon Pass (its PR 35).
+
+## Counting signups and purchases (added Dec 18, 2026)
+Vercel Web Analytics gets a custom event at each of these moments, sent from the server by
+`lib/track.ts`: Email signup (a confirmation email went out), Email confirmed, Email
+unsubscribed, Text plan checkout started, Text plan paid, Text plan ended. They show under Events
+in the analytics dashboard. An event carries no email address, phone number or token, only its
+name (and for a signup, the road page it came from). Counting waits at most 1.5 seconds and can
+never make a signup or payment fail. What the visitor is told does not change, so the signup
+reply still never reveals who is subscribed. These are moments, not totals; the totals stay on
+the data check page. Brought over from Live Cajon Pass (its PR 42), where no event had yet been
+seen arriving in the dashboard.
