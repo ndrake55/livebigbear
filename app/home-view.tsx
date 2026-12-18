@@ -42,12 +42,12 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
   const ridge = (id: string) => pack.spots.find((p) => p.id === id);
   const today = buildToday(snap.routes, weather, new Date(), air);
   const fires = fireData.fires;
-  const href = (slug?: string) => `/${slug ?? ''}${demo === 'storm' ? '?demo=storm' : ''}`;
+  const href = (slug?: string) => `${demo === 'storm' ? '/demo' : ''}/${slug ?? ''}`.replace(/(.)\/$/, '$1');
   const v = verdict(
     snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level })),
     APPROACHES,
   );
-  const q = snap.demo ? '?demo=storm' : '';
+  const base = snap.demo ? '/demo' : '';
 
   const now = readNow(weather);
   const sun = daylightParts(new Date());
@@ -142,11 +142,11 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
       <section id="roads" className="bento">
         <div className="bento-head">
           <h2>Roads into the valley</h2>
-          <Link href={`/map${q}`}>See the map</Link>
+          <Link href={`${base}/map`}>See the map</Link>
         </div>
         <div className="road-rows">
           {snap.routes.map((r) => (
-            <Link key={r.def.id} href={`/roads/${r.def.id}${q}`} className="road-row">
+            <Link key={r.def.id} href={`${base}/roads/${r.def.id}`} className="road-row">
               <span className={`road-dot dot-${r.level}`} aria-hidden="true" />
               <span className="row-text">
                 <span className="row-name">{r.def.name}</span>

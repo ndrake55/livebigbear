@@ -137,3 +137,29 @@ When a page cannot be made at all, `app/error.tsx` shows the plain fallback page
 to Caltrans QuickMap, Caltrans road conditions, the CHP incident page and the Caltrans phone
 line. `app/global-error.tsx` shows the same page when the frame around every page fails. It never
 says a road is open or closed. Brought over from Live Cajon Pass (its PR 36).
+
+## Busy days (added Dec 18, 2026)
+A storm is the day most people arrive, all at once. The pages they land on (home, each town, the
+map, each road) are built ahead and refreshed every two minutes, so Vercel hands each visitor a
+ready page and the server, the database and the data sources do the same small amount of work for
+ten visitors or ten thousand. If a refresh fails, the last good page keeps being served. Before
+this change those four kinds of page were built again for every visitor.
+
+The rule that keeps it that way: a page on the list in `lib/busy-day.test.ts` must not read the
+address (`searchParams`), a cookie or a header, and must not be marked `force-dynamic`. The test
+fails and names the page. Things that are personal (the alerts pages) or need the address (the
+sample pages under `/demo`, the sort and filter choices on trails, camping and off-road) stay off
+that list on purpose.
+
+The sample storm preview is at `/demo` (and `/demo/map`, `/demo/roads/330`, `/demo/fawnskin`).
+`/demo?scene=dusk-snow&live=1` previews one look of the header picture over real data. The old
+`?demo=storm`, `?scene=` and `/?c=town` addresses forward there (next.config.mjs).
+
+A built-ahead page is only made again when somebody asks for it, so after a quiet night the
+first visitor would be handed last night's copy. The scheduled job therefore marks these pages
+out of date and asks the live site for each one, every ten minutes (`lib/warm.ts`), so no copy
+is older than about ten minutes. The "Checked" time on the home page shows the copy's age. Live
+Cajon Pass does not do this yet.
+
+Brought over from Live Cajon Pass (its PR 36). Still built per visitor here: Terms and Privacy,
+and the trail, camping and off-road pages.
