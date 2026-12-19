@@ -175,7 +175,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
         </div>
       </section>
       <p className="note">
-        <Link href="/alerts/sample">See a sample storm-day email</Link>.
+        <Link href="/alerts/sample">See a sample storm-day email</Link>. Questions about settings, texts or billing? <Link href="/help">Help</Link>.
       </p>
       <LegalLinks />
     </div>

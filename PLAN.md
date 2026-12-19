@@ -204,3 +204,13 @@ looks, what a reader should keep in mind, and a link to the original. The About 
 source is answering right now. `lib/sources.test.ts` fails if a refresh time on the page stops
 matching the code that fetches that source. Snow on the ground is now on the list. Brought over
 from Live Cajon Pass (its PR 20) with this app's own sources.
+
+## Help page (added Dec 19, 2026)
+`/help` answers the questions that would otherwise arrive by email: changing alerts, stopping
+emails, what is free, why a text did not arrive, what quiet hours do, STOP and START, a new
+number, canceling, refunds, the card, a missing email, why the road looks different, and adding
+the site to a home screen. Each answer is also given to search engines as plain text. It is
+linked from the Alerts page. `lib/help.test.ts` fails if a button or link label quoted on the
+page is renamed, or if the price, refund window, default quiet hours or quiet-hours rule change
+without the page following. Brought over from Live Cajon Pass (its PR 45), rewritten for this
+app: no phone notifications, no discount codes, $12 a year.
