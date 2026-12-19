@@ -10,6 +10,7 @@ import { getAir } from '@/lib/air';
 import { describeFire, getFires, SAMPLE_FIRE } from '@/lib/fires';
 import { buildToday, daylightParts } from '@/lib/today';
 import { getWeather, STORM_WEATHER } from '@/lib/weather';
+import { blockingOn, getIncidents } from '@/lib/chp';
 import { shareText } from '@/lib/share';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { alertsOn } from '@/lib/alerts-on';
@@ -21,19 +22,21 @@ import { SponsorRow } from './sponsor-row';
 import { paletteFor, parseScene, skyFrom } from '@/lib/scene';
 import { HeroArt } from './hero-art';
 import { AlertPrompt } from './alert-prompt';
+import { IncidentList } from './incident-list';
 import { LiveCam } from './live-cam';
 import { ForecastList, readNow, WeatherAlerts } from './weather-section';
 
 /** The home screen. With `picked`, the weather and wording are for that community. */
 export async function HomeView({ demo, picked, scene }: { demo?: string; picked?: Community; scene?: string }) {
   const community = picked ?? COMMUNITIES[0];
-  const [snap, weather, fireData, air, lake, pack] = await Promise.all([
+  const [snap, weather, fireData, air, lake, pack, chp] = await Promise.all([
     loadSnapshot(demo),
     demo === 'storm' ? Promise.resolve(STORM_WEATHER) : getWeather(community),
     demo === 'storm' ? Promise.resolve({ ok: true, fires: [SAMPLE_FIRE] }) : getFires(),
     getAir(),
     getLake(),
     demo === 'storm' ? Promise.resolve(STORM_SNOWPACK) : getSnowpack(),
+    getIncidents(demo),
   ]);
   const rightNow = new Date();
   // Snow figures show all winter, and outside winter only when there is snow to report.
@@ -153,6 +156,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
               <span className="row-text">
                 <span className="row-name">{r.def.name}</span>
                 <span className="row-sub">{r.def.sub}</span>
+                {chp.ok && blockingOn(chp.incidents, r.def.id) > 0 && <span className="row-flag">CHP: lanes blocked, see below</span>}
               </span>
               <span className={`tag tag-${r.level}`}>{LABEL[r.level]}</span>
             </Link>
@@ -160,6 +164,15 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </div>
         {!snap.demo && snap.ok && <ShareButton text={shareText(v, snap.routes.map((r) => ({ name: r.def.name, level: r.level })), pacificTime(snap.fetchedAt))} path={href(picked?.slug)} label="Share the roads right now" />}
       </section>
+
+      {!chp.off && (
+        <section id="incidents" className="bento">
+          <div className="bento-head">
+            <h2>Crashes and hazards</h2>
+          </div>
+          <IncidentList data={chp} />
+        </section>
+      )}
 
       <AlertPrompt id="top" />
 

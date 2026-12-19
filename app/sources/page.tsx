@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAir } from '@/lib/air';
 import { getCameras } from '@/lib/cameras';
+import { getIncidents } from '@/lib/chp';
 import { COMMUNITIES } from '@/lib/communities';
 import { getFires } from '@/lib/fires';
 import { getLake } from '@/lib/lake';
@@ -25,17 +26,17 @@ export const metadata: Metadata = {
 const ANSWERS = [
   {
     question: 'Where does Live Big Bear get its road information?',
-    answer: 'Chain control and closures on Hwy 330, Hwy 18 and Hwy 38 come from Caltrans, checked every 2 minutes. Highway camera pictures also come from Caltrans.',
+    answer: 'Chain control and closures on Hwy 330, Hwy 18 and Hwy 38 come from Caltrans, checked every 2 minutes. Crashes and hazards come from the California Highway Patrol’s public log, checked every minute. Highway camera pictures come from Caltrans.',
   },
   {
     question: 'Is Live Big Bear run by Caltrans, the Forest Service or the City of Big Bear Lake?',
     answer:
-      'No. It is an independent community app. It gathers what Caltrans, the National Weather Service, CAL FIRE, the Forest Service, the water district and others publish and puts it on one screen. Each agency has the final word on its own information.',
+      'No. It is an independent community app. It gathers what Caltrans, the California Highway Patrol, the National Weather Service, CAL FIRE, the Forest Service, the water district and others publish and puts it on one screen. Each agency has the final word on its own information.',
   },
   {
     question: 'How current is the information?',
     answer:
-      'Road status is checked every 2 minutes, weather alerts, cameras and fires every 5 minutes, current conditions every 10 minutes, and the forecast and air quality every 30 minutes. Every source can still lag what is happening on the road, so follow posted signs.',
+      'CHP incidents are checked every minute, road status every 2 minutes, weather alerts, cameras and fires every 5 minutes, current conditions every 10 minutes, and the forecast and air quality every 30 minutes. Every source can still lag what is happening on the road, so follow posted signs.',
   },
 ];
 
@@ -46,10 +47,11 @@ const faq = {
 };
 
 export default async function SourcesPage() {
-  const [snap, cams, weather, fires, air, lake, pack] = await Promise.all([loadSnapshot(undefined), getCameras(), getWeather(COMMUNITIES[0]), getFires(), getAir(), getLake(), getSnowpack()]);
+  const [snap, cams, weather, fires, air, lake, pack, chp] = await Promise.all([loadSnapshot(undefined), getCameras(), getWeather(COMMUNITIES[0]), getFires(), getAir(), getLake(), getSnowpack(), getIncidents()]);
   // Is each source answering right now? Undefined where there is nothing live to check.
   const live: Record<string, boolean | undefined> = {
     chains: snap.ok,
+    chp: chp.off ? undefined : chp.ok,
     cameras: cams.ok,
     weather: weather.ok,
     now: weather.ok && weather.observation !== null,

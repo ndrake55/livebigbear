@@ -26,12 +26,14 @@ import { textCounts, textsOn } from '@/lib/text-plan';
 
 import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/lib/backup';
 
+import { CHP_URL, getIncidents } from '@/lib/chp';
+
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Data check', robots: { index: false } };
 
 /** Plain diagnostic page: is the Caltrans feed answering, and which points land on which route? */
 export default async function StatusPage() {
-  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines] = await Promise.all([
+  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp] = await Promise.all([
     getSnapshot(),
     getWeather(COMMUNITIES[0]),
     getCameras(),
@@ -45,6 +47,7 @@ export default async function StatusPage() {
     getSnowpack(),
     getListed(),
     Promise.resolve({ ok: Object.keys(storedLines).length > 0, text: `Stored in the app: ${Object.entries(storedLines).map(([k, v]) => `${k} ${(v as unknown[]).length} pieces`).join(', ')}` }),
+    getIncidents(),
   ]);
   const caltransCams = cams.cameras.filter((c) => c.credit === 'Caltrans');
   let subs: Record<string, number> | null = null;
@@ -89,6 +92,20 @@ export default async function StatusPage() {
             <span className="row-sub">{snap.ok ? CC_URL : `${snap.error} (${CC_URL})`}</span>
           </span>
           <span className={`tag ${snap.ok ? 'tag-open' : 'tag-closed'}`}>{snap.ok ? 'Working' : 'Failing'}</span>
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">CHP incident feed</span>
+            <span className="row-sub">
+              {chp.off
+                ? 'Switched off (CHP=off).'
+                : chp.ok
+                  ? `Inland center ${chp.tally?.inland ?? '?'} logs, Barstow center ${chp.tally?.barstow ?? '?'} logs; ${chp.tally?.inArea ?? '?'} on our roads${chp.incidents.length ? `: ${chp.incidents.map((i) => `${i.title} (${i.where}; ${i.impact}${i.plain ? `; ${i.plain}` : ''})`).join(' · ')}` : '.'}`
+                  : `Not answering: ${chp.error}`}
+            </span>
+            <span className="row-sub">{CHP_URL}</span>
+          </span>
+          <span className={`tag ${chp.off ? 'tag-unknown' : chp.ok ? 'tag-open' : 'tag-closed'}`}>{chp.off ? 'Off' : chp.ok ? 'Working' : 'Failing'}</span>
         </div>
         <div className="row">
           <span className="row-text">

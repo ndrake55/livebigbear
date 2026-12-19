@@ -5,12 +5,14 @@ import { EXPLAIN, HEADLINE, LABEL, parseLevel } from '@/lib/status';
 import { getHistory, HISTORY_DAYS } from '@/lib/history';
 import { LEVEL_COLOR, loadMapData } from '@/lib/mapdata';
 import { crumbs, jsonLd } from '@/lib/site';
+import { getIncidents } from '@/lib/chp';
 import { shareRoadText } from '@/lib/share';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { MapView } from '../../map/map-view';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
 import { AlertPrompt } from '../../alert-prompt';
+import { IncidentList } from '../../incident-list';
 import { ShareButton } from '../../share-button';
 
 /** One road's page. `demo` is only ever set by the sample pages under /demo. */
@@ -18,7 +20,7 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
   if (!routeById(id)) notFound();
   const snap = await loadSnapshot(demo);
   const r = snap.routes.find((x) => x.def.id === id)!;
-  const [mapData, history] = await Promise.all([loadMapData(snap, { demo: snap.demo, weather: false }), snap.demo ? null : getHistory(id)]);
+  const [mapData, history, chp] = await Promise.all([loadMapData(snap, { demo: snap.demo, weather: false }), snap.demo ? null : getHistory(id), getIncidents(demo)]);
   const home = snap.demo ? '/demo' : '/';
   const question = `Are chains required on ${r.def.name} to Big Bear right now?`;
   const answer =
@@ -62,6 +64,13 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
           />
         </>
       )}
+      {!chp.off && (
+        <section id="incidents">
+          <h2>Crashes and hazards on this road</h2>
+          <IncidentList data={chp} route={id} />
+        </section>
+      )}
+
       <section>
         <h2>{question}</h2>
         <p className="lede">{answer}</p>
