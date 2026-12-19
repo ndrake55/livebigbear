@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { jsonLd, SITE } from '@/lib/site';
+import { SOURCES } from '@/lib/sources';
 import { LegalLinks } from '../legal-bits';
 
 export const metadata: Metadata = {
@@ -9,19 +10,6 @@ export const metadata: Metadata = {
     'Live Big Bear is a free, independent app showing live road, weather and outdoor conditions for the Big Bear Valley. Here is where every number comes from and how often it is checked.',
   alternates: { canonical: '/about' },
 };
-
-const SOURCES: { what: string; from: string; how: string }[] = [
-  { what: 'Road status and chain control', from: 'Caltrans', how: 'Checked every couple of minutes' },
-  { what: 'Highway cameras', from: 'Caltrans', how: 'Checked every few minutes' },
-  { what: 'Weather, snow forecast and alerts', from: 'National Weather Service', how: 'Checked several times an hour' },
-  { what: 'Current conditions', from: 'Big Bear Airport weather station', how: 'Latest reading, usually under an hour old' },
-  { what: 'Fires', from: 'CAL FIRE', how: 'Checked every few minutes' },
-  { what: 'Air quality', from: 'AirNow, US Environmental Protection Agency', how: 'Checked twice an hour' },
-  { what: 'Trails and off-road routes', from: 'US Forest Service, San Bernardino National Forest', how: 'Checked a few times a day' },
-  { what: 'Lake temperature, level and launch ramps', from: 'Big Bear Municipal Water District', how: 'Checked hourly' },
-  { what: 'Campgrounds', from: 'Recreation.gov', how: 'Checked a few times a day' },
-  { what: 'Maps', from: 'OpenStreetMap contributors, drawn by OpenFreeMap', how: '' },
-];
 
 const org = {
   '@context': 'https://schema.org',
@@ -67,15 +55,18 @@ export default function AboutPage() {
         <h2>Where the data comes from</h2>
         <div className="list">
           {SOURCES.map((s) => (
-            <div key={s.what} className="row row-static">
+            <div key={s.id} className="row row-static">
               <span className="row-text">
                 <span className="row-name">{s.what}</span>
                 <span className="row-sub">{s.from}</span>
-                {s.how && <span className="row-sub">{s.how}</span>}
+                <span className="row-sub">{s.how}</span>
               </span>
             </div>
           ))}
         </div>
+        <p className="note">
+          <Link href="/sources">More about each source</Link>: what to keep in mind and where to see the original.
+        </p>
       </section>
 
       <section>
