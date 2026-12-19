@@ -10,11 +10,13 @@ import { getAir } from '@/lib/air';
 import { describeFire, getFires, SAMPLE_FIRE } from '@/lib/fires';
 import { buildToday, daylightParts } from '@/lib/today';
 import { getWeather, STORM_WEATHER } from '@/lib/weather';
+import { shareText } from '@/lib/share';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { alertsOn } from '@/lib/alerts-on';
 import { InstallLink } from './install-hint';
 import { SignupForm } from './signup-form';
 import { SPONSORS } from '@/lib/sponsors';
+import { ShareButton } from './share-button';
 import { SponsorRow } from './sponsor-row';
 import { paletteFor, parseScene, skyFrom } from '@/lib/scene';
 import { HeroArt } from './hero-art';
@@ -156,6 +158,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
             </Link>
           ))}
         </div>
+        {!snap.demo && snap.ok && <ShareButton text={shareText(v, snap.routes.map((r) => ({ name: r.def.name, level: r.level })), pacificTime(snap.fetchedAt))} path={href(picked?.slug)} label="Share the roads right now" />}
       </section>
 
       <AlertPrompt id="top" />
