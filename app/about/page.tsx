@@ -79,6 +79,13 @@ export default function AboutPage() {
         </p>
       </section>
 
+      <section>
+        <h2>Have a website?</h2>
+        <p className="lede">
+          Lodges, cabin rentals and shops can show the live road status on their own site with a free badge. <Link href="/embed">Get the badge</Link>.
+        </p>
+      </section>
+
       <p className="note">
         Start with the <Link href="/">roads</Link>, the <Link href="/map">live map</Link> or{' '}
         <Link href="/explore">Explore</Link>.
