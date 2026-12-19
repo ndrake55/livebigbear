@@ -245,3 +245,14 @@ turns the dispatcher's shorthand into plain words under the rule "say nothing ra
 - The plain-words reading was tuned on Cajon Pass logs and four mountain logs. Expect to tune it
   after the first storm. Brought over from Live Cajon Pass (its PRs 3, 9, 11 and 40) without the
   reopened-lanes guard, which needs drive times.
+
+## When CHP does not answer (added Dec 19, 2026)
+On Dec 19, 2026 CHP's file came back empty (an OK answer with nothing in it) for several
+minutes, on this site and Live Cajon Pass alike. `lib/chp-keep.ts` now keeps the last good list
+in the database (one row in `app_notes`, rewritten at most once a minute) and the pages show it
+for up to ten minutes, saying "CHP last answered at 2:05 PM". After ten minutes they say "CHP
+crash reports aren't available right now. Road status and chain control above are still
+current." That line is never worded as "no crashes": the site does not know. When CHP answers
+and has nothing, the pages say "No crashes or hazards reported by CHP on Hwy 330, Hwy 18 or
+Hwy 38." The data check page shows "Using kept list" while this is happening. Live Cajon Pass
+does not do this yet.

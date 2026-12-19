@@ -1,3 +1,4 @@
+import { readLastGood, saveLastGood } from './chp-keep';
 import { clearLineOf, lanesBlocked, plainCause } from './chp-plain';
 import lines from './road-lines.json';
 
@@ -49,6 +50,8 @@ export interface IncidentData {
   /** For the setup page: how many logs each center had, and how many were in the area. */
   tally?: { inland: number; barstow: number; inArea: number };
   demo?: boolean;
+  /** Set when CHP did not answer and this is the last good list, kept for a few minutes: the time CHP last answered. */
+  keptFrom?: string;
   /** Switched off on purpose (CHP=off), so pages say nothing about CHP at all. */
   off?: boolean;
 }
@@ -334,6 +337,8 @@ async function loadFeed(): Promise<{ xml: string; offset: number }> {
   return { xml, offset: Math.round((local.getTime() - utc.getTime()) / 3_600_000) };
 }
 
+let lastKept = 0;
+
 /** `demo` is only ever "storm", from the sample pages. CHP=off in Vercel switches the feature off without a new build of the code. */
 export async function getIncidents(demo?: string): Promise<IncidentData> {
   const fetchedAt = new Date().toISOString();
@@ -342,8 +347,17 @@ export async function getIncidents(demo?: string): Promise<IncidentData> {
   try {
     const { xml, offset } = await loadFeed();
     const tally = { inland: 0, barstow: 0, inArea: 0 };
-    return { ok: true, fetchedAt, incidents: parseIncidents(xml, offset, tally), tally };
+    const incidents = parseIncidents(xml, offset, tally);
+    // Kept at most once a minute, so a blip at CHP does not wipe the list. See chp-keep.ts.
+    if (Date.now() - lastKept > 55_000) {
+      lastKept = Date.now();
+      await saveLastGood(incidents, new Date(fetchedAt));
+    }
+    return { ok: true, fetchedAt, incidents, tally };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'Unknown error', fetchedAt, incidents: [] };
+    const error = e instanceof Error ? e.message : 'Unknown error';
+    const kept = await readLastGood(new Date(fetchedAt));
+    if (kept) return { ok: true, fetchedAt, incidents: kept.incidents, keptFrom: kept.at, error };
+    return { ok: false, error, fetchedAt, incidents: [] };
   }
 }

@@ -27,6 +27,7 @@ import { textCounts, textsOn } from '@/lib/text-plan';
 import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/lib/backup';
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
+import { KEEP_MINUTES } from '@/lib/chp-keep';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Data check', robots: { index: false } };
@@ -99,13 +100,15 @@ export default async function StatusPage() {
             <span className="row-sub">
               {chp.off
                 ? 'Switched off (CHP=off).'
-                : chp.ok
+                : chp.keptFrom
+                  ? `Not answering now (${chp.error}). Pages are showing the list kept from ${chp.keptFrom}: ${chp.incidents.length} on our roads. It is kept for ${KEEP_MINUTES} minutes.`
+                  : chp.ok
                   ? `Inland center ${chp.tally?.inland ?? '?'} logs, Barstow center ${chp.tally?.barstow ?? '?'} logs; ${chp.tally?.inArea ?? '?'} on our roads${chp.incidents.length ? `: ${chp.incidents.map((i) => `${i.title} (${i.where}; ${i.impact}${i.plain ? `; ${i.plain}` : ''})`).join(' · ')}` : '.'}`
                   : `Not answering: ${chp.error}`}
             </span>
             <span className="row-sub">{CHP_URL}</span>
           </span>
-          <span className={`tag ${chp.off ? 'tag-unknown' : chp.ok ? 'tag-open' : 'tag-closed'}`}>{chp.off ? 'Off' : chp.ok ? 'Working' : 'Failing'}</span>
+          <span className={`tag ${chp.off ? 'tag-unknown' : chp.ok && !chp.keptFrom ? 'tag-open' : 'tag-closed'}`}>{chp.off ? 'Off' : chp.keptFrom ? 'Using kept list' : chp.ok ? 'Working' : 'Failing'}</span>
         </div>
         <div className="row">
           <span className="row-text">

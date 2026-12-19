@@ -51,7 +51,7 @@ export default async function SourcesPage() {
   // Is each source answering right now? Undefined where there is nothing live to check.
   const live: Record<string, boolean | undefined> = {
     chains: snap.ok,
-    chp: chp.off ? undefined : chp.ok,
+    chp: chp.off ? undefined : chp.ok && !chp.keptFrom,
     cameras: cams.ok,
     weather: weather.ok,
     now: weather.ok && weather.observation !== null,
