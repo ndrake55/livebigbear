@@ -196,3 +196,11 @@ share sheet; elsewhere it copies the line. The line names every road that is clo
 chain control and never calls a road open without Caltrans data. It is hidden on the sample
 pages and when Caltrans is not answering. Nothing is sent by the site. Brought over from Live
 Cajon Pass (its PR 24) without the status picture, which can follow.
+
+## Where the data comes from (added Dec 19, 2026)
+`lib/sources.ts` is the one list of outside sources: what the site takes from each, how often it
+looks, what a reader should keep in mind, and a link to the original. The About page and the new
+`/sources` page both read it, so they cannot drift apart. `/sources` also shows whether each
+source is answering right now. `lib/sources.test.ts` fails if a refresh time on the page stops
+matching the code that fetches that source. Snow on the ground is now on the list. Brought over
+from Live Cajon Pass (its PR 20) with this app's own sources.
