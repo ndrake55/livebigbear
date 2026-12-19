@@ -214,3 +214,14 @@ linked from the Alerts page. `lib/help.test.ts` fails if a button or link label 
 page is renamed, or if the price, refund window, default quiet hours or quiet-hours rule change
 without the page following. Brought over from Live Cajon Pass (its PR 45), rewritten for this
 app: no phone notifications, no discount codes, $12 a year.
+
+## Badge for other websites (added Dec 19, 2026)
+`/embed` gives lodges, cabin rentals and shops two things to paste into their own site:
+- a picture badge (`/badge.svg`, and `?theme=light`) with the one-line road answer, up to two
+  affected roads, and the time it was read. It sits inside an ordinary link back to this site.
+- a live box (`/embed/widget`) listing every road with its status, shown in a frame. A plain
+  page with no script that reloads itself every three minutes.
+Both come from the same Caltrans data and the same one-line answer as the home page
+(`lib/badge.ts`), are held for two minutes at Vercel's edge, and never say "open" without
+Caltrans data. Neither is listed in search results. The About page links to `/embed`. Brought
+over from Live Cajon Pass (its PR 25), with roads in place of drive times.
