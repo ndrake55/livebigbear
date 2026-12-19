@@ -187,3 +187,12 @@ never make a signup or payment fail. What the visitor is told does not change, s
 reply still never reveals who is subscribed. These are moments, not totals; the totals stay on
 the data check page. Brought over from Live Cajon Pass (its PR 42), where no event had yet been
 seen arriving in the dashboard.
+
+## Share button (added Dec 19, 2026)
+`app/share-button.tsx` and `lib/share.ts`. Under the roads list on the home and town pages, and
+under the status on each road page, a button shares one dated line and a link, for example
+"Big Bear roads at 6:05 AM: 1 of 4 routes closed. Hwy 330: Closed." On a phone it opens the
+share sheet; elsewhere it copies the line. The line names every road that is closed or under
+chain control and never calls a road open without Caltrans data. It is hidden on the sample
+pages and when Caltrans is not answering. Nothing is sent by the site. Brought over from Live
+Cajon Pass (its PR 24) without the status picture, which can follow.

@@ -5,11 +5,13 @@ import { EXPLAIN, HEADLINE, LABEL, parseLevel } from '@/lib/status';
 import { getHistory, HISTORY_DAYS } from '@/lib/history';
 import { LEVEL_COLOR, loadMapData } from '@/lib/mapdata';
 import { crumbs, jsonLd } from '@/lib/site';
+import { shareRoadText } from '@/lib/share';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { MapView } from '../../map/map-view';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
 import { AlertPrompt } from '../../alert-prompt';
+import { ShareButton } from '../../share-button';
 
 /** One road's page. `demo` is only ever set by the sample pages under /demo. */
 export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
@@ -48,6 +50,8 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
         <p>{EXPLAIN[r.level]}</p>
         {r.since && r.level !== 'unknown' && <div className="since">Reported since {r.since}</div>}
       </section>
+
+      {!snap.demo && snap.ok && <ShareButton text={shareRoadText({ name: r.def.name, level: r.level }, pacificTime(snap.fetchedAt))} path={`/roads/${r.def.id}`} label={`Share ${r.def.name} right now`} />}
 
       {!snap.demo && (
         <>
