@@ -14,6 +14,7 @@ describe('the list of data sources', () => {
   // The times on the page must match the code that fetches each source.
   it.each([
     ['chains', 'every 2 minutes', 'lib/caltrans.ts', 'revalidate: 120'],
+    ['chp', 'every minute', 'lib/chp.ts', 'revalidate: 60'],
     ['cameras', 'every 5 minutes', 'lib/cameras.ts', 'revalidate: 300'],
     ['fires', 'every 5 minutes', 'lib/fires.ts', 'revalidate: 300'],
     ['air', 'every 30 minutes', 'lib/air.ts', 'revalidate: 1800'],

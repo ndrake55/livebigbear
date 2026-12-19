@@ -225,3 +225,23 @@ Both come from the same Caltrans data and the same one-line answer as the home p
 (`lib/badge.ts`), are held for two minutes at Vercel's edge, and never say "open" without
 Caltrans data. Neither is listed in search results. The About page links to `/embed`. Brought
 over from Live Cajon Pass (its PR 25), with roads in place of drive times.
+
+## CHP incidents (added Dec 19, 2026)
+`lib/chp.ts` reads the California Highway Patrol's public statewide incident file once a minute
+and keeps the logs on Hwy 330, Hwy 18 and Hwy 38, into and inside the valley. `lib/chp-plain.ts`
+turns the dispatcher's shorthand into plain words under the rule "say nothing rather than guess".
+- A log is kept only when two things agree: CHP names one of the three highways, and its map
+  point is within 400 meters of that road's stored line (`lib/road-lines.json`). So the I-210 ramp
+  to Hwy 330 and side streets are left out. Read on Dec 19, 2026: the mountain logs are under the
+  Inland center, area "Arrowhead". The Barstow center is read too, for the Lucerne Valley end of
+  Hwy 18, but no log from there has been seen yet.
+- Shown under the roads list on the home and town pages ("Crashes and hazards"), on each road
+  page, on the data check page (with counts) and on "Where the data comes from". A road row says
+  "CHP: lanes blocked" when a log on it blocks lanes. An empty list says CHP reports nothing; a
+  failed read says CHP is not answering. Neither is ever shown as a clear road.
+- Not yet: incidents on the map, the closure banner, and any alert. The one-line answer at the
+  top of the home page still comes from Caltrans chain control only.
+- `CHP=off` in Vercel hides the feature without a code change.
+- The plain-words reading was tuned on Cajon Pass logs and four mountain logs. Expect to tune it
+  after the first storm. Brought over from Live Cajon Pass (its PRs 3, 9, 11 and 40) without the
+  reopened-lanes guard, which needs drive times.

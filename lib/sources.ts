@@ -29,13 +29,24 @@ export const SOURCES: Source[] = [
     from: 'Caltrans',
     how: 'Checked every 2 minutes',
     limits:
-      'Caltrans posts chain control and closures by checkpoint, and the post can run behind the road in a fast-moving storm. This site shows a road as open only when Caltrans data says so; when Caltrans is not answering it says "No data", never "Open". Crashes are not in this feed.',
+      'Caltrans posts chain control and closures by checkpoint, and the post can run behind the road in a fast-moving storm. This site shows a road as open only when Caltrans data says so; when Caltrans is not answering it says "No data", never "Open". Crashes are not in this feed; they come from the CHP log below.',
     url: 'https://quickmap.dot.ca.gov/',
     urlName: 'Caltrans QuickMap',
     pages: [
       { href: '/', name: 'Roads' },
       { href: '/map', name: 'Live map' },
     ],
+  },
+  {
+    id: 'chp',
+    what: 'Crashes, hazards and roadwork',
+    from: 'California Highway Patrol',
+    how: 'Checked every minute',
+    limits:
+      'These are dispatch logs, typed in shorthand while the incident is happening, and they can run minutes behind the road. CHP often leaves a report open after the road has cleared. The plain-words line under each incident is this site’s reading of the notes; the lines marked "CHP log" are the notes as written. Only Hwy 330, Hwy 18 and Hwy 38 are shown, not side streets.',
+    url: 'https://cad.chp.ca.gov/',
+    urlName: 'CHP traffic incident page (choose Inland)',
+    pages: [{ href: '/#incidents', name: 'Roads' }],
   },
   {
     id: 'cameras',
