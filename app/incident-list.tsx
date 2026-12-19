@@ -1,4 +1,5 @@
 import { IMPACT_LABEL, ROUTE_LABEL, type Incident, type IncidentData } from '@/lib/chp';
+import { pacificTime } from '@/lib/view';
 
 const STATE: Record<Incident['impact'], string> = { closed: 'state-closed', blocking: 'state-r2', info: '' };
 
@@ -8,10 +9,21 @@ const STATE: Record<Incident['impact'], string> = { closed: 'state-closed', bloc
  */
 export function IncidentList({ data, route }: { data: IncidentData; route?: string }) {
   const list = route ? data.incidents.filter((i) => i.route === route) : data.incidents;
-  if (!data.ok) return <p className="note">The CHP incident feed is not responding right now, so crashes and hazards are not shown.</p>;
-  if (list.length === 0) return <p className="note">CHP reports no crashes, hazards or roadwork {route ? 'on this road' : 'on Hwy 330, Hwy 18 or Hwy 38'} right now.</p>;
+  // CHP did not answer: never worded as "no crashes", because the site does not know.
+  if (!data.ok) return <p className="note">CHP crash reports aren&apos;t available right now. Road status and chain control above are still current.</p>;
+  // CHP is not answering, and this is the list it last gave, kept for a few minutes.
+  const kept = data.keptFrom ? pacificTime(data.keptFrom) : '';
+  if (list.length === 0) {
+    return (
+      <p className="note">
+        No crashes or hazards reported by CHP {route ? 'on this road' : 'on Hwy 330, Hwy 18 or Hwy 38'}
+        {kept ? `, as of ${kept}. CHP has not answered since.` : '.'}
+      </p>
+    );
+  }
   return (
     <>
+      {kept && <p className="note">CHP last answered at {kept}. This is what it reported then.</p>}
       <div className="list">
         {list.map((i) => (
           <div key={i.id} className="row row-static">
