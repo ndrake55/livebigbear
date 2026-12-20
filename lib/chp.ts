@@ -317,8 +317,8 @@ export const blockingOn = (list: Incident[], route: string) => list.filter((i) =
 
 /** A made-up storm evening for the sample pages under /demo. */
 export const SAMPLE_INCIDENTS: Incident[] = [
-  { id: 'sample-1', route: '330', kind: 'crash', impact: 'blocking', title: 'Crash, injuries unknown', plain: 'Car into the mountainside. One lane blocked. Tow truck called.', where: 'Hwy 330 northbound, at Upper Passing Lane', direction: 'northbound', at: '2027-01-16T00:25:00.000Z', time: '4:25 PM', notes: ['1125 NB LN'], lat: 34.15745, lon: -117.18471 },
-  { id: 'sample-2', route: '38', kind: 'hazard', impact: 'info', title: 'Hazard on the road', where: 'Hwy 38 at Forest Road 2N01', direction: '', at: '2027-01-15T23:40:00.000Z', time: '3:40 PM', notes: [], lat: 34.207246, lon: -116.737757 },
+  { id: 'sample-1', route: '330', kind: 'crash', impact: 'closed', title: 'Crash, injuries unknown', plain: 'Overturned bus. All lanes blocked. Tow truck called.', where: 'Hwy 330 southbound, at Live Oak Dr', direction: 'southbound', at: '2027-01-16T00:25:00.000Z', time: '4:25 PM', notes: ['ALL LNS BLOCKED'], lat: 34.15745, lon: -117.18471 },
+  { id: 'sample-2', route: '38', kind: 'hazard', impact: 'blocking', plain: 'Rocks in the road. Lane 1 blocked (CHP counts lanes from the left).', title: 'Hazard on the road', where: 'Hwy 38 at Forest Road 2N01', direction: '', at: '2027-01-15T23:40:00.000Z', time: '3:40 PM', notes: [], lat: 34.207246, lon: -116.737757 },
 ];
 
 async function loadFeed(): Promise<{ xml: string; offset: number }> {

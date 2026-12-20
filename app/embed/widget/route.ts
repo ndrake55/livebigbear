@@ -1,5 +1,7 @@
 import { badgeOf, widgetHtml, type BadgeRoad } from '@/lib/badge';
 import { SITE } from '@/lib/site';
+import { getIncidents } from '@/lib/chp';
+import { effectiveRoads } from '@/lib/closure';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 
 export const dynamic = 'force-dynamic';
@@ -13,9 +15,9 @@ export async function GET() {
   let routes: BadgeRoad[] = [];
   let asOf = pacificTime(new Date().toISOString());
   try {
-    const snap = await loadSnapshot(undefined);
+    const [snap, chp] = await Promise.all([loadSnapshot(undefined), getIncidents()]);
     ok = snap.ok;
-    routes = snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level }));
+    routes = effectiveRoads(snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level })), chp);
     asOf = pacificTime(snap.fetchedAt);
   } catch {
     // The box then says the status is not available.
