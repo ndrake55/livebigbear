@@ -13,12 +13,14 @@ import { buildToday, daylightParts } from '@/lib/today';
 import { getWeather, STORM_WEATHER } from '@/lib/weather';
 import { blockingOn, getIncidents } from '@/lib/chp';
 import { shareText } from '@/lib/share';
+import { getSigns } from '@/lib/signs';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { alertsOn } from '@/lib/alerts-on';
 import { InstallLink } from './install-hint';
 import { SignupForm } from './signup-form';
 import { SPONSORS } from '@/lib/sponsors';
 import { ShareButton } from './share-button';
+import { SignList } from './sign-list';
 import { SponsorRow } from './sponsor-row';
 import { paletteFor, parseScene, skyFrom } from '@/lib/scene';
 import { HeroArt } from './hero-art';
@@ -30,7 +32,7 @@ import { ForecastList, readNow, WeatherAlerts } from './weather-section';
 /** The home screen. With `picked`, the weather and wording are for that community. */
 export async function HomeView({ demo, picked, scene }: { demo?: string; picked?: Community; scene?: string }) {
   const community = picked ?? COMMUNITIES[0];
-  const [snap, weather, fireData, air, lake, pack, chp] = await Promise.all([
+  const [snap, weather, fireData, air, lake, pack, chp, signs] = await Promise.all([
     loadSnapshot(demo),
     demo === 'storm' ? Promise.resolve(STORM_WEATHER) : getWeather(community),
     demo === 'storm' ? Promise.resolve({ ok: true, fires: [SAMPLE_FIRE] }) : getFires(),
@@ -38,6 +40,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
     getLake(),
     demo === 'storm' ? Promise.resolve(STORM_SNOWPACK) : getSnowpack(),
     getIncidents(demo),
+    getSigns(demo),
   ]);
   const rightNow = new Date();
   // Snow figures show all winter, and outside winter only when there is snow to report.
@@ -195,6 +198,8 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
           <IncidentList data={chp} />
         </section>
       )}
+
+      <SignList data={signs} />
 
       <AlertPrompt id="top" />
 

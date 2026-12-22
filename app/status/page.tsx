@@ -28,13 +28,14 @@ import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
 import { KEEP_MINUTES } from '@/lib/chp-keep';
+import { bigBearTime, CMS_URL, getSigns } from '@/lib/signs';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Data check', robots: { index: false } };
 
 /** Plain diagnostic page: is the Caltrans feed answering, and which points land on which route? */
 export default async function StatusPage() {
-  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp] = await Promise.all([
+  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs] = await Promise.all([
     getSnapshot(),
     getWeather(COMMUNITIES[0]),
     getCameras(),
@@ -49,6 +50,7 @@ export default async function StatusPage() {
     getListed(),
     Promise.resolve({ ok: Object.keys(storedLines).length > 0, text: `Stored in the app: ${Object.entries(storedLines).map(([k, v]) => `${k} ${(v as unknown[]).length} pieces`).join(', ')}` }),
     getIncidents(),
+    getSigns(),
   ]);
   const caltransCams = cams.cameras.filter((c) => c.credit === 'Caltrans');
   let subs: Record<string, number> | null = null;
@@ -109,6 +111,18 @@ export default async function StatusPage() {
             <span className="row-sub">{CHP_URL}</span>
           </span>
           <span className={`tag ${chp.off ? 'tag-unknown' : chp.ok && !chp.keptFrom ? 'tag-open' : 'tag-closed'}`}>{chp.off ? 'Off' : chp.keptFrom ? 'Using kept list' : chp.ok ? 'Working' : 'Failing'}</span>
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Caltrans message signs</span>
+            <span className="row-sub">
+              {signs.ok
+                ? `${signs.tally?.all ?? '?'} signs in District 8, ${signs.tally?.onOurRoads ?? '?'} on our roads. Lit and about our roads right now: ${signs.signs.length ? signs.signs.map((s) => `${s.where}: ${s.lines.join(' / ')} (${s.kind})`).join(' · ') : 'none'}. Caltrans drive time to Big Bear: ${bigBearTime(signs.signs, new Date())?.minutes ?? 'not shown on any sign'}.`
+                : `Not answering: ${signs.error}`}
+            </span>
+            <span className="row-sub">{CMS_URL}</span>
+          </span>
+          <span className={`tag ${signs.ok ? 'tag-open' : 'tag-closed'}`}>{signs.ok ? 'Working' : 'Failing'}</span>
         </div>
         <div className="row">
           <span className="row-text">

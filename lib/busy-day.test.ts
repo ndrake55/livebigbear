@@ -9,7 +9,7 @@ import { COMMUNITIES } from './communities';
  */
 const READY_PAGES = ['app/page.tsx', 'app/[community]/page.tsx', 'app/map/page.tsx', 'app/roads/[id]/page.tsx', 'app/cameras/page.tsx', 'app/lake/page.tsx', 'app/explore/page.tsx', 'app/about/page.tsx', 'app/sources/page.tsx', 'app/help/page.tsx'];
 // Parts those pages are made of.
-const SHARED = ['app/home-view.tsx', 'app/map/map-page.tsx', 'app/roads/[id]/road-page.tsx', 'app/layout.tsx', 'app/alert-prompt.tsx', 'app/share-button.tsx', 'app/incident-list.tsx', 'app/sponsor-row.tsx', 'app/weather-section.tsx'];
+const SHARED = ['app/home-view.tsx', 'app/map/map-page.tsx', 'app/roads/[id]/road-page.tsx', 'app/layout.tsx', 'app/alert-prompt.tsx', 'app/share-button.tsx', 'app/incident-list.tsx', 'app/sign-list.tsx', 'app/sponsor-row.tsx', 'app/weather-section.tsx'];
 const PER_VISITOR = [/searchParams/, /\bcookies\(/, /\bheaders\(\)/, /force-dynamic/, /\bconnection\(/, /noStore/];
 
 describe('busy-day pages', () => {

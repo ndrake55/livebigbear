@@ -15,6 +15,7 @@ describe('the list of data sources', () => {
   it.each([
     ['chains', 'every 2 minutes', 'lib/caltrans.ts', 'revalidate: 120'],
     ['chp', 'every minute', 'lib/chp.ts', 'revalidate: 60'],
+    ['signs', 'every 2 minutes', 'lib/signs.ts', 'revalidate: 120'],
     ['cameras', 'every 5 minutes', 'lib/cameras.ts', 'revalidate: 300'],
     ['fires', 'every 5 minutes', 'lib/fires.ts', 'revalidate: 300'],
     ['air', 'every 30 minutes', 'lib/air.ts', 'revalidate: 1800'],
