@@ -11,7 +11,8 @@ import { getSql, hasDb, type Sql } from './db';
  *  - it asks at most every REFRESH_MINUTES, between FIRST_HOUR and LAST_HOUR Pacific;
  *  - eight requests a time (four ways, up and down), one after another, never side by side,
  *    because TomTom also limits requests per second.
- * That is 27 rounds x 8 = 216 requests a day, about 6,700 a month.
+ * That is 27 rounds x 8 = 216 requests a day, about 6,700 a month. A request TomTom turns away
+ * for coming too fast is tried once more, so a bad day can cost a few extra.
  */
 export const REFRESH_MINUTES = 40;
 export const FIRST_HOUR = 5;
@@ -157,7 +158,13 @@ const askTomTom: Ask = (url) => fetch(url, { signal: AbortSignal.timeout(8000), 
  * Called by the scheduled job. Asks TomTom only when the last answer is REFRESH_MINUTES old and
  * the hour is between FIRST_HOUR and LAST_HOUR. Returns a short line saying what it did.
  */
-export async function refreshDriveTimes(now: Date, sql?: Sql, ask: Ask = askTomTom): Promise<string> {
+/** The wait between requests. TomTom's free plan allows about five a second, and Live Cajon Pass can be asking in the same second. */
+export const GAP_MS = 600;
+/** The wait before the one second try after TomTom says "too many requests" (429). */
+export const RETRY_MS = 2000;
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+export async function refreshDriveTimes(now: Date, sql?: Sql, ask: Ask = askTomTom, wait: (ms: number) => Promise<void> = pause): Promise<string> {
   const key = process.env.TOMTOM_API_KEY ?? '';
   if (!key) return 'No TomTom key.';
   if (!sql && !hasDb()) return 'No database.';
@@ -173,10 +180,17 @@ export async function refreshDriveTimes(now: Date, sql?: Sql, ask: Ask = askTomT
   let asked = 0;
   for (const way of WAYS) {
     for (const dir of ['up', 'down'] as const) {
-      asked += 1;
       try {
-        // One at a time on purpose: TomTom limits requests per second.
-        const res = await ask(tripUrl(way, dir, key));
+        // One at a time with a gap, on purpose: TomTom limits requests per second.
+        if (asked > 0) await wait(GAP_MS);
+        asked += 1;
+        let res = await ask(tripUrl(way, dir, key));
+        if (res.status === 429) {
+          // Too many in one second. Try this one once more after a pause, then give up until the next round.
+          await wait(RETRY_MS);
+          asked += 1;
+          res = await ask(tripUrl(way, dir, key));
+        }
         if (!res.ok) throw new Error(`TomTom answered ${res.status}`);
         const trip = parseTrip(await res.json(), way, dir);
         if (!trip) throw new Error('no route');
