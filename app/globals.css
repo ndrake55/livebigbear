@@ -303,3 +303,8 @@ html[data-alerts='on'] .alert-prompt { display: none; }
 /* CHP incidents */
 .row-plain { color: var(--ink); }
 .row-flag { display: block; font-size: 13px; font-weight: 600; color: #5c3200; margin-top: 2px; }
+
+/* Closure mode */
+.closure { margin-bottom: 4px; }
+.closure a { color: inherit; text-decoration: underline; }
+.closure .closure-ways { font-weight: 600; }

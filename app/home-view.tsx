@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { COMMUNITIES, type Community } from '@/lib/communities';
 import { APPROACHES } from '@/lib/routes';
-import { isChains, LABEL, verdict } from '@/lib/status';
+import { closureBanner, effectiveRoads, roadAnswer } from '@/lib/closure';
+import { isChains, LABEL } from '@/lib/status';
 import { EXTRA_CAMERAS } from '@/lib/cameras';
 import { getLake } from '@/lib/lake';
 import { isSkiSeason, RESORT_REPORT_URL, showSnow, snowmaking } from '@/lib/ski';
@@ -48,15 +49,15 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
   const today = buildToday(snap.routes, weather, new Date(), air);
   const fires = fireData.fires;
   const href = (slug?: string) => `${demo === 'storm' ? '/demo' : ''}/${slug ?? ''}`.replace(/(.)\/$/, '$1');
-  const v = verdict(
-    snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level })),
-    APPROACHES,
-  );
+  // Chain control and CHP together: a road CHP reports fully blocked counts as closed. See lib/closure.ts.
+  const roads = snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level, since: r.since }));
+  const v = roadAnswer(roads, chp, APPROACHES);
+  const banner = snap.ok ? closureBanner(roads, chp, APPROACHES) : null;
   const base = snap.demo ? '/demo' : '';
 
   const now = readNow(weather);
   const sun = daylightParts(new Date());
-  const levels = snap.routes.map((r) => r.level);
+  const levels = effectiveRoads(roads, chp).map((r) => r.level);
   const mood = levels.includes('closed') ? 'closed' : levels.some(isChains) ? 'chains' : levels.every((l) => l === 'unknown') ? 'unknown' : 'open';
   const place = picked ? picked.name : 'Big Bear';
   // The header artwork follows the real hour and weather. `scene` (such as "dusk-snow") previews one look.
@@ -124,6 +125,25 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
 
       {snap.demo && <div className="notice">Sample storm data for preview. Not real conditions.</div>}
 
+      {banner && (
+        <section className="banner banner-closed closure" role="status">
+          <h2>{banner.title}</h2>
+          {banner.lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+          <p className="closure-ways">{banner.ways}</p>
+          <p className="since">
+            {banner.roads.map((b, n) => (
+              <span key={b.id}>
+                {n > 0 && ' · '}
+                <Link href={`${base}/roads/${b.id}`}>{b.name} details</Link>
+              </span>
+            ))}
+            {chp.keptFrom ? ` · CHP last answered at ${pacificTime(chp.keptFrom)}` : ''}
+          </p>
+        </section>
+      )}
+
       {fires.length > 0 && (
         <section className="fire" aria-label="Fire near the valley">
           <div className="eyebrow">Fire near the valley</div>
@@ -156,13 +176,15 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
               <span className="row-text">
                 <span className="row-name">{r.def.name}</span>
                 <span className="row-sub">{r.def.sub}</span>
-                {chp.ok && blockingOn(chp.incidents, r.def.id) > 0 && <span className="row-flag">CHP: lanes blocked, see below</span>}
+                {chp.ok && blockingOn(chp.incidents, r.def.id) > 0 && (
+                  <span className="row-flag">{banner?.roads.some((b) => b.id === r.def.id) && r.level !== 'closed' ? 'CHP: every lane blocked, see below' : 'CHP: lanes blocked, see below'}</span>
+                )}
               </span>
               <span className={`tag tag-${r.level}`}>{LABEL[r.level]}</span>
             </Link>
           ))}
         </div>
-        {!snap.demo && snap.ok && <ShareButton text={shareText(v, snap.routes.map((r) => ({ name: r.def.name, level: r.level })), pacificTime(snap.fetchedAt))} path={href(picked?.slug)} label="Share the roads right now" />}
+        {!snap.demo && snap.ok && <ShareButton text={shareText(v, effectiveRoads(roads, chp), pacificTime(snap.fetchedAt))} path={href(picked?.slug)} label="Share the roads right now" />}
       </section>
 
       {!chp.off && (

@@ -256,3 +256,23 @@ current." That line is never worded as "no crashes": the site does not know. Whe
 and has nothing, the pages say "No crashes or hazards reported by CHP on Hwy 330, Hwy 18 or
 Hwy 38." The data check page shows "Using kept list" while this is happening. Live Cajon Pass
 does not do this yet.
+
+## Closure mode (added Dec 20, 2026)
+`lib/closure.ts`. When a road into the valley is closed, the home and town pages say so first,
+in a dark red banner right under the header: which road, who reports it and since when, and
+the ways up that are not closed (each with its chain control). A road counts as closed when
+either source says so: Caltrans reports it closed, or CHP reports every lane blocked on it.
+Lanes blocked, roadwork, anything on a ramp and streets inside the valley never count.
+- The one-line answer at the top now uses both sources (`roadAnswer`), so it can no longer say
+  "All routes open" over a full CHP blockage, and "Easiest way up" avoids a blocked road. Lanes
+  blocked on an open road are mentioned in the detail line, never the headline.
+- A road CHP reports blocked is titled "is blocked", not "is closed", and its row in the roads
+  list keeps Caltrans' own status with "CHP: every lane blocked" under it. The road's own page
+  shows the same banner.
+- The share line and the badge for other websites use the same reading, so they never say less
+  than the home page.
+- If CHP is not answering, everything falls back to chain control alone. A list kept from the
+  last ten minutes still counts, and the banner says when CHP last answered.
+- Not changed: email and text alerts still follow Caltrans chain control only. Nothing is sent
+  because of a CHP report.
+- The sample pages under /demo now show a full blockage on Hwy 330, so closure mode can be seen.
