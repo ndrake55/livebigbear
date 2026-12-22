@@ -6,14 +6,16 @@ import { getHistory, HISTORY_DAYS } from '@/lib/history';
 import { LEVEL_COLOR, loadMapData } from '@/lib/mapdata';
 import { crumbs, jsonLd } from '@/lib/site';
 import { getIncidents } from '@/lib/chp';
-import { closureBanner, closuresOf } from '@/lib/closure';
+import { closureBanner, closuresOf, effectiveRoads } from '@/lib/closure';
 import { shareRoadText } from '@/lib/share';
 import { getSigns } from '@/lib/signs';
+import { getDriveTimes } from '@/lib/drivetime';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { MapView } from '../../map/map-view';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
 import { AlertPrompt } from '../../alert-prompt';
+import { DriveTimes } from '../../drive-times';
 import { IncidentList } from '../../incident-list';
 import { ShareButton } from '../../share-button';
 import { SignList } from '../../sign-list';
@@ -23,7 +25,7 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
   if (!routeById(id)) notFound();
   const snap = await loadSnapshot(demo);
   const r = snap.routes.find((x) => x.def.id === id)!;
-  const [mapData, history, chp, signs] = await Promise.all([loadMapData(snap, { demo: snap.demo, weather: false }), snap.demo ? null : getHistory(id), getIncidents(demo), getSigns(demo)]);
+  const [mapData, history, chp, signs, drive] = await Promise.all([loadMapData(snap, { demo: snap.demo, weather: false }), snap.demo ? null : getHistory(id), getIncidents(demo), getSigns(demo), getDriveTimes(demo)]);
   const home = snap.demo ? '/demo' : '/';
   const roads = snap.routes.map((x) => ({ id: x.def.id, name: x.def.name, level: x.level, since: x.since }));
   const shut = snap.ok ? closuresOf(roads, chp).find((c) => c.id === id) : undefined;
@@ -86,6 +88,8 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
       )}
 
       <SignList data={signs} route={id} />
+
+      <DriveTimes data={drive} roads={effectiveRoads(roads, chp)} route={id} />
 
       <section>
         <h2>{question}</h2>

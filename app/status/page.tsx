@@ -28,6 +28,7 @@ import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
 import { KEEP_MINUTES } from '@/lib/chp-keep';
+import { getDriveTimes, REFRESH_MINUTES, requestCounts, WAYS } from '@/lib/drivetime';
 import { bigBearTime, CMS_URL, getSigns } from '@/lib/signs';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,7 @@ export const metadata: Metadata = { title: 'Data check', robots: { index: false 
 
 /** Plain diagnostic page: is the Caltrans feed answering, and which points land on which route? */
 export default async function StatusPage() {
-  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs] = await Promise.all([
+  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs, drive, tomtom] = await Promise.all([
     getSnapshot(),
     getWeather(COMMUNITIES[0]),
     getCameras(),
@@ -51,6 +52,8 @@ export default async function StatusPage() {
     Promise.resolve({ ok: Object.keys(storedLines).length > 0, text: `Stored in the app: ${Object.entries(storedLines).map(([k, v]) => `${k} ${(v as unknown[]).length} pieces`).join(', ')}` }),
     getIncidents(),
     getSigns(),
+    getDriveTimes(),
+    requestCounts(new Date()),
   ]);
   const caltransCams = cams.cameras.filter((c) => c.credit === 'Caltrans');
   let subs: Record<string, number> | null = null;
@@ -123,6 +126,25 @@ export default async function StatusPage() {
             <span className="row-sub">{CMS_URL}</span>
           </span>
           <span className={`tag ${signs.ok ? 'tag-open' : 'tag-closed'}`}>{signs.ok ? 'Working' : 'Failing'}</span>
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Drive times (TomTom)</span>
+            <span className="row-sub">
+              {!drive.enabled
+                ? 'Off. Add TOMTOM_API_KEY in Vercel (Production) to switch it on.'
+                : `${drive.at ? `Last asked ${drive.at}.` : 'Not asked yet: the next scheduled check asks.'} ${drive.why ?? ''} ${WAYS.map((w) => {
+                    const up = drive.trips.find((t) => t.way === w.id && t.dir === 'up');
+                    const down = drive.trips.find((t) => t.way === w.id && t.dir === 'down');
+                    const say = (t?: (typeof drive.trips)[number]) => (t ? `${t.minutes} min, usual ${t.usual}, ${t.miles} mi${t.onWay ? '' : ` (NOT SHOWN: expected ${w.miles.min} to ${w.miles.max} mi)`}` : 'none');
+                    return `${w.name}: up ${say(up)}; down ${say(down)}.`;
+                  }).join(' ')}${drive.errors?.length ? ` Failed last round: ${drive.errors.join('; ')}.` : ''}`}
+            </span>
+            <span className="row-sub">
+              Requests to TomTom: {tomtom.today} today, {tomtom.month} this month. Plan: about 216 a day and 6,700 a month, asked every {REFRESH_MINUTES} minutes from 5 AM to 11 PM. The free allowance of 20,000 a month is shared with Live Cajon Pass.
+            </span>
+          </span>
+          <span className={`tag ${!drive.enabled ? 'tag-unknown' : drive.ok ? 'tag-open' : 'tag-closed'}`}>{!drive.enabled ? 'Off' : drive.ok ? 'Working' : 'Nothing to show'}</span>
         </div>
         <div className="row">
           <span className="row-text">

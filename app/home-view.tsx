@@ -14,6 +14,7 @@ import { getWeather, STORM_WEATHER } from '@/lib/weather';
 import { blockingOn, getIncidents } from '@/lib/chp';
 import { shareText } from '@/lib/share';
 import { getSigns } from '@/lib/signs';
+import { getDriveTimes } from '@/lib/drivetime';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { alertsOn } from '@/lib/alerts-on';
 import { InstallLink } from './install-hint';
@@ -25,6 +26,7 @@ import { SponsorRow } from './sponsor-row';
 import { paletteFor, parseScene, skyFrom } from '@/lib/scene';
 import { HeroArt } from './hero-art';
 import { AlertPrompt } from './alert-prompt';
+import { DriveTimes } from './drive-times';
 import { IncidentList } from './incident-list';
 import { LiveCam } from './live-cam';
 import { ForecastList, readNow, WeatherAlerts } from './weather-section';
@@ -32,7 +34,7 @@ import { ForecastList, readNow, WeatherAlerts } from './weather-section';
 /** The home screen. With `picked`, the weather and wording are for that community. */
 export async function HomeView({ demo, picked, scene }: { demo?: string; picked?: Community; scene?: string }) {
   const community = picked ?? COMMUNITIES[0];
-  const [snap, weather, fireData, air, lake, pack, chp, signs] = await Promise.all([
+  const [snap, weather, fireData, air, lake, pack, chp, signs, drive] = await Promise.all([
     loadSnapshot(demo),
     demo === 'storm' ? Promise.resolve(STORM_WEATHER) : getWeather(community),
     demo === 'storm' ? Promise.resolve({ ok: true, fires: [SAMPLE_FIRE] }) : getFires(),
@@ -41,6 +43,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
     demo === 'storm' ? Promise.resolve(STORM_SNOWPACK) : getSnowpack(),
     getIncidents(demo),
     getSigns(demo),
+    getDriveTimes(demo),
   ]);
   const rightNow = new Date();
   // Snow figures show all winter, and outside winter only when there is snow to report.
@@ -190,6 +193,8 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         {!snap.demo && snap.ok && <ShareButton text={shareText(v, effectiveRoads(roads, chp), pacificTime(snap.fetchedAt))} path={href(picked?.slug)} label="Share the roads right now" />}
       </section>
 
+      <DriveTimes data={drive} roads={effectiveRoads(roads, chp)} bento />
+
       {!chp.off && (
         <section id="incidents" className="bento">
           <div className="bento-head">
@@ -199,7 +204,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </section>
       )}
 
-      <SignList data={signs} />
+      <SignList data={signs} hideTime={drive.ok} />
 
       <AlertPrompt id="top" />
 
