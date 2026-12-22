@@ -85,7 +85,7 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
         </section>
       )}
 
-      <SignList data={signs} route={id} heading="h2" />
+      <SignList data={signs} route={id} />
 
       <section>
         <h2>{question}</h2>

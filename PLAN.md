@@ -278,8 +278,8 @@ Lanes blocked, roadwork, anything on a ramp and streets inside the valley never 
 - The sample pages under /demo now show a full blockage on Hwy 330, so closure mode can be seen.
 
 ## Caltrans road signs (added Dec 22, 2026)
-`lib/signs.ts` reads Caltrans' District 8 message-sign file every two minutes. Shown under
-"On Caltrans road signs" on the home and town pages, and on a road's own page for signs standing
+`lib/signs.ts` reads Caltrans' District 8 message-sign file every two minutes. Shown as
+sign cards under the crashes card on the home and town pages, and on a road's own page for signs standing
 on it:
 - lit signs on Hwy 18, 330 or 38 (two exist, both on Hwy 18: Lake Gregory Drive and Main Street
   in Big Bear Lake), whatever they say;
@@ -288,7 +288,8 @@ on it:
 - Caltrans' own drive time to Big Bear, when the I-210 sign in Highland is showing it
   ("Big Bear 58 MIN" was read on Dec 19, 2026). It is that sign's estimate, not a full drive-time
   feature, and it disappears whenever the sign shows something else.
-Words are shown as written. Blank, out-of-service and stale (over 30 minutes) signs are left
+Each sign is drawn like the sign itself, as on Live Cajon Pass: amber letters on black, one
+row per line of the sign. Words are shown as written. Blank, out-of-service and stale (over 30 minutes) signs are left
 out, and the section is not drawn at all when no sign has anything to say. A sign's words do not
 feed closure mode or any alert. Checked on the data check page ("Caltrans message signs").
 Looked at and left out: Caltrans' District 8 travel-time file (empty), roadside weather stations

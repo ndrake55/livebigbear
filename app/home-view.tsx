@@ -199,7 +199,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </section>
       )}
 
-      <SignList data={signs} heading="bento" />
+      <SignList data={signs} />
 
       <AlertPrompt id="top" />
 
