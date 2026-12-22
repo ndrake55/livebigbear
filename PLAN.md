@@ -325,3 +325,15 @@ The site's current answer as plain data, for AI assistants, other websites and a
 - **`summary.status`.** One word, worst road first: `closed`, `chains`, `incident`, `open`, `unknown`. With five roads, `closed` means at least one road in is closed; the headline says how many.
 - **Differences from Cajon's values (not names).** `weatherAlerts[].ends` is empty here because this app does not read the end time yet. `driveTime.page` is the home page.
 - **Ready-made.** Rebuilt once a minute like the pages, and kept fresh by the scheduled job. Linked from /llms.txt and the Sources page.
+
+## Bing change pings (IndexNow) (Dec 22, 2026)
+
+Tells Bing, and the search engines and AI assistants that use its index, to read our pages again when the answer changes. Brought over from Live Cajon Pass.
+
+- **When.** Only when a road's Caltrans status changes, or a full blockage reported by CHP starts or clears. Never on a timer.
+- **Which pages.** Home, /now.json, the map, and the page of each road that changed.
+- **Own key.** This app has its own IndexNow key, served at /indexnow-key.txt. The key is public by design: that file is how Bing confirms the ping came from this site. It is not Live Cajon Pass's key (a test checks).
+- **CHP outages.** When CHP is not answering, blockages are not compared, so an outage never sends a "cleared" ping.
+- **Only the live site pings.** `INDEXNOW=off` in Vercel switches it off.
+- **Data check page.** A "Bing change pings" row shows the last ping, whether it was accepted, and how many have been sent.
+- **Storage.** Two rows in `app_notes` (`chp_blocked_roads`, `indexnow_last`). No new table.

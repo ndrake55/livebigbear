@@ -28,6 +28,7 @@ import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
 import { KEEP_MINUTES } from '@/lib/chp-keep';
+import { indexNowOn, INDEXNOW_KEY_PATH, lastPing } from '@/lib/indexnow';
 import { getDriveTimes, REFRESH_MINUTES, requestCounts, WAYS } from '@/lib/drivetime';
 import { bigBearTime, CMS_URL, getSigns } from '@/lib/signs';
 
@@ -36,7 +37,7 @@ export const metadata: Metadata = { title: 'Data check', robots: { index: false 
 
 /** Plain diagnostic page: is the Caltrans feed answering, and which points land on which route? */
 export default async function StatusPage() {
-  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs, drive, tomtom] = await Promise.all([
+  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs, drive, tomtom, ping] = await Promise.all([
     getSnapshot(),
     getWeather(COMMUNITIES[0]),
     getCameras(),
@@ -54,6 +55,7 @@ export default async function StatusPage() {
     getSigns(),
     getDriveTimes(),
     requestCounts(new Date()),
+    lastPing(),
   ]);
   const caltransCams = cams.cameras.filter((c) => c.credit === 'Caltrans');
   let subs: Record<string, number> | null = null;
@@ -365,6 +367,18 @@ export default async function StatusPage() {
             </span>
           </span>
           {subsError && <span className="tag tag-closed">Failing</span>}
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Bing change pings (IndexNow)</span>
+            <span className="row-sub">
+              {ping
+                ? `Last ping ${ping.at}: ${ping.urls} pages. ${ping.note} ${ping.total} sent so far.`
+                : 'None sent yet. One is sent when a road status changes, or a full blockage starts or clears.'}{' '}
+              Key file: {INDEXNOW_KEY_PATH}. {indexNowOn() ? '' : 'Off here: only the live site pings.'}
+            </span>
+          </span>
+          <span className={`tag ${!ping ? 'tag-unknown' : ping.ok ? 'tag-open' : 'tag-closed'}`}>{!ping ? 'Waiting' : ping.ok ? 'Working' : 'Refused'}</span>
         </div>
         <div className="row">
           <span className="row-text">
