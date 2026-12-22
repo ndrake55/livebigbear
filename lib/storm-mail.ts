@@ -101,7 +101,7 @@ const COLOR: Record<string, string> = { open: '#0a6b78', r1: '#b86e00', r2: '#b8
 /** Builds one storm-day email. `kind` only changes the subject and the opening line. */
 export function stormMail(
   to: string,
-  kind: 'morning' | 'closure' | 'snow' | 'warning',
+  kind: 'morning' | 'closure' | 'snow' | 'warning' | 'blocked',
   routes: RouteSummary[],
   weather: Weather | null,
   now: Date,
@@ -111,7 +111,7 @@ export function stormMail(
   manageUrl = '',
   roads: string[] = [],
   /** For snow and warning emails: what the email is about. */
-  about?: { inches?: number; alert?: WeatherAlert },
+  about?: { inches?: number; alert?: WeatherAlert; blocked?: { road: string; line: string } },
   /** For the morning summary: a ready-made line on snow on the ground, such as "Snow on the ground: in town 4 in, up high 14 in". */
   ground = '',
 ): Mail {
@@ -131,6 +131,10 @@ export function stormMail(
   if (kind === 'closure') {
     subject = `Big Bear road closed: ${closed.map((r) => r.def.name).join(', ')}`;
     opening = 'Caltrans has just reported a closure. Here is every road into the valley.';
+  } else if (kind === 'blocked') {
+    // A crash or other incident CHP reports as blocking every lane. `routes` already counts that road as closed.
+    subject = `Big Bear road blocked: ${about?.blocked?.road ?? ''}`.trim();
+    opening = `${about?.blocked?.line ?? 'CHP reports every lane blocked.'} A blockage like this can clear quickly, and no second email is sent when it does: check the live page before you leave.`;
   } else if (kind === 'snow') {
     const n = about?.inches ?? 0;
     subject = `Snow for Big Bear: ${n} inches forecast in the next 24 hours`;
@@ -161,7 +165,7 @@ export function stormMail(
     '',
     `Live status, map and cameras: ${site}/`,
     '',
-    'Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.',
+    kind === 'blocked' ? 'Crash reports come from the CHP and road status from Caltrans. Both can lag conditions on the road. Always follow posted signs.' : 'Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.',
     '',
     ...(textOffer ? [`Want a text the moment a road closes or reopens? $12 a year: ${site}/alerts`, ''] : []),
     ...(manageUrl ? [`Choose your roads and days, or pause: ${manageUrl}`] : []),
@@ -185,13 +189,13 @@ export function stormMail(
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${rows}</table>
 ${extra ? `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(extra)}</p>` : ''}
 <p style="margin:20px 0 0"><a href="${site}/" style="display:inline-block;background:#1F4E9C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:12px">See live status and cameras</a></p>
-<p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#4A5B6C">Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.${textOffer ? `<br>Want a text the moment a road closes or reopens? <a href="${site}/alerts" style="color:#4A5B6C">Text alerts are $12 a year</a>.` : ''}<br>You are getting this because you signed up at livebigbear.com. ${manageUrl ? `<a href="${manageUrl}" style="color:#4A5B6C">Choose your roads and days</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#4A5B6C">Unsubscribe</a> · <a href="${site}/privacy" style="color:#4A5B6C">Privacy</a>${sender.postal ? `<br>${esc(sender.operator)}, ${esc(sender.postal)}` : ''}</p>
+<p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#4A5B6C">${kind === 'blocked' ? 'Crash reports come from the CHP and road status from Caltrans. Both can lag conditions on the road.' : 'Road status comes from Caltrans and can lag conditions on the road.'} Always follow posted signs.${textOffer ? `<br>Want a text the moment a road closes or reopens? <a href="${site}/alerts" style="color:#4A5B6C">Text alerts are $12 a year</a>.` : ''}<br>You are getting this because you signed up at livebigbear.com. ${manageUrl ? `<a href="${manageUrl}" style="color:#4A5B6C">Choose your roads and days</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#4A5B6C">Unsubscribe</a> · <a href="${site}/privacy" style="color:#4A5B6C">Privacy</a>${sender.postal ? `<br>${esc(sender.operator)}, ${esc(sender.postal)}` : ''}</p>
 </div></body></html>`;
   return { to, subject, text, html, unsubscribeUrl: oneClickUrl };
 }
 
 let ready: Promise<void> | null = null;
-function ensureSendLog(): Promise<void> {
+export function ensureSendLog(): Promise<void> {
   ready ??= (async () => {
     await getSql()`
       CREATE TABLE IF NOT EXISTS email_sends (
@@ -221,11 +225,11 @@ export interface SendResult {
  * Sends the planned email to every confirmed subscriber, once. The send is claimed in the
  * database first, so two overlapping runs cannot both send it.
  */
-type Person = { id: string; email: string; prefs: Prefs };
+export type Person = { id: string; email: string; prefs: Prefs };
 
-async function deliver(
+export async function deliver(
   key: string,
-  kind: 'morning' | 'closure' | 'snow' | 'warning',
+  kind: 'morning' | 'closure' | 'snow' | 'warning' | 'blocked',
   people: Person[],
   build: (p: Person, unsub: string, oneClick: string, manage: string) => Mail,
   now: Date,
