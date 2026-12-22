@@ -131,6 +131,14 @@ export default async function SourcesPage() {
         </p>
       </section>
 
+      <section>
+        <h2>The same answer as data</h2>
+        <p className="lede">
+          The current road status, chain control, CHP crash reports and weather alerts are also published as plain data at <a href="/now.json">livebigbear.com/now.json</a>, refreshed about once a minute. It is free to read and
+          quote with a link back to this site. Drive times are not in it: they come from TomTom and are shown on the pages only.
+        </p>
+      </section>
+
       <p className="note">
         More about who runs the site on the <Link href="/about">About page</Link>.
       </p>

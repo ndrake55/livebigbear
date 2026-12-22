@@ -15,6 +15,7 @@ Live Big Bear covers Big Bear Lake, Big Bear City, Sugarloaf, Fawnskin and Baldw
 ## Roads and chain control
 - [All roads into Big Bear](${SITE}/): which roads are open, where chains are required, and the easiest way up right now
 ${ROUTES.map((r) => `- [${r.name}](${SITE}/roads/${r.id}): ${r.sub}`).join('\n')}
+- [Current road status as JSON](${SITE}/now.json): the one-line answer, each road's status and chain control, every CHP incident with a plain-words cause, and weather alerts in effect. Refreshed about once a minute. Free to read and quote with a link back. Drive times are on the pages, not in the feed.
 - [Live cameras](${SITE}/cameras): webcams for the highways, the ski resorts, Big Bear Boulevard, the airport and the bald eagle nest
 - [Live road map](${SITE}/map): road status, highway and resort cameras, weather and any nearby fires
 

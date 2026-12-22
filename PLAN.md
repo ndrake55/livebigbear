@@ -313,3 +313,15 @@ Brought over from Live Cajon Pass and changed to fit four roads and a shared all
 ### Drive times: spacing the requests (Dec 22, 2026)
 
 The first live round answered five trips and TomTom turned the last three away with "too many requests" (429): eight in a row is more than its per-second limit. Now there is a 0.6 second gap between requests, and a request that is turned away is tried once more after 2 seconds. A full round takes about 6 seconds. The miles from that first round matched the expected ranges (Hwy 330 31.9 and 33.6, Crestline 44.3 and 42.2, Hwy 38 53.8).
+
+## Public data feed at /now.json (Dec 22, 2026)
+
+The site's current answer as plain data, for AI assistants, other websites and anyone's own tools. Brought over from Live Cajon Pass.
+
+- **Same shape as Live Cajon Pass.** Version 1, same field names: `summary`, `roads`, `incidents`, `weatherAlerts`, `driveTime`, `sources`, `use`. A test pins every field name. Never rename or remove a field without a new version on both sites.
+- **What is in it.** The one-line answer, each of the five roads with its status and Caltrans's words, every CHP report on our roads with its plain-words line, and Weather Service alerts in effect.
+- **Drive times are not in it.** They come from TomTom for showing on the site. The feed says so (`driveTime.included: false`) and a test checks no minutes appear.
+- **Same honesty rules as the pages.** A road CHP reports fully blocked counts as closed, and its `detail` says CHP reports it. When CHP is not answering the list is empty with a note that this does not mean no crashes. When Caltrans is not answering every road is `unknown`.
+- **`summary.status`.** One word, worst road first: `closed`, `chains`, `incident`, `open`, `unknown`. With five roads, `closed` means at least one road in is closed; the headline says how many.
+- **Differences from Cajon's values (not names).** `weatherAlerts[].ends` is empty here because this app does not read the end time yet. `driveTime.page` is the home page.
+- **Ready-made.** Rebuilt once a minute like the pages, and kept fresh by the scheduled job. Linked from /llms.txt and the Sources page.

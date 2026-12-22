@@ -9,7 +9,7 @@ import { SITE } from './site';
  * date and asks for each one itself, every run, so nobody is shown a copy older than about ten
  * minutes.
  */
-export const readyPaths = (): string[] => ['/', '/map', ...ROUTES.map((r) => `/roads/${r.id}`), ...COMMUNITIES.map((c) => `/${c.slug}`)];
+export const readyPaths = (): string[] => ['/', '/now.json', '/map', ...ROUTES.map((r) => `/roads/${r.id}`), ...COMMUNITIES.map((c) => `/${c.slug}`)];
 
 export interface WarmResult {
   asked: number;
