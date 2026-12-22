@@ -276,3 +276,21 @@ Lanes blocked, roadwork, anything on a ramp and streets inside the valley never 
 - Not changed: email and text alerts still follow Caltrans chain control only. Nothing is sent
   because of a CHP report.
 - The sample pages under /demo now show a full blockage on Hwy 330, so closure mode can be seen.
+
+## Caltrans road signs (added Dec 22, 2026)
+`lib/signs.ts` reads Caltrans' District 8 message-sign file every two minutes. Shown under
+"On Caltrans road signs" on the home and town pages, and on a road's own page for signs standing
+on it:
+- lit signs on Hwy 18, 330 or 38 (two exist, both on Hwy 18: Lake Gregory Drive and Main Street
+  in Big Bear Lake), whatever they say;
+- lit freeway signs elsewhere whose words name Big Bear or those roads, which is where Caltrans
+  posts closures for the mountain;
+- Caltrans' own drive time to Big Bear, when the I-210 sign in Highland is showing it
+  ("Big Bear 58 MIN" was read on Dec 19, 2026). It is that sign's estimate, not a full drive-time
+  feature, and it disappears whenever the sign shows something else.
+Words are shown as written. Blank, out-of-service and stale (over 30 minutes) signs are left
+out, and the section is not drawn at all when no sign has anything to say. A sign's words do not
+feed closure mode or any alert. Checked on the data check page ("Caltrans message signs").
+Looked at and left out: Caltrans' District 8 travel-time file (empty), roadside weather stations
+(one, at Lake Gregory Drive) and the roadwork file (nothing on the mountain roads on Dec 19).
+Brought over from Live Cajon Pass (its sign reader), rewritten for these roads.

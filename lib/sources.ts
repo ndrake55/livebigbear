@@ -49,6 +49,17 @@ export const SOURCES: Source[] = [
     pages: [{ href: '/#incidents', name: 'Roads' }],
   },
   {
+    id: 'signs',
+    what: 'Electronic road signs',
+    from: 'Caltrans',
+    how: 'Checked every 2 minutes',
+    limits:
+      'These are the words on Caltrans’ changeable message signs, as written. Only signs on Hwy 18, 330 and 38, and freeway signs that name Big Bear or those roads, are shown, and only while lit. The drive time to Big Bear is Caltrans’ own estimate from one freeway sign in Highland; it is not from your door and it is missing whenever that sign shows something else.',
+    url: 'https://quickmap.dot.ca.gov/',
+    urlName: 'Caltrans QuickMap (turn on Message Signs)',
+    pages: [{ href: '/#signs', name: 'Roads' }],
+  },
+  {
     id: 'cameras',
     what: 'Highway cameras',
     from: 'Caltrans',

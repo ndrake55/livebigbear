@@ -308,3 +308,6 @@ html[data-alerts='on'] .alert-prompt { display: none; }
 .closure { margin-bottom: 4px; }
 .closure a { color: inherit; text-decoration: underline; }
 .closure .closure-ways { font-weight: 600; }
+
+/* Caltrans sign words, shown as written */
+.sign-words { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
