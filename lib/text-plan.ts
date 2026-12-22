@@ -252,20 +252,20 @@ export interface TextRun {
   capped: number;
 }
 
-interface Reader {
+export interface Reader {
   id: string;
   phone: string;
   prefs: ReturnType<typeof normalizePrefs>;
 }
 
-async function readers(): Promise<Reader[]> {
+export async function readers(): Promise<Reader[]> {
   const rows = await getSql()`
     SELECT id, phone, prefs FROM email_subscribers
     WHERE text_status = 'active' AND phone_verified_at IS NOT NULL AND texts_stopped = false AND phone IS NOT NULL ORDER BY id`;
   return rows.map((r) => ({ id: String(r.id), phone: String(r.phone), prefs: normalizePrefs(r.prefs) }));
 }
 
-async function textOnce(r: Reader, kind: string, day: string, body: string, send: Texter, run: TextRun): Promise<void> {
+export async function textOnce(r: Reader, kind: string, day: string, body: string, send: Texter, run: TextRun): Promise<void> {
   const sql = getSql();
   const used = await sql`SELECT count(*)::int AS n FROM text_log WHERE subscriber = ${r.id}::bigint AND day = ${day}`;
   if (used[0].n >= r.prefs.textCap) {

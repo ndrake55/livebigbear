@@ -28,6 +28,7 @@ import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
 import { KEEP_MINUTES } from '@/lib/chp-keep';
+import { blockageWatch, RUNS_TO_CONFIRM } from '@/lib/blockage-alerts';
 import { indexNowOn, INDEXNOW_KEY_PATH, lastPing } from '@/lib/indexnow';
 import { getDriveTimes, REFRESH_MINUTES, requestCounts, WAYS } from '@/lib/drivetime';
 import { bigBearTime, CMS_URL, getSigns } from '@/lib/signs';
@@ -37,7 +38,7 @@ export const metadata: Metadata = { title: 'Data check', robots: { index: false 
 
 /** Plain diagnostic page: is the Caltrans feed answering, and which points land on which route? */
 export default async function StatusPage() {
-  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs, drive, tomtom, ping] = await Promise.all([
+  const [snap, weather, cams, fireData, probes, air, camps, trails, offroad, lake, pack, listed, roadLines, chp, signs, drive, tomtom, ping, watch] = await Promise.all([
     getSnapshot(),
     getWeather(COMMUNITIES[0]),
     getCameras(),
@@ -56,6 +57,7 @@ export default async function StatusPage() {
     getDriveTimes(),
     requestCounts(new Date()),
     lastPing(),
+    blockageWatch(),
   ]);
   const caltransCams = cams.cameras.filter((c) => c.credit === 'Caltrans');
   let subs: Record<string, number> | null = null;
@@ -367,6 +369,19 @@ export default async function StatusPage() {
             </span>
           </span>
           {subsError && <span className="tag tag-closed">Failing</span>}
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Crash closure alerts</span>
+            <span className="row-sub">
+              {process.env.BLOCKAGE_ALERTS === 'off'
+                ? 'Switched off with BLOCKAGE_ALERTS=off.'
+                : watch.length === 0
+                  ? `No road is reported fully blocked by CHP. An alert goes out when one is, on ${RUNS_TO_CONFIRM} checks in a row.`
+                  : watch.map((w) => `${w.id}: seen on ${w.seen} check${w.seen === 1 ? '' : 's'}, ${w.told ? 'announced' : 'waiting for the next check'}`).join('. ') + '.'}
+            </span>
+          </span>
+          <span className={`tag ${process.env.BLOCKAGE_ALERTS === 'off' ? 'tag-unknown' : 'tag-open'}`}>{process.env.BLOCKAGE_ALERTS === 'off' ? 'Off' : watch.some((w) => w.told) ? 'Active' : 'Watching'}</span>
         </div>
         <div className="row">
           <span className="row-text">

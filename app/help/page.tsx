@@ -76,6 +76,12 @@ const GROUPS: { title: string; items: Item[] }[] = [
         ),
       },
       {
+        id: 'crash',
+        question: 'Will I hear about a crash that blocks a road?',
+        plain:
+          'Yes, when the CHP reports every lane blocked on one of the roads you chose. Because a first report is often corrected within minutes, the alert goes out once the report has stood for about ten minutes. It counts as a road closure in your settings, so it follows the same switches, roads, days and quiet hours. No email is sent between 9 PM and 5 AM; if the road is still blocked at 5 AM the email goes then. When the CHP stops reporting the road blocked, people who were texted get one more text saying so. That text does not mean the road is clear: check the live page before you go. Crashes that block only some lanes are shown on the site but are not sent as alerts.',
+      },
+      {
         id: 'quiet',
         question: 'What happens to a text during quiet hours?',
         plain:

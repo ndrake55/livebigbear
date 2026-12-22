@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { runBackup } from '@/lib/backup';
 import { refreshDriveTimes } from '@/lib/drivetime';
 import { getIncidents } from '@/lib/chp';
+import { runBlockageAlerts } from '@/lib/blockage-alerts';
 import { blockageChanges, indexNowOn, notePing, pagesFor, pingIndexNow } from '@/lib/indexnow';
 import { getSnapshot } from '@/lib/caltrans';
 import { hasDb, recordStatusChanges } from '@/lib/db';
@@ -63,6 +64,17 @@ export async function GET(request: Request) {
         texts = { error: e instanceof Error ? e.message : 'text error' };
       }
     }
+    // Crashes that block every lane of a road: CHP shows these, Caltrans does not. Email and text,
+    // through the same lists and switches as the alerts above. See lib/blockage-alerts.ts.
+    const chp = await getIncidents().catch(() => null);
+    let blockages: unknown = 'CHP could not be read.';
+    if (chp) {
+      try {
+        blockages = await runBlockageAlerts(snap.routes, chp, await getWeather(COMMUNITIES[0]).catch(() => null), new Date());
+      } catch (e) {
+        blockages = { error: e instanceof Error ? e.message : 'blockage alert error' };
+      }
+    }
     // Once a night, a copy of the tables that cannot be rebuilt goes to the private backup store.
     const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
     // Drive times: asks TomTom only when the last answer is 40 minutes old, and never overnight.
@@ -71,8 +83,7 @@ export async function GET(request: Request) {
     // Only when a road's status changed, or a full blockage reported by CHP started or cleared.
     let indexNow: unknown = 'Nothing changed.';
     try {
-      const chp = await getIncidents();
-      const blocked = await blockageChanges(snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level, since: r.since })), chp);
+      const blocked = !chp ? [] : await blockageChanges(snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level, since: r.since })), chp);
       const changedPages = pagesFor([...changed, ...blocked]);
       if (changedPages.length > 0) {
         if (indexNowOn()) {
@@ -93,7 +104,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, backup, drive, indexNow, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, blockages, backup, drive, indexNow, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },

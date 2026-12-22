@@ -337,3 +337,18 @@ Tells Bing, and the search engines and AI assistants that use its index, to read
 - **Only the live site pings.** `INDEXNOW=off` in Vercel switches it off.
 - **Data check page.** A "Bing change pings" row shows the last ping, whether it was accepted, and how many have been sent.
 - **Storage.** Two rows in `app_notes` (`chp_blocked_roads`, `indexnow_last`). No new table.
+
+## Crash closure alerts (Dec 22, 2026)
+
+Email and text when the CHP reports every lane blocked on a road into the valley. The other alerts only know what Caltrans reports; a crash that shuts Hwy 330 shows only in the CHP log. Brought over from Live Cajon Pass, simplified to use this app's existing sending.
+
+- **What counts.** The same rule as closure mode: every lane blocked, on the highway itself, not roadwork, not inside the valley. Lanes partly blocked never alert.
+- **Two checks.** A blockage is announced only when it is there on two scheduled runs in a row (about ten minutes). A first "all lanes blocked" line is often corrected within minutes.
+- **A CHP outage is not a clearing.** While CHP is not answering, nothing is compared, counted or sent. This is the false "reopened" risk raised for Live Cajon Pass; a test covers it here.
+- **"No longer blocked", never "open".** When CHP stops reporting it, the people who were texted get one text saying so and to check the site. No "cleared" email is sent; the blocked email says so.
+- **Caltrans takes over.** A road Caltrans reports closed is left to the Caltrans closed and reopened alerts.
+- **Who gets it.** No new lists or settings. Email: confirmed subscribers with "major closures" on, for their roads and days. Text: paying subscribers with "road closed" on (and "reopened" for the clearing text), inside their quiet hours and daily limit.
+- **Overnight.** No email between 9 PM and 5 AM. If the road is still blocked at 5 AM the email goes then.
+- **Storage.** One `app_notes` row (`blockage_alerts`). Emails are claimed in `email_sends` by CHP log, so one log can never email twice.
+- **Switch.** `BLOCKAGE_ALERTS=off` in Vercel turns it off. `STORM_EMAILS=off` and `TEXT_ALERTS=off` still apply.
+- **Data check page.** A "Crash closure alerts" row shows any road being watched.
