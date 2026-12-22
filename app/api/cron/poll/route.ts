@@ -2,6 +2,8 @@ import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { runBackup } from '@/lib/backup';
 import { refreshDriveTimes } from '@/lib/drivetime';
+import { getIncidents } from '@/lib/chp';
+import { blockageChanges, indexNowOn, notePing, pagesFor, pingIndexNow } from '@/lib/indexnow';
 import { getSnapshot } from '@/lib/caltrans';
 import { hasDb, recordStatusChanges } from '@/lib/db';
 import { COMMUNITIES } from '@/lib/communities';
@@ -65,6 +67,23 @@ export async function GET(request: Request) {
     const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
     // Drive times: asks TomTom only when the last answer is 40 minutes old, and never overnight.
     const drive = await refreshDriveTimes(new Date()).catch((e) => `Drive time error: ${e instanceof Error ? e.message.replace(/key=[^&\s]+/g, 'key=…') : 'unknown'}`);
+    // Tell Bing which pages just changed, so search engines and assistants read the new answer now.
+    // Only when a road's status changed, or a full blockage reported by CHP started or cleared.
+    let indexNow: unknown = 'Nothing changed.';
+    try {
+      const chp = await getIncidents();
+      const blocked = await blockageChanges(snap.routes.map((r) => ({ id: r.def.id, name: r.def.name, level: r.level, since: r.since })), chp);
+      const changedPages = pagesFor([...changed, ...blocked]);
+      if (changedPages.length > 0) {
+        if (indexNowOn()) {
+          const ping = await pingIndexNow(changedPages);
+          await notePing(ping).catch(() => undefined);
+          indexNow = ping;
+        } else indexNow = 'Off outside the live site.';
+      }
+    } catch (e) {
+      indexNow = { error: e instanceof Error ? e.message : 'ping error' };
+    }
     // The built-ahead pages are marked out of date and asked for here, so the first visitor after a
     // quiet stretch is not handed an old copy. Only the live site asks itself.
     let pages: unknown = 'Not the live site.';
@@ -74,7 +93,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, backup, drive, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, backup, drive, indexNow, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },
