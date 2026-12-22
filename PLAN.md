@@ -309,3 +309,7 @@ Brought over from Live Cajon Pass and changed to fit four roads and a shared all
 - **Setting.** `TOMTOM_API_KEY` in Vercel, Production only. Without it, drive times are simply left off. The key is never written to errors or the database.
 - **Not in `/now.json`.** Drive times stay out of the public data feed, the same as on Live Cajon Pass.
 - **To check after the first live round:** the miles for each way on the data check page. The expected ranges were set from the road lines, not from a live TomTom answer.
+
+### Drive times: spacing the requests (Dec 22, 2026)
+
+The first live round answered five trips and TomTom turned the last three away with "too many requests" (429): eight in a row is more than its per-second limit. Now there is a 0.6 second gap between requests, and a request that is turned away is tried once more after 2 seconds. A full round takes about 6 seconds. The miles from that first round matched the expected ranges (Hwy 330 31.9 and 33.6, Crestline 44.3 and 42.2, Hwy 38 53.8).

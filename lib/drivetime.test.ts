@@ -1,7 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Sql } from './db';
-import { FIRST_HOUR, getDriveTimes, inHours, LAST_HOUR, paceOf, parseTrip, refreshDriveTimes, REFRESH_MINUTES, requestCounts, tripUrl, WAYS } from './drivetime';
+import { FIRST_HOUR, GAP_MS, getDriveTimes, inHours, LAST_HOUR, paceOf, parseTrip, refreshDriveTimes, REFRESH_MINUTES, requestCounts, RETRY_MS, tripUrl, WAYS } from './drivetime';
 import { APPROACHES } from './routes';
 
 const at = (hhmm: string, day = 16) => new Date(`2027-01-${day}T${hhmm}:00-08:00`);
@@ -13,8 +13,12 @@ describe('drive times', () => {
   let sql: Sql;
   let asked: string[] = [];
   let failing = false;
+  let busyOnce = new Set<number>();
+  let waits: number[] = [];
+  const wait = async (ms: number) => void waits.push(ms);
   const ask = async (url: string) => {
     asked.push(url);
+    if (busyOnce.has(asked.length)) return { ok: false, status: 429, json: async () => ({}) };
     if (failing) return { ok: false, status: 429, json: async () => ({}) };
     const way = WAYS.find((w) => url.includes(`${w.via.lat},${w.via.lon}`))!;
     return { ok: true, status: 200, json: async () => answer(3120, 2880, METERS[way.id]) };
@@ -31,6 +35,8 @@ describe('drive times', () => {
     await pg.exec('DROP TABLE IF EXISTS app_notes');
     asked = [];
     failing = false;
+    busyOnce = new Set();
+    waits = [];
     process.env.TOMTOM_API_KEY = 'test-key-123';
   });
 
@@ -39,7 +45,7 @@ describe('drive times', () => {
   });
 
   it('asks eight times, one way and direction each, through a point on that road', async () => {
-    expect(await refreshDriveTimes(at('08:00'), sql, ask)).toBe('Asked TomTom 8 times: 8 answered.');
+    expect(await refreshDriveTimes(at('08:00'), sql, ask, wait)).toBe('Asked TomTom 8 times: 8 answered.');
     expect(asked).toHaveLength(8);
     expect(asked[0]).toContain('/34.13116,-117.20037:34.15745,-117.18471:34.2439,-116.9114/json');
     expect(asked[1]).toContain('/34.2439,-116.9114:34.15745,-117.18471:34.13116,-117.20037/json');
@@ -53,13 +59,13 @@ describe('drive times', () => {
     for (let minute = 0; minute < 24 * 60; minute += 10) {
       const hh = String(Math.floor(minute / 60)).padStart(2, '0');
       const mm = String(minute % 60).padStart(2, '0');
-      await refreshDriveTimes(at(`${hh}:${mm}`), sql, ask);
+      await refreshDriveTimes(at(`${hh}:${mm}`), sql, ask, wait);
       day = asked.length;
     }
     // 5 AM to 11 PM is 18 hours: 27 rounds of 8.
     expect(day).toBe(216);
     expect(await requestCounts(at('23:30'), sql)).toEqual({ today: 216, month: 216 });
-    expect(await refreshDriveTimes(at('02:00', 17), sql, ask)).toBe('Outside the hours drive times are checked.');
+    expect(await refreshDriveTimes(at('02:00', 17), sql, ask, wait)).toBe('Outside the hours drive times are checked.');
     expect(inHours(at(`0${FIRST_HOUR}:00`))).toBe(true);
     expect(inHours(at(`${LAST_HOUR}:00`))).toBe(false);
     expect(REFRESH_MINUTES).toBe(40);
@@ -71,7 +77,7 @@ describe('drive times', () => {
   });
 
   it('shows nothing once the answer is too old, and says when times are checked overnight', async () => {
-    await refreshDriveTimes(at('22:40'), sql, ask);
+    await refreshDriveTimes(at('22:40'), sql, ask, wait);
     expect((await getDriveTimes(undefined, at('22:50'), sql)).ok).toBe(true);
     const night = await getDriveTimes(undefined, at('02:00', 17), sql);
     expect(night.ok).toBe(false);
@@ -80,13 +86,23 @@ describe('drive times', () => {
 
   it('does not keep trying when TomTom refuses, and never keeps the key', async () => {
     failing = true;
-    expect(await refreshDriveTimes(at('08:00'), sql, ask)).toBe('Asked TomTom 8 times: 0 answered, 8 failed.');
-    expect(await refreshDriveTimes(at('08:10'), sql, ask)).toBe('Still fresh.');
+    expect(await refreshDriveTimes(at('08:00'), sql, ask, wait)).toBe('Asked TomTom 16 times: 0 answered, 8 failed.');
+    expect(await refreshDriveTimes(at('08:10'), sql, ask, wait)).toBe('Still fresh.');
     const data = await getDriveTimes(undefined, at('08:12'), sql);
     expect(data.ok).toBe(false);
     expect(data.errors).toHaveLength(8);
     const stored = JSON.stringify((await pg.query('SELECT value FROM app_notes')).rows);
     expect(stored).not.toContain('test-key-123');
+  });
+
+  it('spaces the requests out, and tries once more when TomTom says too many', async () => {
+    // What happened on the first live round: the sixth, seventh and eighth were turned away.
+    busyOnce = new Set([6, 8, 10]);
+    expect(await refreshDriveTimes(at('08:00'), sql, ask, wait)).toBe('Asked TomTom 11 times: 8 answered.');
+    expect(waits.filter((ms) => ms === GAP_MS)).toHaveLength(7);
+    expect(waits.filter((ms) => ms === RETRY_MS)).toHaveLength(3);
+    expect(GAP_MS).toBeGreaterThanOrEqual(500);
+    expect((await getDriveTimes(undefined, at('08:01'), sql)).trips).toHaveLength(8);
   });
 
   it('does not show a time when TomTom went another way', () => {
@@ -105,7 +121,7 @@ describe('drive times', () => {
 
   it('is off without a key', async () => {
     delete process.env.TOMTOM_API_KEY;
-    expect(await refreshDriveTimes(at('08:00'), sql, ask)).toBe('No TomTom key.');
+    expect(await refreshDriveTimes(at('08:00'), sql, ask, wait)).toBe('No TomTom key.');
     expect((await getDriveTimes(undefined, at('08:00'), sql)).enabled).toBe(false);
     expect(tripUrl(WAYS[0], 'up', 'abc')).toContain('key=abc');
   });
