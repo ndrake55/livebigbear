@@ -295,3 +295,17 @@ feed closure mode or any alert. Checked on the data check page ("Caltrans messag
 Looked at and left out: Caltrans' District 8 travel-time file (empty), roadside weather stations
 (one, at Lake Gregory Drive) and the roadwork file (nothing on the mountain roads on Dec 19).
 Brought over from Live Cajon Pass (its sign reader), rewritten for these roads.
+
+## Drive times from TomTom (Dec 22, 2026)
+
+Brought over from Live Cajon Pass and changed to fit four roads and a shared allowance.
+
+- **What it shows.** Minutes right now from the bottom of each way up to Big Bear Lake village, the usual time for that hour, and the time back down. Four ways: Hwy 330 then Hwy 18 (from Highland), Hwy 18 through Crestline (from San Bernardino), Hwy 38 (from Redlands), Hwy 18 from Lucerne Valley. On the home and town pages, and on each road page for the ways that use that road.
+- **The budget.** TomTom's free allowance is 20,000 routing requests a month for the whole TomTom project, shared with Live Cajon Pass (about 10,000 a month). Here: every 40 minutes, 5 AM to 11 PM Pacific, eight requests a round = 216 a day, about 6,700 a month. A test runs a whole day of ten-minute jobs and counts exactly 216.
+- **Only the scheduled job asks TomTom.** The answer is kept in one `app_notes` row (`drive_times`) and pages read that. Visitors cannot spend the allowance, and the ready-made pages stay ready-made. Requests go one after another, because TomTom also limits requests per second. A failed round is not retried until the next round.
+- **Never a wrong time.** A way with a closed or blocked road (as closure mode counts it) shows "Closed or blocked", not a time. Each way has an expected length in miles; a trip outside it means TomTom went another way, and that time is not shown. An answer over 75 minutes old is not shown.
+- **Message sign time.** When TomTom times are showing, the "Big Bear 58 MIN" line read from the Caltrans sign is left off the sign card so the page does not show two different numbers. The sign boards themselves still show.
+- **Data check page.** A "Drive times (TomTom)" row lists each way's minutes and miles and the requests made today and this month.
+- **Setting.** `TOMTOM_API_KEY` in Vercel, Production only. Without it, drive times are simply left off. The key is never written to errors or the database.
+- **Not in `/now.json`.** Drive times stay out of the public data feed, the same as on Live Cajon Pass.
+- **To check after the first live round:** the miles for each way on the data check page. The expected ranges were set from the road lines, not from a live TomTom answer.

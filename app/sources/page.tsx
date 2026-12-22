@@ -7,6 +7,7 @@ import { COMMUNITIES } from '@/lib/communities';
 import { getFires } from '@/lib/fires';
 import { getLake } from '@/lib/lake';
 import { crumbs, jsonLd } from '@/lib/site';
+import { getDriveTimes } from '@/lib/drivetime';
 import { getSigns } from '@/lib/signs';
 import { getSnowpack } from '@/lib/snowpack';
 import { SOURCES } from '@/lib/sources';
@@ -48,12 +49,13 @@ const faq = {
 };
 
 export default async function SourcesPage() {
-  const [snap, cams, weather, fires, air, lake, pack, chp, signs] = await Promise.all([loadSnapshot(undefined), getCameras(), getWeather(COMMUNITIES[0]), getFires(), getAir(), getLake(), getSnowpack(), getIncidents(), getSigns()]);
+  const [snap, cams, weather, fires, air, lake, pack, chp, signs, drive] = await Promise.all([loadSnapshot(undefined), getCameras(), getWeather(COMMUNITIES[0]), getFires(), getAir(), getLake(), getSnowpack(), getIncidents(), getSigns(), getDriveTimes()]);
   // Is each source answering right now? Undefined where there is nothing live to check.
   const live: Record<string, boolean | undefined> = {
     chains: snap.ok,
     chp: chp.off ? undefined : chp.ok && !chp.keptFrom,
     signs: signs.ok,
+    drive: drive.enabled ? drive.ok : undefined,
     cameras: cams.ok,
     weather: weather.ok,
     now: weather.ok && weather.observation !== null,

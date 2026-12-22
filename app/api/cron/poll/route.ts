@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { runBackup } from '@/lib/backup';
+import { refreshDriveTimes } from '@/lib/drivetime';
 import { getSnapshot } from '@/lib/caltrans';
 import { hasDb, recordStatusChanges } from '@/lib/db';
 import { COMMUNITIES } from '@/lib/communities';
@@ -62,6 +63,8 @@ export async function GET(request: Request) {
     }
     // Once a night, a copy of the tables that cannot be rebuilt goes to the private backup store.
     const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
+    // Drive times: asks TomTom only when the last answer is 40 minutes old, and never overnight.
+    const drive = await refreshDriveTimes(new Date()).catch((e) => `Drive time error: ${e instanceof Error ? e.message.replace(/key=[^&\s]+/g, 'key=…') : 'unknown'}`);
     // The built-ahead pages are marked out of date and asked for here, so the first visitor after a
     // quiet stretch is not handed an old copy. Only the live site asks itself.
     let pages: unknown = 'Not the live site.';
@@ -71,7 +74,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, backup, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, backup, drive, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },

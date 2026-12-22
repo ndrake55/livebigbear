@@ -25,11 +25,12 @@ function Board({ label, lines, text }: { label: string; lines: string[]; text: s
  * signs standing on one road. Renders nothing when no sign has anything to say, or the sign
  * file is not answering: a blank sign is not news.
  */
-export function SignList({ data, route }: { data: SignData; route?: string }) {
+export function SignList({ data, route, hideTime }: { data: SignData; route?: string; hideTime?: boolean }) {
   if (!data.ok) return null;
   const now = new Date(data.fetchedAt);
   const warnings = signWarnings(data.signs, now).filter((s) => !route || s.route === route);
-  const time = route ? null : bigBearTime(data.signs, now);
+  // `hideTime`: the page already shows TomTom's drive times, and two different numbers would only confuse.
+  const time = route || hideTime ? null : bigBearTime(data.signs, now);
   if (warnings.length === 0 && !time) return null;
   return (
     <section id="signs" aria-label="Caltrans road signs">
