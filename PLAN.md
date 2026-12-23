@@ -360,3 +360,17 @@ Raised from $12 to $24 a year to match Live Cajon Pass, before referral partners
 - **Stripe.** A new $24 yearly price on the same product ("Live Big Bear text alerts"). `STRIPE_PRICE_ID` in Vercel (Production) points at it. The old $12 price is left in Stripe; anyone already on it keeps it until changed there.
 - **Wording.** "$24 a year" on the Alerts page, the signup consent line, the home page and alert prompt links, the Help page, the storm emails and the Terms (price and the liability floor). The Terms "last updated" date is now December 22, 2026.
 - **Check.** The data check page's "Stripe checkout" row reads the price from Stripe and should say "$24.00 every year, live mode".
+
+## Referral partners (Dec 22, 2026)
+
+Brought over from Live Cajon Pass. Partners (influencers, local businesses) earn a one-time bounty for each new paying text subscriber they send. Code in `lib/partners.ts`. The existing signup and Stripe flows are reused, not copied.
+
+- **The link.** The partner shares `/r/CODE`. That address remembers the code on the visitor's device for 30 days and forwards to `/alerts`. Pages do not read the address or cookies (busy-day rule), so it is done in the route. A small note under the buy button, read in the browser, tells the visitor the code will be applied.
+- **Checkout.** Carries the code to Stripe and applies the partner's discount if they have one (a Stripe promotion code, first year only). Without the link, Stripe's page now shows a box where a code can be typed. If Stripe refuses a discount, checkout still opens and the credit is kept.
+- **Credit.** When Stripe reports the checkout paid, the code is saved in `referrals`: one row per subscriber, first plan only, with the bounty that applied that day.
+- **When it is owed.** After 14 days (the refund window in the Terms) if not refunded or disputed. A refund after 14 days keeps the bounty; a dispute cancels it any time before it is paid out.
+- **Owner page.** `/partners/admin`: add partners, set each one's bounty and discount, see private links, mark bounties paid. No accounts: it opens with `PARTNER_ADMIN_KEY` from Vercel (16 or more characters, this app's own, not the one Live Cajon Pass uses). It is shut until that is set.
+- **Partner page.** Each partner gets a private address, `/partners/CODE/KEY`, showing counts only, never an email or phone number. Neither page is indexed. The data check page shows totals but never the private links.
+- **Payouts** are made by hand, then marked paid on the owner page.
+- **Tables.** New `partners`, `partner_days`, `referrals` and a `ref` column on `email_subscribers`. All are in the nightly backup. Nothing is ever removed from them.
+- **Separate from Cajon.** Nothing is shared: this app's own database, Stripe account and admin key. A partner on both sites is added on each.

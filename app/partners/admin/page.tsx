@@ -1,0 +1,133 @@
+import Link from 'next/link';
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
+import { adminCookieOk, adminOn, discountState, dollars, listPartners, partnerStats } from '@/lib/partners';
+import { isStripeConfigured } from '@/lib/stripe';
+import { SITE } from '@/lib/site';
+import { StatRows } from '../stat-rows';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Partners', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+
+const SAY: Record<string, string> = {
+  off: 'This page is switched off. Add PARTNER_ADMIN_KEY (16 characters or more) in Vercel, then redeploy.',
+  wrong: 'That key is not right.',
+  slow: 'Too many tries. Wait 15 minutes.',
+  error: 'Something went wrong. Try again.',
+};
+
+/** The owner's page: add partners, see every partner's numbers and private link, mark bounties paid. */
+export default async function PartnerAdmin({ searchParams }: { searchParams: Promise<{ say?: string }> }) {
+  const say = (await searchParams).say ?? '';
+  const message = SAY[say] ?? say.slice(0, 200);
+  const signedIn = adminCookieOk((await headers()).get('cookie'));
+  if (!signedIn) {
+    return (
+      <div className="shell">
+      <header className="top">
+        <Link href="/" className="brand">
+          Live Big Bear
+        </Link>
+      </header>
+        <div className="title">
+        <h1>Partners</h1>
+      </div>
+        {(message || !adminOn()) && <div className="notice">{message || SAY.off}</div>}
+        {adminOn() && (
+          <form method="post" action="/api/partners/login" className="card prefs">
+            <label className="signup-label" htmlFor="key">Owner key</label>
+            <input className="signup-input" style={{ width: '100%' }} id="key" name="key" type="password" autoComplete="off" required />
+            <button className="button button-full" type="submit">
+              Open
+            </button>
+          </form>
+        )}
+      </div>
+    );
+  }
+  const partners = await listPartners();
+  const all = await Promise.all(partners.map(async (p) => ({ p, stats: await partnerStats(p.code), discount: await discountState(p).catch(() => 'unknown' as const) })));
+  const owed = all.reduce((sum, x) => sum + x.stats.owedCents, 0);
+  return (
+    <div className="shell">
+      <header className="top">
+        <Link href="/" className="brand">
+          Live Big Bear
+        </Link>
+      </header>
+      <div className="title">
+        <h1>Partners</h1>
+      </div>
+      {message && <div className="notice">{message}</div>}
+      <p className="note">
+        {partners.length} partner{partners.length === 1 ? '' : 's'}. Owed right now: {dollars(owed)}. {isStripeConfigured() ? '' : 'Stripe is not set up yet, so partners can be added without a discount only.'}
+      </p>
+      {all.map(({ p, stats, discount }) => (
+        <section key={p.code} className="bento">
+          <div className="bento-head">
+            <h2>
+              {p.name} ({p.code}){p.active ? '' : ', switched off'}
+            </h2>
+          </div>
+          <p className="note" style={{ wordBreak: 'break-all' }}>
+            Their link to share: {SITE}/r/{p.code}
+            <br />
+            Their private numbers page: {SITE}/partners/{p.code}/{p.key}
+            <br />
+            Bounty {dollars(p.bountyCents)} per paid signup. {p.discountCents > 0 ? `Discount ${dollars(p.discountCents)} off the first year.` : 'No discount.'}
+            {discount === 'working' ? ' Stripe has the discount code: working.' : discount === 'unknown' ? ' Could not check the discount code at Stripe.' : ''}
+          </p>
+          {discount === 'missing' && (
+            <div className="notice">
+              Stripe does not have this discount code, so this link opens checkout at full price. That happens when the code was made with Stripe&apos;s test keys and the site now uses live keys, or the other way round. Signups are still credited.
+              <form method="post" action="/api/partners/admin" style={{ marginTop: 8 }}>
+                <input type="hidden" name="code" value={p.code} />
+                <input type="hidden" name="action" value="repair" />
+                <button className="button" type="submit">
+                  Re-create discount at Stripe
+                </button>
+              </form>
+            </div>
+          )}
+          <StatRows stats={stats} bountyCents={p.bountyCents} />
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+            <form method="post" action="/api/partners/admin">
+              <input type="hidden" name="code" value={p.code} />
+              <input type="hidden" name="action" value="paid" />
+              <button className="button button-full" type="submit" disabled={stats.owed === 0}>
+                Mark {dollars(stats.owedCents)} as paid
+              </button>
+            </form>
+            <form method="post" action="/api/partners/admin">
+              <input type="hidden" name="code" value={p.code} />
+              <input type="hidden" name="action" value={p.active ? 'off' : 'on'} />
+              <button className="button-quiet" type="submit">
+                Switch {p.active ? 'off' : 'on'}
+              </button>
+            </form>
+          </div>
+        </section>
+      ))}
+      <section className="bento">
+        <div className="bento-head">
+          <h2>Add a partner</h2>
+        </div>
+        <form method="post" action="/api/partners/admin" className="prefs">
+          <input type="hidden" name="action" value="add" />
+          <label className="signup-label" htmlFor="name">Name</label>
+          <input className="signup-input" style={{ width: '100%' }} id="name" name="name" required maxLength={80} placeholder="Big Bear Snow Report" />
+          <label className="signup-label" htmlFor="code">Code (3 to 20 letters, numbers or dashes)</label>
+          <input className="signup-input" style={{ width: '100%' }} id="code" name="code" required maxLength={20} placeholder="SNOWREPORT" autoCapitalize="characters" />
+          <label className="signup-label" htmlFor="bounty">Bounty per paid signup, in dollars</label>
+          <input className="signup-input" style={{ width: '100%' }} id="bounty" name="bounty" required inputMode="decimal" defaultValue="5" />
+          <label className="signup-label" htmlFor="discount">Discount off the first year, in dollars (0 for none)</label>
+          <input className="signup-input" style={{ width: '100%' }} id="discount" name="discount" required inputMode="decimal" defaultValue="4" />
+          <button className="button button-full" type="submit">
+            Add partner
+          </button>
+        </form>
+        <p className="note">A discount creates the same code at Stripe, first year only. The code and the amounts cannot be edited afterwards: switch the partner off and add a new code instead.</p>
+      </section>
+    </div>
+  );
+}

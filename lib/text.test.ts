@@ -65,6 +65,8 @@ const paid = (over: Partial<{ email: string; phone: string; subscriberId: string
   phone: PHONE,
   subscriberId: '',
   created: 0,
+  ref: '',
+  promoIds: [] as string[],
   ...over,
 });
 /** Pays, texts a code and enters it. Returns the subscriber id. */
@@ -139,7 +141,7 @@ describe('checking who is calling', () => {
   });
   it('reads a checkout only once it is finished and paid', () => {
     const done = { status: 'complete', payment_status: 'paid', customer: 'cus_1', subscription: 'sub_1', client_reference_id: '7', customer_details: { email: 'A@Example.com', phone: '+19095551234' }, created: 1_800_000_000 };
-    expect(readSession(done)).toEqual({ customerId: 'cus_1', subscriptionId: 'sub_1', email: 'a@example.com', phone: PHONE, subscriberId: '7', created: 1_800_000_000 });
+    expect(readSession(done)).toEqual({ customerId: 'cus_1', subscriptionId: 'sub_1', email: 'a@example.com', phone: PHONE, subscriberId: '7', created: 1_800_000_000, ref: '', promoIds: [] });
     expect(readSession({ ...done, status: 'open' })).toBeNull();
     expect(readSession({ ...done, payment_status: 'unpaid' })).toBeNull();
     expect(readSession({ ...done, client_reference_id: '7; DROP' })!.subscriberId).toBe('');

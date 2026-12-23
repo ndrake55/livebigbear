@@ -1,3 +1,4 @@
+import { RefNote } from '../ref-note';
 import Link from 'next/link';
 import { hourLabel, type Prefs, TEXT_CAPS } from '@/lib/prefs';
 import { maskPhone } from '@/lib/sms';
@@ -20,12 +21,15 @@ export function TextConsent() {
 
 export function TextBuyButton({ token = '', label = `Get text alerts, ${TEXT_PRICE}` }: { token?: string; label?: string }) {
   return (
-    <form method="post" action="/api/text/checkout">
-      <input type="hidden" name="token" value={token} />
-      <button className="button button-full" type="submit">
-        {label}
-      </button>
-    </form>
+    <>
+      <form method="post" action="/api/text/checkout">
+        <input type="hidden" name="token" value={token} />
+        <button className="button button-full" type="submit">
+          {label}
+        </button>
+      </form>
+      <RefNote />
+    </>
   );
 }
 

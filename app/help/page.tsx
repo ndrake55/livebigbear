@@ -126,6 +126,12 @@ const GROUPS: { title: string; items: Item[] }[] = [
         ),
       },
       {
+        id: 'code',
+        question: 'I have a discount code. Where do I enter it?',
+        plain:
+          'If you arrived by a link someone shared, the code is applied for you and the lower price shows on the payment page. Otherwise, start the text plan and enter the code in the promotion code box on the payment page. A code takes money off the first year only.',
+      },
+      {
         id: 'card',
         question: 'How do I update my card, and is it stored here?',
         plain: 'Open your settings from the Alerts page and choose "Billing: update my card or cancel". Payment is handled by Stripe. This site never sees or stores your card number.',
