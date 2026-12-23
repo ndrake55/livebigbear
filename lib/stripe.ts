@@ -31,7 +31,7 @@ async function stripe(method: 'GET' | 'POST' | 'DELETE', path: string, params?: 
 }
 
 /** Starts Stripe's own checkout page for the yearly text plan and returns its address. */
-export async function createCheckout(opts: { site: string; subscriberId?: string; email?: string }): Promise<string> {
+export async function createCheckout(opts: { site: string; subscriberId?: string; email?: string; ref?: string; promoId?: string }): Promise<string> {
   const params: Record<string, string> = {
     mode: 'subscription',
     'line_items[0][price]': process.env.STRIPE_PRICE_ID ?? '',
@@ -44,15 +44,30 @@ export async function createCheckout(opts: { site: string; subscriberId?: string
     'custom_text[submit][message]':
       'By subscribing you agree to receive recurring road and weather alert texts from Live Big Bear at the mobile number above. Message frequency varies. Message and data rates may apply. Reply STOP to cancel, HELP for help. Renews yearly until canceled. Terms: livebigbear.com/terms Privacy: livebigbear.com/privacy',
   };
+  // A referral: the partner's code rides along so the paid checkout can be credited to them.
+  if (opts.ref) {
+    params['metadata[ref]'] = opts.ref;
+    params['subscription_data[metadata][ref]'] = opts.ref;
+  }
+  // Stripe takes either a discount applied here or a box for the customer to type one, not both.
+  if (opts.promoId) params['discounts[0][promotion_code]'] = opts.promoId;
+  else params.allow_promotion_codes = 'true';
   if (opts.subscriberId) params.client_reference_id = opts.subscriberId;
   if (opts.email) params.customer_email = opts.email;
   let session: any;
   try {
     session = await stripe('POST', '/checkout/sessions', params);
   } catch (e) {
-    // The label is optional. If Stripe rejects it, the checkout must still work without it.
-    if (!(e instanceof Error) || !e.message.includes('integration_identifier')) throw e;
-    delete params.integration_identifier;
+    // The label and the discount are optional. If Stripe rejects either, the checkout must still work.
+    const message = e instanceof Error ? e.message : '';
+    const label = message.includes('integration_identifier');
+    const discount = Boolean(opts.promoId) && /promotion|discount|coupon/i.test(message);
+    if (!label && !discount) throw e;
+    if (label) delete params.integration_identifier;
+    if (discount) {
+      delete params['discounts[0][promotion_code]'];
+      params.allow_promotion_codes = 'true';
+    }
     session = await stripe('POST', '/checkout/sessions', params);
   }
   return String(session.url);
@@ -66,6 +81,10 @@ export interface PaidSession {
   subscriberId: string;
   /** When the checkout was started, in seconds since 1970. */
   created: number;
+  /** The referral code the checkout carried, if any. Not yet checked against the partner list. */
+  ref: string;
+  /** Stripe ids of discount codes used on this checkout. */
+  promoIds: string[];
 }
 
 /** Reads a finished checkout. Returns null unless it was completed and paid. */
@@ -81,11 +100,50 @@ export function readSession(s: any): PaidSession | null {
     phone: String(s.customer_details?.phone ?? ''),
     subscriberId: /^\d{1,18}$/.test(String(s.client_reference_id ?? '')) ? String(s.client_reference_id) : '',
     created: Number(s.created) || 0,
+    ref: String(s.metadata?.ref ?? '').slice(0, 20),
+    promoIds: (Array.isArray(s.discounts) ? s.discounts : [])
+      .map((d: any) => (typeof d?.promotion_code === 'string' ? d.promotion_code : String(d?.promotion_code?.id ?? '')))
+      .filter(Boolean),
   };
 }
 
 export const fetchSession = async (id: string): Promise<PaidSession | null> =>
   /^cs_[A-Za-z0-9_]{10,200}$/.test(id) ? readSession(await stripe('GET', `/checkout/sessions/${id}`)) : null;
+
+/**
+ * Creates a discount at Stripe: an amount off the first year only, and a code customers can type.
+ * Returns the code's Stripe id (starts promo_).
+ */
+export async function createPromo(code: string, amountOffCents: number, partnerName: string): Promise<string> {
+  const coupon = await stripe('POST', '/coupons', { amount_off: String(amountOffCents), currency: 'usd', duration: 'once', name: `${partnerName} referral`.slice(0, 40) });
+  const promo = await stripe('POST', '/promotion_codes', { 'promotion[type]': 'coupon', 'promotion[coupon]': String(coupon.id), code, 'metadata[partner]': code });
+  return String(promo.id);
+}
+
+/**
+ * Does this discount code exist at Stripe, in the mode the current key is for? A code made with
+ * test keys is unknown once the site uses live keys, and the other way round.
+ */
+export async function promoWorks(promoId: string): Promise<boolean> {
+  if (!promoId) return false;
+  try {
+    const promo = await stripe('GET', `/promotion_codes/${encodeURIComponent(promoId)}`);
+    return promo?.active === true;
+  } catch {
+    return false;
+  }
+}
+
+/** The Stripe id of an active discount code with this word, or '' when there is none. */
+export async function findPromo(code: string): Promise<string> {
+  const found = await stripe('GET', `/promotion_codes?code=${encodeURIComponent(code)}&active=true&limit=1`);
+  return String(found?.data?.[0]?.id ?? '');
+}
+
+/** Switches a discount code on or off at Stripe. */
+export async function setPromoActive(promoId: string, active: boolean): Promise<void> {
+  await stripe('POST', `/promotion_codes/${encodeURIComponent(promoId)}`, { active: String(active) });
+}
 
 /** Stripe's page where a customer updates their card or cancels. */
 export async function createPortal(customerId: string, returnUrl: string): Promise<string> {

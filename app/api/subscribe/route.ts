@@ -1,4 +1,5 @@
 import { count } from '@/lib/track';
+import { partnerByCode, refFromCookies, tagEmailSignup } from '@/lib/partners';
 import { NextResponse } from 'next/server';
 import { alertsOn } from '@/lib/alerts-on';
 import { handleSignup } from '@/lib/signup';
@@ -32,6 +33,10 @@ export async function POST(request: Request) {
     request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   try {
     const out = await handleSignup({ email: body.email, trap: body.company, formToken: body.t, ip, road: body.road });
+    if (out.newSignup) {
+      const partner = await partnerByCode(refFromCookies(request.headers.get('cookie'))).catch(() => null);
+      if (partner) await tagEmailSignup(body.email, partner.code).catch(() => undefined);
+    }
     // Counted for the owner only. The reply below is the same whether or not this was counted.
     if (out.newSignup) await count('Email signup', typeof body.road === 'string' && body.road ? { road: body.road.slice(0, 20) } : {}, request);
     return NextResponse.json({ ok: out.ok, message: out.message }, { status: out.status, headers: noStore });

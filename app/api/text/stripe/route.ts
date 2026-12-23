@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
 import { cancelSubscription, chargeCustomer, readSession, validStripeSignature } from '@/lib/stripe';
 import { count } from '@/lib/track';
+import { creditReferral, voidReferral } from '@/lib/partners';
 import { applySubscriptionStatus, endPlanForCustomer, linkCheckout, sendCode, textsOn } from '@/lib/text-plan';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +43,8 @@ export async function POST(request: Request) {
       const paid = readSession(obj);
       const linked = paid ? await linkCheckout(paid) : null;
       if (linked?.needsCode) await sendCode(linked.phone).catch(() => false);
+      // Credit the partner who sent them, if any. A problem here must never undo the paid plan.
+      if (paid && linked) await creditReferral(paid, linked).catch((e) => noteProblem('referral', e instanceof Error ? e.message : 'error'));
       if (linked && event.type === 'checkout.session.completed') await count('Text plan paid');
     } else if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
       await applySubscriptionStatus(String(obj?.id ?? ''), event.type.endsWith('deleted') ? 'canceled' : String(obj?.status ?? ''));
@@ -49,10 +52,17 @@ export async function POST(request: Request) {
       if (event.type.endsWith('deleted')) await count('Text plan ended');
     } else if (event.type === 'charge.refunded') {
       // A full refund ends the plan, as the Terms say. A partial refund changes nothing.
-      if (obj?.refunded === true) await endPlan(typeof obj.customer === 'string' ? obj.customer : String(obj.customer?.id ?? ''), 'a full refund');
+      if (obj?.refunded === true) {
+        const customer = typeof obj.customer === 'string' ? obj.customer : String(obj.customer?.id ?? '');
+        // Before the plan is ended, which forgets the customer on our side.
+        await voidReferral(customer, 'refund').catch(() => false);
+        await endPlan(customer, 'a full refund');
+      }
     } else if (event.type === 'charge.dispute.created') {
       // The cardholder has told their bank the charge was wrong. Stop texting and stop renewals.
-      await endPlan(await chargeCustomer(chargeId(obj)), 'a payment dispute');
+      const customer = await chargeCustomer(chargeId(obj));
+      await voidReferral(customer, 'dispute').catch(() => false);
+      await endPlan(customer, 'a payment dispute');
     } else if (event.type === 'radar.early_fraud_warning.created') {
       // The card issuer suspects fraud. Nothing is ended automatically; refunding now avoids a dispute fee.
       await noteProblem('fraud', 'A card issuer flagged a payment as possibly fraudulent. Look under Payments in Stripe and consider refunding it.');

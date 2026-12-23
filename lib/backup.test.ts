@@ -48,7 +48,7 @@ describe('backup', () => {
   it('copies every table that exists and lists the ones that do not yet', async () => {
     const dump = await makeDump(at('02:00'));
     expect(Object.keys(dump.tables).sort()).toEqual(['email_subscribers', 'item_ratings', 'text_log']);
-    expect(dump.missing.sort()).toEqual(['email_sends', 'route_status_log']);
+    expect(dump.missing.sort()).toEqual(['email_sends', 'partner_days', 'partners', 'referrals', 'route_status_log']);
     expect(dump.tables.email_subscribers).toHaveLength(2);
     expect(new Set([...Object.keys(dump.tables), ...dump.missing])).toEqual(new Set(BACKUP_TABLES));
   });

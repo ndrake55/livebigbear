@@ -28,6 +28,7 @@ import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
 import { KEEP_MINUTES } from '@/lib/chp-keep';
+import { adminOn, dollars, listPartners, partnerStats } from '@/lib/partners';
 import { blockageWatch, RUNS_TO_CONFIRM } from '@/lib/blockage-alerts';
 import { indexNowOn, INDEXNOW_KEY_PATH, lastPing } from '@/lib/indexnow';
 import { getDriveTimes, REFRESH_MINUTES, requestCounts, WAYS } from '@/lib/drivetime';
@@ -73,6 +74,12 @@ export default async function StatusPage() {
   let texts: { active: number; verified: number; stopped: number; today: number } | null = null;
   if (textsOn()) texts = await textCounts().catch(() => null);
   const price = isStripeConfigured() ? await checkPrice() : null;
+  // Referral partners: totals only. Their private links are never shown here, because this page has no lock.
+  const partnerRows = hasDb()
+    ? await listPartners()
+        .then((list) => Promise.all(list.map(async (p) => ({ p, stats: await partnerStats(p.code) }))))
+        .catch(() => null)
+    : null;
   const problems = hasDb()
     ? (await Promise.all(['checkout', 'return', 'portal', 'webhook', 'ended', 'fraud'].map(async (k) => ({ k, p: await readProblem(k) })))).filter((x) => x.p)
     : [];
@@ -369,6 +376,26 @@ export default async function StatusPage() {
             </span>
           </span>
           {subsError && <span className="tag tag-closed">Failing</span>}
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Referral partners</span>
+            <span className="row-sub">
+              {adminOn() ? 'The owner page is at /partners/admin and opens with PARTNER_ADMIN_KEY.' : 'The owner page is shut until PARTNER_ADMIN_KEY (16 characters or more) is set in Vercel.'}
+            </span>
+            {partnerRows === null ? (
+              <span className="row-sub">Could not read the record.</span>
+            ) : partnerRows.length === 0 ? (
+              <span className="row-sub">No partners yet.</span>
+            ) : (
+              partnerRows.map(({ p, stats }) => (
+                <span key={p.code} className="row-sub">
+                  {p.name} ({p.code}){p.active ? '' : ', off'}: {stats.visits} visits, {stats.emailSignups} email signups, {stats.checkouts} checkouts, {stats.paid} paid, {stats.refunded} refunded, {stats.pending} waiting, owed {dollars(stats.owedCents)}, paid out {dollars(stats.paidOutCents)}.
+                </span>
+              ))
+            )}
+          </span>
+          <span className={`tag ${partnerRows && partnerRows.length > 0 ? 'tag-open' : 'tag-unknown'}`}>{partnerRows && partnerRows.length > 0 ? 'Running' : 'None'}</span>
         </div>
         <div className="row">
           <span className="row-text">

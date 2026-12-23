@@ -123,7 +123,7 @@ export async function checkCode(phone: string, code: string): Promise<boolean> {
  * Safe to run twice for the same checkout: Stripe tells us both by notification and when the
  * customer returns to the site. Returns the subscriber id and whether a code should be texted.
  */
-export async function linkCheckout(s: PaidSession): Promise<{ id: string; needsCode: boolean; phone: string } | null> {
+export async function linkCheckout(s: PaidSession): Promise<{ id: string; needsCode: boolean; phone: string; firstPlan: boolean } | null> {
   await ensureTextTables();
   const sql = getSql();
   const phone = normalizePhone(s.phone) ?? '';
@@ -165,7 +165,9 @@ export async function linkCheckout(s: PaidSession): Promise<{ id: string; needsC
     WHERE id = ${id}::bigint`;
   // Text a code only the first time this checkout is seen, and only if the number still needs proving.
   const firstTime = String(before[0]?.stripe_subscription ?? '') !== s.subscriptionId;
-  return { id, needsCode: firstTime && phone !== '' && !verified, phone };
+  // A first plan: this account never had a subscription before this one. Used to credit referrals once.
+  const earlier = String(before[0]?.stripe_subscription ?? '');
+  return { id, needsCode: firstTime && phone !== '' && !verified, phone, firstPlan: earlier === '' || earlier === s.subscriptionId };
 }
 
 /** Marks the number as proven and sends the welcome text carriers expect. */

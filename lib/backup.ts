@@ -9,7 +9,7 @@ import { pacificParts } from './storm-mail';
  *
  * Each night's file is deleted by the store after KEEP_DAYS days.
  */
-export const BACKUP_TABLES = ['email_subscribers', 'email_sends', 'route_status_log', 'text_log', 'item_ratings'] as const;
+export const BACKUP_TABLES = ['email_subscribers', 'email_sends', 'route_status_log', 'text_log', 'item_ratings', 'partners', 'partner_days', 'referrals'] as const;
 export const KEEP_DAYS = 30;
 /** Runs once a day, on the first scheduled check at or after this hour, Pacific. */
 export const BACKUP_HOUR = 2;
