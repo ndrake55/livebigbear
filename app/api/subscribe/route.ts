@@ -1,3 +1,4 @@
+import { cleanPageKind } from '@/lib/page-kind';
 import { count } from '@/lib/track';
 import { partnerByCode, refFromCookies, tagEmailSignup } from '@/lib/partners';
 import { NextResponse } from 'next/server';
@@ -38,7 +39,11 @@ export async function POST(request: Request) {
       if (partner) await tagEmailSignup(body.email, partner.code).catch(() => undefined);
     }
     // Counted for the owner only. The reply below is the same whether or not this was counted.
-    if (out.newSignup) await count('Email signup', typeof body.road === 'string' && body.road ? { road: body.road.slice(0, 20) } : {}, request);
+    if (out.newSignup) {
+      // Which kind of page the signup came from, and the road if it was a road's own form.
+      const from = cleanPageKind(body.from);
+      await count('Email signup', { ...(from ? { page: from } : {}), ...(typeof body.road === 'string' && body.road ? { road: body.road.slice(0, 20) } : {}) }, request);
+    }
     return NextResponse.json({ ok: out.ok, message: out.message }, { status: out.status, headers: noStore });
   } catch {
     return NextResponse.json(

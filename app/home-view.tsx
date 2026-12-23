@@ -1,3 +1,4 @@
+import { TapLink } from './tap';
 import Link from 'next/link';
 import { COMMUNITIES, type Community } from '@/lib/communities';
 import { APPROACHES } from '@/lib/routes';
@@ -346,7 +347,9 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
           </p>
           <SignupForm formId="bottom" />
           <p className="alert-prompt-text">
-            <Link href="/alerts#text">Want texts instead? $24 a year.</Link>
+            <TapLink href="/alerts#text" event="Text offer tapped">
+          Want texts instead? $24 a year.
+        </TapLink>
           </p>
         </section>
       )}

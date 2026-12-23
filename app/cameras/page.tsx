@@ -1,3 +1,4 @@
+import { TapAnchor } from '../tap';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getCameras, type Camera } from '@/lib/cameras';
@@ -38,9 +39,9 @@ function View({ c }: { c: Camera }) {
     );
   }
   return (
-    <a className="btn btn-quiet" href={c.src} target="_blank" rel="noopener noreferrer">
+    <TapAnchor className="btn btn-quiet" href={c.src} target="_blank" rel="noopener noreferrer" event="Camera opened" data={{ camera: c.name }}>
       Open the {c.name} camera
-    </a>
+    </TapAnchor>
   );
 }
 

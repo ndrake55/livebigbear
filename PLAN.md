@@ -382,3 +382,16 @@ Vercel Analytics showed "No custom events" although signups and a checkout had h
 - **Fix.** `lib/track.ts` now posts the event itself to the site's public address (`/_vercel/insights/event` on livebigbear.com, where the page-view script posts too), and only from the live site.
 - **So it cannot fail silently again.** The latest event and Vercel's answer are kept in one `app_notes` row and shown on the data check page as "Signup and purchase counts". "Accepted" there with nothing under Events in Vercel would mean the cause is something else.
 - Still never an email, phone number or token; still cannot slow or break a signup or payment (1.5 second cap).
+
+## More counts: taps (Dec 22, 2026)
+
+Five taps are now counted in Vercel Web Analytics under Events, next to the six signup and purchase counts. Code in `app/tap.tsx`.
+
+- **Share tapped**: with the kind of page.
+- **Camera played**: a live camera started on the home page, with the camera's name. **Camera opened**: a camera that opens on another site, from the Cameras page. Cameras shown as pictures on the Cameras page need no tap, so they are not counted one by one.
+- **Text offer tapped**: the "Want texts instead? $24 a year." link, with the kind of page.
+- **Sponsor tapped**: with the sponsor's name and the kind of page. A number to show a sponsor.
+- **Email signup** now also carries the kind of page it came from (home, town, road, alerts).
+- **Not counted:** the drive time card. It has nothing to tap, and counting every time it is seen would double the events without answering a question.
+- **Rules.** A short fixed list. Only the event name, the kind of page (never the address, so a settings link cannot leak), and a public name such as a camera or sponsor. Nothing about the person.
+- **Cost.** Vercel Pro bills events per thousand across the whole team. At current traffic this is expected to be well under a dollar a month (an estimate, not measured).

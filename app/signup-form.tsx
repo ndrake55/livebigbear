@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { markSignedUp } from '@/lib/alerts-flag';
+import { pageKind } from '@/lib/page-kind';
 
 type State = { kind: 'idle' | 'sending' | 'done' | 'error'; message?: string };
 
@@ -56,7 +57,7 @@ export function SignupForm({
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: data.get('email'), company: data.get('company'), t: token.current?.t ?? '', road }),
+        body: JSON.stringify({ email: data.get('email'), company: data.get('company'), t: token.current?.t ?? '', road, from: pageKind(window.location.pathname) }),
       });
       const out = (await res.json()) as { ok?: boolean; message?: string };
       if (out.ok) {

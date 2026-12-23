@@ -1,3 +1,4 @@
+import { TapLink } from './tap';
 import Link from 'next/link';
 import { alertsOn } from '@/lib/alerts-on';
 import { SignupForm } from './signup-form';
@@ -42,7 +43,9 @@ export function AlertPrompt({
       </p>
       <SignupForm road={road?.id} formId={id} />
       <p className="alert-prompt-text">
-        <Link href="/alerts#text">Want texts instead? $24 a year.</Link>
+        <TapLink href="/alerts#text" event="Text offer tapped">
+          Want texts instead? $24 a year.
+        </TapLink>
       </p>
     </section>
   );
