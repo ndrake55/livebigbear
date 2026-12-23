@@ -50,9 +50,6 @@ export default async function CamerasPage() {
 
   return (
     <div className="shell">
-      <Link href="/explore" className="back">
-        <span aria-hidden="true">‹</span> Explore
-      </Link>
       <div className="title">
         <h1>Live cameras</h1>
         <p>Big Bear webcams in one place.</p>

@@ -29,6 +29,16 @@ const TABS = [
     ),
   },
   {
+    href: '/cameras',
+    label: 'Cameras',
+    icon: (
+      <>
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
+        <circle cx="12" cy="13" r="3.5" />
+      </>
+    ),
+  },
+  {
     href: '/explore',
     label: 'Explore',
     icon: (
@@ -51,7 +61,10 @@ const ALERTS_TAB = {
   ),
 };
 
-/** Bottom tab bar, like a phone app. The Alerts tab appears once email is switched on. */
+/**
+ * Bottom tab bar, like a phone app. The Alerts tab appears once email is switched on.
+ * Cameras has its own tab because it is the second most visited page (Dec 2026), and was two taps deep under Explore.
+ */
 export function Nav({ alerts = false }: { alerts?: boolean }) {
   const path = usePathname();
   const tabs = alerts ? [...TABS, ALERTS_TAB] : TABS;
