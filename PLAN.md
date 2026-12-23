@@ -407,3 +407,7 @@ Five taps are now counted in Vercel Web Analytics under Events, next to the six 
 A browser remembers a partner's code for 30 days. After the partner was switched off, the Alerts page still said "You came here with the code TEST24", although checkout correctly charged full price and credited nobody. Now, when checkout finds the carried code switched off or gone, it removes it from that browser, so the note stops showing. If the partner list cannot be read at that moment, the code is kept.
 
 The note itself now asks the server first (`/api/partners/check`, which reads only the browser's own remembered code) and shows only for a code that is still switched on. A switched-off code is removed from the browser right then, without waiting for a checkout. Visitors with no code ask nothing.
+
+## Cameras tab in the bottom bar (Dec 22, 2026)
+
+Cameras is now the third of five tabs: Roads, Map, Cameras, Explore, Alerts. It was the second most visited page in the week of Dec 15 (208 visitors, against 46 for the map) while sitting two taps deep under Explore. The tabs now share the width evenly so five fit on a small phone. The Cameras page no longer has a "back to Explore" link; Explore still lists it.
