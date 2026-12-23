@@ -9,6 +9,8 @@ export interface Camera {
   src: string; // image URL, YouTube video id, or page URL
   credit: string;
   group: 'Getting there' | 'On the mountain' | 'Around the valley';
+  /** A few words on where it is when the name alone does not say, e.g. "Bottom of Hwy 330". */
+  where?: string;
 }
 
 // Caltrans CWWP2 camera feed, District 8. Docs: https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm
@@ -100,6 +102,22 @@ function deepFind(obj: unknown, key: string, depth = 0): unknown {
   return undefined;
 }
 
+/**
+ * Where each way up the hill starts. Caltrans has almost no cameras on the mountain roads
+ * themselves (one, in Dec 2026), but it has freeway cameras right where the climbs begin, and
+ * those show the weather and the traffic at the bottom. Points are the ends of the road lines.
+ */
+export const HILL_BOTTOMS = [
+  { where: 'Bottom of Hwy 330, Highland', lat: 34.13116, lon: -117.20037 },
+  { where: 'Bottom of Hwy 18, San Bernardino', lat: 34.14466, lon: -117.27868 },
+  { where: 'Bottom of Hwy 38, Redlands', lat: 34.06133, lon: -117.18251 },
+];
+/** A freeway camera counts as "at the bottom" within this many miles, and at most this many per way up. */
+export const BOTTOM_MILES = 1;
+export const BOTTOM_MAX = 2;
+
+const miles = (aLat: number, aLon: number, bLat: number, bLon: number) => Math.hypot((aLat - bLat) * 69, (aLon - bLon) * 69 * Math.cos((aLat * Math.PI) / 180));
+
 export interface CameraTally {
   inFeed: number;
   inArea: number;
@@ -108,6 +126,8 @@ export interface CameraTally {
   withImage: number;
   /** Roads that have cameras in the area, with how many, e.g. "18 (2), 210 (14)". */
   roadsInArea: string;
+  /** Freeway cameras kept because they sit where a way up the hill starts. */
+  atBottoms?: number;
 }
 
 /**
@@ -118,6 +138,7 @@ export function parseCameras(json: unknown, tally?: CameraTally): Camera[] {
   const rows = (json as { data?: unknown[] } | null)?.data;
   if (!Array.isArray(rows)) return [];
   const out: Camera[] = [];
+  const near: { camera: Camera; bottom: number; miles: number }[] = [];
   const roads = new Map<string, number>();
   rows.forEach((row, i) => {
     const cctv = (row as { cctv?: Record<string, unknown> } | null)?.cctv;
@@ -134,9 +155,20 @@ export function parseCameras(json: unknown, tally?: CameraTally): Camera[] {
     if (tally) tally.inArea++;
     roads.set(route || '?', (roads.get(route || '?') ?? 0) + 1);
     if (tally) tally.roadsInArea = [...roads].map(([r, n]) => `${r} (${n})`).join(', ');
-    if (!['18', '330', '38'].includes(route)) return;
+    const working = String(cctv.inService ?? 'true').toLowerCase() !== 'false';
+    if (!['18', '330', '38'].includes(route)) {
+      // Not a mountain road, but it may be a freeway camera where a way up begins.
+      if (!working || !/^https:\/\//.test(url)) return;
+      HILL_BOTTOMS.forEach((b, bottom) => {
+        const d = miles(lat, lon, b.lat, b.lon);
+        if (d <= BOTTOM_MILES) {
+          near.push({ bottom, miles: d, camera: { id: `caltrans-${String(cctv.index ?? i)}`, name: String(loc.locationName || loc.nearbyPlace || `Hwy ${route} camera`), lon, lat, kind: 'image', src: url, credit: 'Caltrans', group: 'Getting there', where: b.where } });
+        }
+      });
+      return;
+    }
     if (tally) tally.onOurRoads++;
-    if (String(cctv.inService ?? 'true').toLowerCase() === 'false') return;
+    if (!working) return;
     if (tally) tally.inService++;
     if (!/^https:\/\//.test(url)) return;
     if (tally) tally.withImage++;
@@ -150,6 +182,19 @@ export function parseCameras(json: unknown, tally?: CameraTally): Camera[] {
       credit: 'Caltrans',
       group: 'Getting there',
     });
+  });
+  // The nearest few to each way up, mountain-road cameras first in the list.
+  const seen = new Set(out.map((c) => c.id));
+  HILL_BOTTOMS.forEach((_, bottom) => {
+    near
+      .filter((n) => n.bottom === bottom && !seen.has(n.camera.id))
+      .sort((a, b) => a.miles - b.miles)
+      .slice(0, BOTTOM_MAX)
+      .forEach((n) => {
+        seen.add(n.camera.id);
+        out.push(n.camera);
+        if (tally) tally.atBottoms = (tally.atBottoms ?? 0) + 1;
+      });
   });
   return out;
 }

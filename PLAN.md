@@ -411,3 +411,18 @@ The note itself now asks the server first (`/api/partners/check`, which reads on
 ## Cameras tab in the bottom bar (Dec 22, 2026)
 
 Cameras is now the third of five tabs: Roads, Map, Cameras, Explore, Alerts. It was the second most visited page in the week of Dec 15 (208 visitors, against 46 for the map) while sitting two taps deep under Explore. The tabs now share the width evenly so five fit on a small phone. The Cameras page no longer has a "back to Explore" link; Explore still lists it.
+
+## New Cameras page (Dec 22, 2026)
+
+Rebuilt for phones, because Cameras is the second most visited page and 84% of visitors are on a phone. Code in `app/cameras/cam-wall.tsx` and `lib/cam-wall.ts`.
+
+- **One big view, then every camera as a picture.** Tap a picture and it becomes the big view. Arrows step through the cameras.
+- **Fresh pictures.** Every picture is fetched again once a minute while the page is on screen, and the page says what time they are from. Nothing is fetched while the page is in the background.
+- **Live video only when asked.** A live stream shows its latest still with a play button, and plays in place with the sound off. Playing every stream at once would be slow and costly on mobile data.
+- **A camera that stops answering moves down.** If a picture fails to load, or YouTube answers with its grey "not live" placeholder, the camera moves to "Not answering right now" at the bottom. It is asked again every minute and goes back up by itself.
+  - Limit: when Caltrans itself serves a "camera unavailable" picture, the browser cannot tell that from a real view, so that camera stays in the grid.
+- **More road cameras.** Caltrans has one camera on the mountain roads. The page now also shows the nearest freeway cameras where each way up begins (within a mile of the bottom of Hwy 330, Hwy 18 and Hwy 38, two at most for each), labelled "Bottom of Hwy 330, Highland" and so on. They also appear on the map.
+- **Ski resorts and airport** stay as links to their owners' sites, in one list.
+- **Signup.** The page now has the full email signup box, not just a line of text. The sponsor row stays below it, never directly above.
+- **Counts.** Tapping a picture or an arrow sends "Camera opened" with the camera's name, and starting a stream sends "Camera played", so the busiest cameras can be found.
+- The bald eagle nest still has no position anywhere, and the page says its location is kept private.
