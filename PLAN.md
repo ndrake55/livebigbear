@@ -395,3 +395,9 @@ Five taps are now counted in Vercel Web Analytics under Events, next to the six 
 - **Not counted:** the drive time card. It has nothing to tap, and counting every time it is seen would double the events without answering a question.
 - **Rules.** A short fixed list. Only the event name, the kind of page (never the address, so a settings link cannot leak), and a public name such as a camera or sponsor. Nothing about the person.
 - **Cost.** Vercel Pro bills events per thousand across the whole team. At current traffic this is expected to be well under a dollar a month (an estimate, not measured).
+
+### Three more counts: installs and the map (Dec 22, 2026)
+
+- **App installed**: counted once per device, with `on` = android, ios or other. Android and desktop browsers announce an install. An iPhone does not, so there the first time the app is opened from the home screen is counted instead. If the browser blocks storage, nothing is counted (better than counting every visit).
+- **Map layer switched**: the Roads, Cameras or Weather switch on the map, with the layer and whether it went on or off. All three start on, so this mostly shows what people turn off.
+- **Map pin opened**: the kind of pin opened (road, camera, weather, point, fire), not which one. This is the direct measure of what people use the map for.

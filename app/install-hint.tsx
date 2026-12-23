@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { tap } from './tap';
 
 const KEY = 'lbb-install-hidden-until';
 const HIDE_DAYS = 14;
@@ -9,6 +10,21 @@ export const SHOW_EVENT = 'lbb-show-install';
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
 type Mode = 'none' | 'android' | 'ios' | 'manual';
+
+const COUNTED_KEY = 'lbb-install-counted';
+/**
+ * Counts an install once per device. Android and desktop browsers announce an install. An iPhone
+ * does not, so there the first time the app is opened from the home screen is counted instead.
+ */
+const countInstallOnce = (on: 'android' | 'ios' | 'other') => {
+  try {
+    if (localStorage.getItem(COUNTED_KEY)) return;
+    localStorage.setItem(COUNTED_KEY, '1');
+  } catch {
+    return; // Storage blocked: not counted, so a visit is never counted as an install again and again.
+  }
+  tap('App installed', { on });
+};
 
 const hiddenForNow = () => {
   try {
@@ -73,10 +89,15 @@ export function InstallHint() {
     // The footer link always shows the steps, even after "Close".
     const onShow = () => setMode(installEvent ? 'android' : isIos() ? 'ios' : 'manual');
 
+    const onInstalled = () => countInstallOnce(/Android/.test(navigator.userAgent) ? 'android' : 'other');
+    window.addEventListener('appinstalled', onInstalled);
+    // Already running from the home screen and never counted: this is the first open after adding it.
+    if (isInstalled()) countInstallOnce(isIos() ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'other');
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener(SHOW_EVENT, onShow);
     if (!hiddenForNow() && !isInstalled() && isIos()) setMode('ios');
     return () => {
+      window.removeEventListener('appinstalled', onInstalled);
       window.removeEventListener('beforeinstallprompt', onPrompt);
       window.removeEventListener(SHOW_EVENT, onShow);
     };

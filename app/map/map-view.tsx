@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { tap } from '../tap';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Camera } from '@/lib/cameras';
 import { describeFire, type Fire } from '@/lib/fires';
@@ -262,19 +263,19 @@ export function MapView({ data, focus }: { data: MapData; focus?: string }) {
             const status = document.createElement('span');
             status.className = 'pin-road-status';
             status.append(symbolNode(r.symbol));
-            const node = pin('mk-road', `${r.name}: ${r.label}`, () => setSelected({ kind: 'road', road: r }), name, status);
+            const node = pin('mk-road', `${r.name}: ${r.label}`, () => openRef.current({ kind: 'road', road: r }), name, status);
             node.style.setProperty('--c', r.color);
             place(node, r.at[0], r.at[1]);
           }
         }
         // Every chain control point, shown when zoomed in. Worse statuses sit on top.
         for (const p of [...points].sort((a, b) => a.rank - b.rank)) {
-          const node = pin('mk-point', `${p.name}: ${p.label}`, () => setSelected({ kind: 'point', point: p }), symbolNode(p.symbol));
+          const node = pin('mk-point', `${p.name}: ${p.label}`, () => openRef.current({ kind: 'point', point: p }), symbolNode(p.symbol));
           node.style.setProperty('--c', p.color);
           place(node, p.lon, p.lat);
         }
         for (const c of pinnedCameras) {
-          const node = pin('mk-cam', `Camera: ${c.name}`, () => setSelected({ kind: 'camera', camera: c }), icon('camera', 15));
+          const node = pin('mk-cam', `Camera: ${c.name}`, () => openRef.current({ kind: 'camera', camera: c }), icon('camera', 15));
           place(node, c.lon!, c.lat!);
         }
         if (!focus) {
@@ -283,14 +284,14 @@ export function MapView({ data, focus }: { data: MapData; focus?: string }) {
             if (w.snow) kids.push(icon('snow', 12));
             // Zoomed out, one temperature stands for the valley. Zoom in for each community.
             const cls = i === 0 ? 'mk-weather' : 'mk-weather mk-weather-extra';
-            const node = pin(cls, `${w.name}: ${w.temp} degrees, ${w.short}`, () => setSelected({ kind: 'weather', weather: w }), ...kids);
+            const node = pin(cls, `${w.name}: ${w.temp} degrees, ${w.short}`, () => openRef.current({ kind: 'weather', weather: w }), ...kids);
             place(node, w.lon, w.lat);
           });
         }
 
         // Fires always show, at every zoom and whatever the layer switches say.
         for (const f of data.fires) {
-          const node = pin('mk-fire', `Fire: ${f.name}`, () => setSelected({ kind: 'fire', fire: f }), icon('fire', 16));
+          const node = pin('mk-fire', `Fire: ${f.name}`, () => openRef.current({ kind: 'fire', fire: f }), icon('fire', 16));
           place(node, f.lon, f.lat);
         }
 
@@ -360,7 +361,17 @@ export function MapView({ data, focus }: { data: MapData; focus?: string }) {
     }
   }, [layers]);
 
-  const toggle = (key: keyof Layers) => setLayers((l) => ({ ...l, [key]: !l[key] }));
+  const toggle = (key: keyof Layers) => {
+    tap('Map layer switched', { layer: key, to: layers[key] ? 'off' : 'on' });
+    setLayers((l) => ({ ...l, [key]: !l[key] }));
+  };
+  // Which kind of pin people open: a road, a camera, the weather. Only the kind, not which one.
+  const open = (item: Selected) => {
+    tap('Map pin opened', { kind: item.kind });
+    setSelected(item);
+  };
+  const openRef = useRef(open);
+  openRef.current = open;
 
   return (
     <>
@@ -395,7 +406,7 @@ export function MapView({ data, focus }: { data: MapData; focus?: string }) {
       {!focus && unpinnedCameras.length > 0 && (
         <div className="list">
           {unpinnedCameras.map((c) => (
-            <button key={c.id} type="button" className="row row-button" onClick={() => setSelected({ kind: 'camera', camera: c })}>
+            <button key={c.id} type="button" className="row row-button" onClick={() => open({ kind: 'camera', camera: c })}>
               <span className="row-text">
                 <span className="row-name">{c.name}</span>
                 <span className="row-sub">Live camera, {c.credit}. Location kept private.</span>

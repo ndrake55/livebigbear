@@ -12,7 +12,15 @@ import { pageKind } from '@/lib/page-kind';
  * Rules: a short fixed list, so the Events page stays readable. Only the event name, the kind of
  * page, and a public name such as a camera or sponsor. Never anything about the person.
  */
-export type TapEvent = 'Share tapped' | 'Camera played' | 'Camera opened' | 'Text offer tapped' | 'Sponsor tapped';
+export type TapEvent =
+  | 'Share tapped'
+  | 'Camera played'
+  | 'Camera opened'
+  | 'Text offer tapped'
+  | 'Sponsor tapped'
+  | 'App installed'
+  | 'Map layer switched'
+  | 'Map pin opened';
 
 /** Count one tap. Never throws: counting must not get in the way of the tap itself. */
 export function tap(event: TapEvent, data: Record<string, string> = {}): void {
