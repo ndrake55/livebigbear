@@ -194,7 +194,7 @@ export default async function StatusPage() {
             <span className="row-name">Caltrans camera feed</span>
             <span className="row-sub">
               {cams.ok
-                ? `${caltransCams.length} cameras on Hwy 18, 330 or 38. Feed has ${cams.tally?.inFeed ?? '?'}; ${cams.tally?.inArea ?? '?'} in the area on roads ${cams.tally?.roadsInArea || 'none'}; ${cams.tally?.onOurRoads ?? '?'} on our roads; ${cams.tally?.inService ?? '?'} in service; ${cams.tally?.withImage ?? '?'} with an image.`
+                ? `${caltransCams.length} Caltrans cameras shown: ${cams.tally?.withImage ?? "?"} on Hwy 18, 330 or 38 and ${cams.tally?.atBottoms ?? 0} freeway cameras at the bottom of the hill. Feed has ${cams.tally?.inFeed ?? '?'}; ${cams.tally?.inArea ?? '?'} in the area on roads ${cams.tally?.roadsInArea || 'none'}; ${cams.tally?.onOurRoads ?? '?'} on our roads; ${cams.tally?.inService ?? '?'} in service; ${cams.tally?.withImage ?? '?'} with an image.`
                 : cams.error}
             </span>
           </span>
