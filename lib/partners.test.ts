@@ -2,7 +2,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setSqlForTests, type Sql } from './db';
 import {
-  adminCookieOk, adminCookieValue, adminKeyOk, cleanCode, createPartner, creditReferral, dollars, listPartners, markPaidOut, noteCheckout, noteVisit,
+  adminCookieOk, forgetRef, adminCookieValue, adminKeyOk, cleanCode, createPartner, creditReferral, dollars, listPartners, markPaidOut, noteCheckout, noteVisit,
   discountState, partnerByCode, partnerKeyOk, partnerStats, refFromCookies, repairDiscount, resetPartnerTablesForTests, setPartnerActive, tagEmailSignup, voidReferral,
 } from './partners';
 import { readSession } from './stripe';
@@ -48,6 +48,8 @@ describe('codes', () => {
     expect(refFromCookies('lbb_remember=abc; ref=SNOWREPORT; other=1')).toBe('SNOWREPORT');
     expect(refFromCookies('ref=%3Cscript%3E')).toBeNull();
     expect(refFromCookies('pref=SNOWREPORT')).toBeNull();
+    // The value that makes a browser forget a switched-off code.
+    expect(forgetRef()).toBe('ref=; Max-Age=0; Path=/; SameSite=Lax; Secure');
     expect(refFromCookies(null)).toBeNull();
   });
 });
