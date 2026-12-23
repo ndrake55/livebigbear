@@ -352,3 +352,11 @@ Email and text when the CHP reports every lane blocked on a road into the valley
 - **Storage.** One `app_notes` row (`blockage_alerts`). Emails are claimed in `email_sends` by CHP log, so one log can never email twice.
 - **Switch.** `BLOCKAGE_ALERTS=off` in Vercel turns it off. `STORM_EMAILS=off` and `TEXT_ALERTS=off` still apply.
 - **Data check page.** A "Crash closure alerts" row shows any road being watched.
+
+## Text plan price: $24 a year (Dec 22, 2026)
+
+Raised from $12 to $24 a year to match Live Cajon Pass, before referral partners are built. Stripe showed no active subscriptions on either price at the time.
+
+- **Stripe.** A new $24 yearly price on the same product ("Live Big Bear text alerts"). `STRIPE_PRICE_ID` in Vercel (Production) points at it. The old $12 price is left in Stripe; anyone already on it keeps it until changed there.
+- **Wording.** "$24 a year" on the Alerts page, the signup consent line, the home page and alert prompt links, the Help page, the storm emails and the Terms (price and the liability floor). The Terms "last updated" date is now December 22, 2026.
+- **Check.** The data check page's "Stripe checkout" row reads the price from Stripe and should say "$24.00 every year, live mode".

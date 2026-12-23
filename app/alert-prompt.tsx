@@ -42,7 +42,7 @@ export function AlertPrompt({
       </p>
       <SignupForm road={road?.id} formId={id} />
       <p className="alert-prompt-text">
-        <Link href="/alerts#text">Want texts instead? $12 a year.</Link>
+        <Link href="/alerts#text">Want texts instead? $24 a year.</Link>
       </p>
     </section>
   );

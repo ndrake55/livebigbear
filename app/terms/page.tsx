@@ -83,7 +83,7 @@ export default function TermsPage() {
 
       <S title="Price, renewal and canceling">
         <p className="lede">
-          The text plan costs $12 a year, charged when you sign up. <strong>It renews automatically every year at the same price, on the
+          The text plan costs $24 a year, charged when you sign up. <strong>It renews automatically every year at the same price, on the
           anniversary of your signup, until you cancel.</strong> Payment is handled by Stripe; we never see or store your card number.
         </p>
         <p className="lede">
@@ -127,7 +127,7 @@ export default function TermsPage() {
         <p className="lede">
           To the fullest extent the law allows, {l.operator} is not liable for any indirect, incidental or consequential loss, or for any
           loss, injury or damage arising from relying on information on the site or in an alert, or from an alert that was late or never
-          arrived. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim, or $12 if you
+          arrived. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim, or $24 if you
           paid nothing. Some places do not allow some of these limits, so parts of this section may not apply to you.
         </p>
       </S>

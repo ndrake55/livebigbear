@@ -4,13 +4,13 @@ import { maskPhone } from '@/lib/sms';
 import type { TextState } from '@/lib/text-plan';
 
 /** The price and promise, in one place so every page says the same thing. */
-export const TEXT_PRICE = '$12 a year';
+export const TEXT_PRICE = '$24 a year';
 
 /** The consent wording phone carriers require next to a text signup button. */
 export function TextConsent() {
   return (
     <p className="note">
-      <strong>Renews every year at $12 until you cancel, which you can do any time from your settings.</strong> Pay by card on Stripe, where
+      <strong>Renews every year at $24 until you cancel, which you can do any time from your settings.</strong> Pay by card on Stripe, where
       you also give your mobile number. By continuing you agree to get automated road alert texts from Live Big
       Bear at that number. How many depends on the weather. Message and data rates may apply. Reply STOP to end or HELP for help. US numbers
       only. See our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.

@@ -21,8 +21,8 @@ describe('the help page', () => {
     expect(readFileSync(file, 'utf8')).toContain(label);
   });
   it('states the price, refund window and quiet hours the app really uses', () => {
-    expect(readFileSync('app/alerts/text-section.tsx', 'utf8')).toContain("TEXT_PRICE = '$12 a year'");
-    expect(help).toContain('$12 a year');
+    expect(readFileSync('app/alerts/text-section.tsx', 'utf8')).toContain("TEXT_PRICE = '$24 a year'");
+    expect(help).toContain('$24 a year');
     expect(readFileSync('app/terms/page.tsx', 'utf8')).toContain('within 14 days of a charge');
     expect(help).toContain('within 14 days of a charge');
     expect(help).toContain(`${hourLabel(DEFAULT_PREFS.quietFrom)} to ${hourLabel(DEFAULT_PREFS.quietTo)}`);
