@@ -28,6 +28,7 @@ import { backupOn, KEEP_DAYS, lastBackup, lastBackupError, storeCheck } from '@/
 
 import { CHP_URL, getIncidents } from '@/lib/chp';
 import { KEEP_MINUTES } from '@/lib/chp-keep';
+import { lastEvent } from '@/lib/track';
 import { adminOn, dollars, listPartners, partnerStats } from '@/lib/partners';
 import { blockageWatch, RUNS_TO_CONFIRM } from '@/lib/blockage-alerts';
 import { indexNowOn, INDEXNOW_KEY_PATH, lastPing } from '@/lib/indexnow';
@@ -80,6 +81,7 @@ export default async function StatusPage() {
         .then((list) => Promise.all(list.map(async (p) => ({ p, stats: await partnerStats(p.code) }))))
         .catch(() => null)
     : null;
+  const event = await lastEvent();
   const problems = hasDb()
     ? (await Promise.all(['checkout', 'return', 'portal', 'webhook', 'ended', 'fraud'].map(async (k) => ({ k, p: await readProblem(k) })))).filter((x) => x.p)
     : [];
@@ -376,6 +378,17 @@ export default async function StatusPage() {
             </span>
           </span>
           {subsError && <span className="tag tag-closed">Failing</span>}
+        </div>
+        <div className="row">
+          <span className="row-text">
+            <span className="row-name">Signup and purchase counts (Vercel Analytics events)</span>
+            <span className="row-sub">
+              {event
+                ? `Last event: "${event.event}" at ${event.at}. ${event.outcome} ${event.total} sent so far.`
+                : 'None sent since this check was added. One is sent on an email signup, a confirmation, an unsubscribe, and when a text plan checkout starts, is paid or ends.'}
+            </span>
+          </span>
+          <span className={`tag ${!event ? 'tag-unknown' : event.outcome.startsWith('Accepted') ? 'tag-open' : 'tag-closed'}`}>{!event ? 'Waiting' : event.outcome.startsWith('Accepted') ? 'Working' : 'Failing'}</span>
         </div>
         <div className="row">
           <span className="row-text">

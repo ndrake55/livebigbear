@@ -374,3 +374,11 @@ Brought over from Live Cajon Pass. Partners (influencers, local businesses) earn
 - **Payouts** are made by hand, then marked paid on the owner page.
 - **Tables.** New `partners`, `partner_days`, `referrals` and a `ref` column on `email_subscribers`. All are in the nightly backup. Nothing is ever removed from them.
 - **Separate from Cajon.** Nothing is shared: this app's own database, Stripe account and admin key. A partner on both sites is added on each.
+
+## Signup and purchase counts were not arriving (Dec 22, 2026)
+
+Vercel Analytics showed "No custom events" although signups and a checkout had happened since the counts were added on Dec 18. Vercel's helper posts events to the deployment's generated address (`VERCEL_URL`), and nothing reported the answer. The most likely cause is Vercel's deployment protection answering that address with a sign-in page; this was not confirmed from Vercel's side.
+
+- **Fix.** `lib/track.ts` now posts the event itself to the site's public address (`/_vercel/insights/event` on livebigbear.com, where the page-view script posts too), and only from the live site.
+- **So it cannot fail silently again.** The latest event and Vercel's answer are kept in one `app_notes` row and shown on the data check page as "Signup and purchase counts". "Accepted" there with nothing under Events in Vercel would mean the cause is something else.
+- Still never an email, phone number or token; still cannot slow or break a signup or payment (1.5 second cap).
