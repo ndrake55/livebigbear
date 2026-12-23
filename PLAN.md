@@ -405,3 +405,5 @@ Five taps are now counted in Vercel Web Analytics under Events, next to the six 
 ### Referral partners: forget a switched-off code (Dec 22, 2026)
 
 A browser remembers a partner's code for 30 days. After the partner was switched off, the Alerts page still said "You came here with the code TEST24", although checkout correctly charged full price and credited nobody. Now, when checkout finds the carried code switched off or gone, it removes it from that browser, so the note stops showing. If the partner list cannot be read at that moment, the code is kept.
+
+The note itself now asks the server first (`/api/partners/check`, which reads only the browser's own remembered code) and shows only for a code that is still switched on. A switched-off code is removed from the browser right then, without waiting for a checkout. Visitors with no code ask nothing.
