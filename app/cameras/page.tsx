@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { wallOf } from '@/lib/cam-wall';
+import { checkStreams, wallOf } from '@/lib/cam-wall';
 import { getCameras } from '@/lib/cameras';
+import { checkStills } from '@/lib/cam-check';
 import { CamWall } from './cam-wall';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
@@ -18,7 +19,9 @@ export const metadata: Metadata = {
 
 export default async function CamerasPage() {
   const data = await getCameras();
-  const { wall, offSite } = wallOf(data.cameras);
+  const { wall: listed, offSite } = wallOf(data.cameras);
+  // Streams YouTube will not play here are listed as not answering from the start.
+  const wall = await checkStills(await checkStreams(listed));
 
   return (
     <div className="shell">

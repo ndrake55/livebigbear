@@ -11,6 +11,8 @@ export interface Camera {
   group: 'Getting there' | 'On the mountain' | 'Around the valley';
   /** A few words on where it is when the name alone does not say, e.g. "Bottom of Hwy 330". */
   where?: string;
+  /** A live video address, for the few Caltrans cameras that publish one. The picture is still the default. */
+  video?: string;
 }
 
 // Caltrans CWWP2 camera feed, District 8. Docs: https://cwwp2.dot.ca.gov/documentation/cctv/cctv.htm
@@ -150,6 +152,9 @@ export function parseCameras(json: unknown, tally?: CameraTally): Camera[] {
     const lon = num(loc.longitude);
     // Some feeds give an http address for an image that is also served securely.
     const url = String(deepFind(cctv, 'currentImageURL') ?? '').replace(/^http:\/\//, 'https://');
+    // Most District 8 cameras report no video. Only a secure .m3u8 address is used.
+    const stream = String(deepFind(cctv, 'streamingVideoURL') ?? '').replace(/^http:\/\//, 'https://');
+    const video = /^https:\/\/[^\s]+\.m3u8(\?|$)/.test(stream) ? stream : undefined;
     if (lat === null || lon === null) return;
     if (lat < 34.0 || lat > 34.47 || lon < -117.45 || lon > -116.6) return;
     if (tally) tally.inArea++;
@@ -162,7 +167,7 @@ export function parseCameras(json: unknown, tally?: CameraTally): Camera[] {
       HILL_BOTTOMS.forEach((b, bottom) => {
         const d = miles(lat, lon, b.lat, b.lon);
         if (d <= BOTTOM_MILES) {
-          near.push({ bottom, miles: d, camera: { id: `caltrans-${String(cctv.index ?? i)}`, name: String(loc.locationName || loc.nearbyPlace || `Hwy ${route} camera`), lon, lat, kind: 'image', src: url, credit: 'Caltrans', group: 'Getting there', where: b.where } });
+          near.push({ bottom, miles: d, camera: { id: `caltrans-${String(cctv.index ?? i)}`, name: String(loc.locationName || loc.nearbyPlace || `Hwy ${route} camera`), lon, lat, kind: 'image', src: url, credit: 'Caltrans', group: 'Getting there', where: b.where, ...(video ? { video } : {}) } });
         }
       });
       return;
@@ -181,6 +186,7 @@ export function parseCameras(json: unknown, tally?: CameraTally): Camera[] {
       src: url,
       credit: 'Caltrans',
       group: 'Getting there',
+      ...(video ? { video } : {}),
     });
   });
   // The nearest few to each way up, mountain-road cameras first in the list.
