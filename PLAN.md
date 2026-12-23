@@ -426,3 +426,13 @@ Rebuilt for phones, because Cameras is the second most visited page and 84% of v
 - **Signup.** The page now has the full email signup box, not just a line of text. The sponsor row stays below it, never directly above.
 - **Counts.** Tapping a picture or an arrow sends "Camera opened" with the camera's name, and starting a stream sends "Camera played", so the busiest cameras can be found.
 - The bald eagle nest still has no position anywhere, and the page says its location is kept private.
+
+### Cameras page: first fixes from a real phone (Dec 22, 2026)
+
+Found within minutes of the page going live.
+
+- **"Video unavailable" on the eagle nest.** Its still picture looked fine, so the picture check missed it. Each YouTube stream is now checked with YouTube's own lookup (oEmbed) when the page is rebuilt, every five minutes. A stream YouTube will not play here is listed under "Not answering right now" and is never offered to play. If YouTube cannot be reached, the stream is left up.
+  - The stream id in `lib/cameras.ts` (`B4-L2nfGcuE`) is probably out of date: the nest camera is said to be live. It needs the current YouTube link.
+- **Caltrans "temporarily unavailable" pictures.** Caltrans sends a stock picture for a camera that is down. Two different cameras never send identical bytes, so pictures that are byte-for-byte the same across cameras are that stock picture. Those cameras move to "Not answering right now". The stock picture's fingerprint is kept in one `app_notes` row, so a single unavailable camera is caught too once it is known. Code in `lib/cam-check.ts`.
+- **Road cameras are photos, and now say so.** Caltrans road cameras send a still picture, not video, which read as broken next to the live streams. Tiles and the big view are now marked PHOTO or LIVE, and the caption says the camera sends photos.
+- **Caltrans video where it exists.** If the Caltrans feed gives a camera a secure video address (.m3u8), the big view offers a play button. Most District 8 cameras report none. If the browser cannot play it, the photo comes back.

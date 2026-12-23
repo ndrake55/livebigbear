@@ -15,8 +15,10 @@ const timeNow = () => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_
 export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCam[] }) {
   const [tick, setTick] = useState(0);
   const [checked, setChecked] = useState('');
-  const [down, setDown] = useState<ReadonlySet<string>>(new Set());
-  const [pick, setPick] = useState<string>(cams[0]?.id ?? '');
+  // Streams the server already found unplayable start at the bottom, and a good-looking still cannot bring them back.
+  const off = new Set(cams.filter((c) => c.off).map((c) => c.id));
+  const [down, setDown] = useState<ReadonlySet<string>>(off);
+  const [pick, setPick] = useState<string>(cams.find((c) => !c.off)?.id ?? '');
   const [playing, setPlaying] = useState(false);
   const viewer = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -39,7 +41,7 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
 
   const mark = (id: string, isDown: boolean) =>
     setDown((was) => {
-      if (was.has(id) === isDown) return was;
+      if (off.has(id) || was.has(id) === isDown) return was;
       const next = new Set(was);
       if (isDown) next.add(id);
       else next.delete(id);
@@ -64,6 +66,7 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
   const choose = (cam: WallCam, from: 'tile' | 'arrow') => {
     tap('Camera opened', { camera: cam.name });
     setPick(cam.id);
+    // A YouTube stream starts on the tap. Caltrans video waits for its own play button, so the photo shows first.
     setPlaying(cam.kind === 'live' && from === 'tile');
     if (from === 'tile') viewer.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
@@ -104,10 +107,33 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
                     </svg>
                   </span>
                 </button>
+              ) : shown.video && playing ? (
+                // Caltrans video, where it publishes one. If this browser cannot play it, the picture comes back.
+                <video key={shown.id} src={shown.video} poster={stillUrl(shown, tick)} autoPlay muted playsInline controls onError={() => setPlaying(false)} />
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={shown.id} src={stillUrl(shown, tick)} alt={`Camera view: ${shown.name}`} />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img key={shown.id} src={stillUrl(shown, tick)} alt={`Camera view: ${shown.name}`} />
+                  {shown.video && (
+                    <button
+                      type="button"
+                      className="cw-play cw-play-over"
+                      aria-label={`Play live video from ${shown.name}`}
+                      onClick={() => {
+                        tap('Camera played', { camera: shown.name });
+                        setPlaying(true);
+                      }}
+                    >
+                      <span className="cam-button" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffffff">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    </button>
+                  )}
+                </>
               )}
+              {shown.kind === 'still' && !playing && <span className="cam-live cw-photo">PHOTO</span>}
               {shown.kind === 'live' && (
                 <span className="cam-live">
                   <span className="cam-dot" aria-hidden="true" />
@@ -130,7 +156,7 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
                 <span className="row-name">{shown.name}</span>
                 <span className="row-sub">
                   {shown.where ? `${shown.where}. ` : ''}
-                  {shown.kind === 'live' ? (playing ? 'Playing with the sound off. Tap the video for controls.' : 'Live video. Tap to play.') : `Picture from ${checked || 'just now'}. A new one every minute.`} Camera: {shown.credit}.
+                  {shown.kind === 'live' ? (playing ? 'Playing with the sound off. Tap the video for controls.' : 'Live video. Tap to play.') : shown.video ? (playing ? 'Live video from Caltrans.' : `Picture from ${checked || 'just now'}. Tap to play live video.`) : `A still picture, fetched ${checked || 'just now'}. This camera sends photos, not video. A new one every minute.`} Camera: {shown.credit}.
                 </span>
               </span>
               <span className="cw-count" aria-hidden="true">
@@ -160,11 +186,13 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
                   onLoad={(e) => mark(c.id, !looksReal(c.kind, e.currentTarget.naturalWidth))}
                   onError={() => mark(c.id, true)}
                 />
-                {c.kind === 'live' && (
+                {c.kind === 'live' ? (
                   <span className="cw-badge">
                     <span className="cam-dot" aria-hidden="true" />
                     LIVE
                   </span>
+                ) : (
+                  <span className="cw-badge">{c.video ? 'PHOTO + VIDEO' : 'PHOTO'}</span>
                 )}
                 <span className="cw-name">{c.name}</span>
               </button>
@@ -203,9 +231,11 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
               <div key={c.id} className="row row-static">
                 <span className="row-text">
                   <span className="row-name">{c.name}</span>
-                  <span className="row-sub">{c.kind === 'live' ? 'The stream is not live.' : 'No picture from this camera.'} Checked again every minute.</span>
+                  <span className="row-sub">{c.off === 'stream' ? 'YouTube says this stream cannot be played right now. Checked again every few minutes.' : c.off === 'unavailable' ? 'Caltrans says this camera is temporarily unavailable. Checked again every few minutes.' : c.kind === 'live' ? 'The stream is not live. Checked again every minute.' : 'No picture from this camera. Checked again every minute.'}</span>
                 </span>
-                {/* Asked again each minute, out of sight. When it answers, the camera goes back up. */}
+{!c.off && (
+                  <>
+                                {/* Asked again each minute, out of sight. When it answers, the camera goes back up. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={stillUrl(c, tick)}
@@ -215,6 +245,8 @@ export function CamWall({ cams, offSite }: { cams: WallCam[]; offSite: OffSiteCa
                     if (looksReal(c.kind, e.currentTarget.naturalWidth)) mark(c.id, false);
                   }}
                 />
+                  </>
+                )}
               </div>
             ))}
           </div>
