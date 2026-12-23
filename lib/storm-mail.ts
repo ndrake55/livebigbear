@@ -167,7 +167,7 @@ export function stormMail(
     '',
     kind === 'blocked' ? 'Crash reports come from the CHP and road status from Caltrans. Both can lag conditions on the road. Always follow posted signs.' : 'Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.',
     '',
-    ...(textOffer ? [`Want a text the moment a road closes or reopens? $12 a year: ${site}/alerts`, ''] : []),
+    ...(textOffer ? [`Want a text the moment a road closes or reopens? $24 a year: ${site}/alerts`, ''] : []),
     ...(manageUrl ? [`Choose your roads and days, or pause: ${manageUrl}`] : []),
     `Stop these emails: ${unsubscribeUrl}`,
     `Privacy: ${site}/privacy`,
@@ -189,7 +189,7 @@ export function stormMail(
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${rows}</table>
 ${extra ? `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(extra)}</p>` : ''}
 <p style="margin:20px 0 0"><a href="${site}/" style="display:inline-block;background:#1F4E9C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:12px">See live status and cameras</a></p>
-<p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#4A5B6C">${kind === 'blocked' ? 'Crash reports come from the CHP and road status from Caltrans. Both can lag conditions on the road.' : 'Road status comes from Caltrans and can lag conditions on the road.'} Always follow posted signs.${textOffer ? `<br>Want a text the moment a road closes or reopens? <a href="${site}/alerts" style="color:#4A5B6C">Text alerts are $12 a year</a>.` : ''}<br>You are getting this because you signed up at livebigbear.com. ${manageUrl ? `<a href="${manageUrl}" style="color:#4A5B6C">Choose your roads and days</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#4A5B6C">Unsubscribe</a> · <a href="${site}/privacy" style="color:#4A5B6C">Privacy</a>${sender.postal ? `<br>${esc(sender.operator)}, ${esc(sender.postal)}` : ''}</p>
+<p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#4A5B6C">${kind === 'blocked' ? 'Crash reports come from the CHP and road status from Caltrans. Both can lag conditions on the road.' : 'Road status comes from Caltrans and can lag conditions on the road.'} Always follow posted signs.${textOffer ? `<br>Want a text the moment a road closes or reopens? <a href="${site}/alerts" style="color:#4A5B6C">Text alerts are $24 a year</a>.` : ''}<br>You are getting this because you signed up at livebigbear.com. ${manageUrl ? `<a href="${manageUrl}" style="color:#4A5B6C">Choose your roads and days</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#4A5B6C">Unsubscribe</a> · <a href="${site}/privacy" style="color:#4A5B6C">Privacy</a>${sender.postal ? `<br>${esc(sender.operator)}, ${esc(sender.postal)}` : ''}</p>
 </div></body></html>`;
   return { to, subject, text, html, unsubscribeUrl: oneClickUrl };
 }

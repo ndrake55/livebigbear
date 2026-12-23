@@ -346,7 +346,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
           </p>
           <SignupForm formId="bottom" />
           <p className="alert-prompt-text">
-            <Link href="/alerts#text">Want texts instead? $12 a year.</Link>
+            <Link href="/alerts#text">Want texts instead? $24 a year.</Link>
           </p>
         </section>
       )}

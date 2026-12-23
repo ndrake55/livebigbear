@@ -49,10 +49,10 @@ const GROUPS: { title: string; items: Item[] }[] = [
         id: 'cost',
         question: 'What is free and what costs money?',
         plain:
-          'Everything on the site is free, and so are the email alerts. The only paid part is the text plan, $12 a year, for people who want a text the moment a road closes, reopens or goes under chain control.',
+          'Everything on the site is free, and so are the email alerts. The only paid part is the text plan, $24 a year, for people who want a text the moment a road closes, reopens or goes under chain control.',
         body: (
           <>
-            Everything on the site is free, and so are the email alerts. The only paid part is the text plan, $12 a year, for people who want a text the moment a road closes, reopens or goes under chain control. Both
+            Everything on the site is free, and so are the email alerts. The only paid part is the text plan, $24 a year, for people who want a text the moment a road closes, reopens or goes under chain control. Both
             start on the {alerts}.
           </>
         ),
