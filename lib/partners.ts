@@ -98,6 +98,9 @@ export function refFromCookies(header: string | null): string | null {
   return m ? cleanCode(decodeURIComponent(m[1])) : null;
 }
 
+/** A Set-Cookie value that removes the remembered code from a browser. */
+export const forgetRef = () => `${REF_COOKIE}=; Max-Age=0; Path=/; SameSite=Lax; Secure`;
+
 const toPartner = (r: Record<string, any>): Partner => ({
   code: String(r.code),
   name: String(r.name),

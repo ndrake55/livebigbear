@@ -401,3 +401,7 @@ Five taps are now counted in Vercel Web Analytics under Events, next to the six 
 - **App installed**: counted once per device, with `on` = android, ios or other. Android and desktop browsers announce an install. An iPhone does not, so there the first time the app is opened from the home screen is counted instead. If the browser blocks storage, nothing is counted (better than counting every visit).
 - **Map layer switched**: the Roads, Cameras or Weather switch on the map, with the layer and whether it went on or off. All three start on, so this mostly shows what people turn off.
 - **Map pin opened**: the kind of pin opened (road, camera, weather, point, fire), not which one. This is the direct measure of what people use the map for.
+
+### Referral partners: forget a switched-off code (Dec 22, 2026)
+
+A browser remembers a partner's code for 30 days. After the partner was switched off, the Alerts page still said "You came here with the code TEST24", although checkout correctly charged full price and credited nobody. Now, when checkout finds the carried code switched off or gone, it removes it from that browser, so the note stops showing. If the partner list cannot be read at that moment, the code is kept.
