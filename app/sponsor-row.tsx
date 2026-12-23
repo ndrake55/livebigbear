@@ -1,4 +1,5 @@
 import { type Sponsor } from '@/lib/sponsors';
+import { TapAnchor } from './tap';
 
 /**
  * A quiet, clearly labelled ad that looks like one of the app's own rows. It opens in a new tab,
@@ -9,7 +10,7 @@ export function SponsorRow({ sponsor }: { sponsor: Sponsor | null }) {
   return (
     <aside className="sponsor" aria-label="Sponsored">
       <span className="sponsor-label">Sponsored</span>
-      <a className="sponsor-row" href={sponsor.url} target="_blank" rel="sponsored noopener">
+      <TapAnchor className="sponsor-row" href={sponsor.url} target="_blank" rel="sponsored noopener" event="Sponsor tapped" data={{ sponsor: sponsor.name }}>
         <span className="sponsor-mark" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c8cff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
@@ -22,7 +23,7 @@ export function SponsorRow({ sponsor }: { sponsor: Sponsor | null }) {
         <span className="temp" aria-hidden="true">
           ›
         </span>
-      </a>
+      </TapAnchor>
     </aside>
   );
 }

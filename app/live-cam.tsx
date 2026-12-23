@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { tap } from './tap';
 
 /**
  * A live YouTube camera that costs nothing until someone asks for it. It shows a still with a
@@ -23,7 +24,10 @@ export function LiveCam({ videoId, name, note }: { videoId: string; name: string
             allowFullScreen
           />
         ) : (
-          <button type="button" className="cam-play" onClick={() => setPlaying(true)} aria-label={`Play the ${name} live camera`}>
+          <button type="button" className="cam-play" onClick={() => {
+              tap('Camera played', { camera: name });
+              setPlaying(true);
+            }} aria-label={`Play the ${name} live camera`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={still || undefined}

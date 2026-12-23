@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { tap } from './tap';
 
 /**
  * Shares the current status as a short dated line with a link back. On a phone this opens the
@@ -10,6 +11,7 @@ import { useState } from 'react';
 export function ShareButton({ text, path = '/', label = 'Share this' }: { text: string; path?: string; label?: string }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   async function share() {
+    tap('Share tapped');
     const url = `${window.location.origin}${path}`;
     try {
       if (typeof navigator.share === 'function') {
