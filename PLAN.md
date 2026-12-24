@@ -440,3 +440,7 @@ Found within minutes of the page going live.
 ### Explore page links to the badge page (Dec 24, 2026)
 
 The free badge and widget page (`/embed`) had one link in the whole app, near the bottom of About. Explore now has a "For Big Bear businesses" section with one row, "Put road status on your website", set apart from the visitor links above it.
+
+### Badge and live box links are nofollow (Dec 24, 2026)
+
+The code businesses paste now marks its link nofollow, and the link text is the site's name ("Live Big Bear"), not a search phrase. Google's spam policies name links embedded in widgets handed out to many sites and ask that they not pass ranking credit. The badge is for the visitors it sends and the name it shows. A test checks every link in the pasted code. Sites that pasted the earlier code keep the old link until they paste the new code.
