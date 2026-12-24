@@ -444,3 +444,10 @@ The free badge and widget page (`/embed`) had one link in the whole app, near th
 ### Badge and live box links are nofollow (Dec 24, 2026)
 
 The code businesses paste now marks its link nofollow, and the link text is the site's name ("Live Big Bear"), not a search phrase. Google's spam policies name links embedded in widgets handed out to many sites and ask that they not pass ranking credit. The badge is for the visitors it sends and the name it shows. A test checks every link in the pasted code. Sites that pasted the earlier code keep the old link until they paste the new code.
+
+### Press page for reporters (Dec 24, 2026)
+
+`/press` is a one-screen page for reporters: what the site tracks, what it can give a story (status with the time it changed, CHP incidents, drive times, a quote), how to credit it, the data feed, the badge, the logo, the sources and a contact. The contact name and address come from the same settings as the Terms page (`LEGAL_OPERATOR`, `CONTACT_EMAIL`), so nothing personal is in the code.
+
+- **Sent by email only.** No page links to it and it is not in the sitemap. A test checks both. Search engines are not blocked from it, so a reporter who searches for it after getting an email can still find it.
+- No screenshots yet: the build machine cannot reach the live data, so any picture made there would show sample data.
