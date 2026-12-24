@@ -436,3 +436,7 @@ Found within minutes of the page going live.
 - **Caltrans "temporarily unavailable" pictures.** Caltrans sends a stock picture for a camera that is down. Two different cameras never send identical bytes, so pictures that are byte-for-byte the same across cameras are that stock picture. Those cameras move to "Not answering right now". The stock picture's fingerprint is kept in one `app_notes` row, so a single unavailable camera is caught too once it is known. Code in `lib/cam-check.ts`.
 - **Road cameras are photos, and now say so.** Caltrans road cameras send a still picture, not video, which read as broken next to the live streams. Tiles and the big view are now marked PHOTO or LIVE, and the caption says the camera sends photos.
 - **Caltrans video where it exists.** If the Caltrans feed gives a camera a secure video address (.m3u8), the big view offers a play button. Most District 8 cameras report none. If the browser cannot play it, the photo comes back.
+
+### Explore page links to the badge page (Dec 24, 2026)
+
+The free badge and widget page (`/embed`) had one link in the whole app, near the bottom of About. Explore now has a "For Big Bear businesses" section with one row, "Put road status on your website", set apart from the visitor links above it.
