@@ -46,7 +46,17 @@ describe('the badge for other websites', () => {
   it('gives code with a real link back to the site', () => {
     expect(badgeCode('https://www.livebigbear.com')).toContain('<a href="https://www.livebigbear.com/"');
     expect(badgeCode('https://www.livebigbear.com', 'light')).toContain('badge.svg?theme=light');
-    expect(widgetCode('https://www.livebigbear.com')).toContain('<a href="https://www.livebigbear.com/">');
+    expect(widgetCode('https://www.livebigbear.com')).toContain('<a href="https://www.livebigbear.com/" rel="nofollow">Live Big Bear</a>');
+  });
+  it('marks every link in the pasted code nofollow, as Google asks for widget links', () => {
+    const site = 'https://www.livebigbear.com';
+    for (const code of [badgeCode(site), badgeCode(site, 'light'), widgetCode(site)]) {
+      const links = code.match(/<a [^>]*>/g) ?? [];
+      expect(links.length).toBeGreaterThan(0);
+      expect(links.every((l) => l.includes('rel="nofollow"'))).toBe(true);
+      // The link names the site. It is not a search phrase.
+      expect(code).not.toContain('chain control');
+    }
   });
   it('draws a long answer smaller so it fits the badge', () => {
     expect(statusSize('All routes open')).toBe(19);

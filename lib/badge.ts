@@ -57,13 +57,20 @@ export function badgeSvg(b: Badge, theme: 'dark' | 'light' = 'dark'): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title><rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="12" fill="${c.bg}" stroke="${c.edge}"/><rect x="14" y="16" width="6" height="${h - 32}" rx="3" fill="${TONE[b.tone]}"/><g font-family="${font}"><text x="32" y="27" font-size="11" font-weight="700" letter-spacing="1" fill="${c.muted}">ROADS TO BIG BEAR</text><text x="32" y="50" font-size="${statusSize(b.status)}" font-weight="700" fill="${c.ink}">${esc(b.status)}</text><text x="32" y="69" font-size="13" fill="${c.ink}">${esc(b.detail)}</text><text x="32" y="85" font-size="10.5" fill="${c.muted}">livebigbear.com  ·  ${esc(b.asOf)}</text></g></svg>`;
 }
 
-/** The copy-and-paste code. The picture sits inside an ordinary link, so it also works where frames are not allowed. */
+/**
+ * The copy-and-paste code. The picture sits inside an ordinary link, so it also works where frames are not allowed.
+ *
+ * Both links are marked nofollow. Google's spam policies name links embedded in widgets that are
+ * handed out to many sites, and ask that they not pass ranking credit. The badge is for the
+ * visitors it sends and the name it shows, not for rankings. A business that links to us in its
+ * own words is unaffected. The link text is the site's name, not a search phrase.
+ */
 export const badgeCode = (site: string, theme: 'dark' | 'light' = 'dark') =>
-  `<a href="${site}/" title="Big Bear road conditions and chain control"><img src="${site}/badge.svg${theme === 'light' ? '?theme=light' : ''}" alt="Roads to Big Bear right now, from Live Big Bear" width="${BADGE_SIZE.width}" height="${BADGE_SIZE.height}" style="border:0;max-width:100%;height:auto"></a>`;
+  `<a href="${site}/" rel="nofollow" title="Live Big Bear"><img src="${site}/badge.svg${theme === 'light' ? '?theme=light' : ''}" alt="Roads to Big Bear right now, from Live Big Bear" width="${BADGE_SIZE.width}" height="${BADGE_SIZE.height}" style="border:0;max-width:100%;height:auto"></a>`;
 
 export const WIDGET_SIZE = { width: 320, height: 320 };
 export const widgetCode = (site: string) =>
-  `<iframe src="${site}/embed/widget" title="Roads to Big Bear right now" width="${WIDGET_SIZE.width}" height="${WIDGET_SIZE.height}" style="border:0;max-width:100%" loading="lazy"></iframe>\n<p style="font-size:13px;margin:4px 0 0"><a href="${site}/">Big Bear road conditions</a> by Live Big Bear</p>`;
+  `<iframe src="${site}/embed/widget" title="Roads to Big Bear right now" width="${WIDGET_SIZE.width}" height="${WIDGET_SIZE.height}" style="border:0;max-width:100%" loading="lazy"></iframe>\n<p style="font-size:13px;margin:4px 0 0">Road conditions by <a href="${site}/" rel="nofollow">Live Big Bear</a></p>`;
 
 /** The live box: every road with its status, as a plain page with no script. */
 export function widgetHtml(b: Badge, routes: BadgeRoad[], site: string): string {
