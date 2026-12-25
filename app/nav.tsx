@@ -18,6 +18,16 @@ const TABS = [
     ),
   },
   {
+    href: '/cameras',
+    label: 'Cameras',
+    icon: (
+      <>
+        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
+        <circle cx="12" cy="13" r="3.5" />
+      </>
+    ),
+  },
+  {
     href: '/map',
     label: 'Map',
     icon: (
@@ -25,16 +35,6 @@ const TABS = [
         <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
         <path d="M9 3v15" />
         <path d="M15 6v15" />
-      </>
-    ),
-  },
-  {
-    href: '/cameras',
-    label: 'Cameras',
-    icon: (
-      <>
-        <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
-        <circle cx="12" cy="13" r="3.5" />
       </>
     ),
   },
@@ -64,6 +64,7 @@ const ALERTS_TAB = {
 /**
  * Bottom tab bar, like a phone app. The Alerts tab appears once email is switched on.
  * Cameras has its own tab because it is the second most visited page (Dec 2026), and was two taps deep under Explore.
+ * It sits second, ahead of Map: 208 visitors against 46 in the week of Dec 15.
  */
 export function Nav({ alerts = false }: { alerts?: boolean }) {
   const path = usePathname();
