@@ -112,4 +112,4 @@ export const APPROACHES: Approach[] = [
  */
 export const roadTitle = (r: Pick<RouteDef, 'name'>) => `${r.name} road conditions: is it open to Big Bear today?`;
 export const roadDescription = (r: Pick<RouteDef, 'name' | 'sub'>) =>
-  `Is ${r.name} open? Live chain control, closures and crashes on ${r.name}, ${r.sub}, to Big Bear. Checked with Caltrans every few minutes.`;
+  `Is ${r.name} open to Big Bear? Live chain control, closures and crashes, ${r.sub}. Checked with Caltrans every few minutes.`;
