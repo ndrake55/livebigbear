@@ -461,3 +461,7 @@ Google Search Console showed "snow valley road conditions" at position 9.5 with 
 - Links only to the resort's own webcam page. Nothing is read from the resort.
 - Ready-made, refreshed every two minutes. In the sitemap, the AI guide, Explore and the three road pages. Bing is pinged for it when one of its three roads changes.
 - No drive time: TomTom times are to the village, not to Snow Valley.
+
+### Road page titles match how people search (Dec 24, 2026)
+
+Search Console showed the road pages at positions 6 to 14 for searches such as "hwy 38 road conditions" and "is highway 38 open to big bear today", with few clicks. Each road page's title is now "Hwy 38 road conditions: is it open to Big Bear today?" and its description opens with the same question. No live status goes in a title or description, because search engines keep them for hours or days. Wording in `lib/routes.ts`, with a test.

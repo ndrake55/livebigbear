@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ROUTES, routeById } from '@/lib/routes';
+import { roadDescription, roadTitle, ROUTES, routeById } from '@/lib/routes';
 import { RoadPage } from './road-page';
 
 // Built ahead and refreshed every two minutes. This page must not read anything from the address
@@ -13,8 +13,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const def = routeById((await params).id);
   if (!def) return {};
   return {
-    title: `${def.name} road conditions and chain control`,
-    description: `Live chain control status for ${def.name}, ${def.sub}, into Big Bear.`,
+    title: roadTitle(def),
+    description: roadDescription(def),
     alternates: { canonical: `/roads/${def.id}` },
   };
 }
