@@ -19,7 +19,9 @@ describe('Bing change pings', () => {
 
   it('lists the pages for the roads that changed, and nothing when nothing changed', () => {
     expect(pagesFor([])).toEqual([]);
-    expect(pagesFor(['330', '330', '38'])).toEqual(['/', '/now.json', '/map', '/roads/330', '/roads/38']);
+    expect(pagesFor(['38', '38', '18-back'])).toEqual(['/', '/now.json', '/map', '/roads/38', '/roads/18-back']);
+    // Snow Valley's answer comes from the three roads on the way to it.
+    expect(pagesFor(['330', '38'])).toEqual(['/', '/now.json', '/map', '/roads/330', '/roads/38', '/snow-valley']);
   });
 
   it('sends this site and its own key, not the Cajon one', async () => {
