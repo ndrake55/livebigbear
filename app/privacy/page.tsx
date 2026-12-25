@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { legal, LEGAL_UPDATED } from '@/lib/legal';
+import { legal, PRIVACY_UPDATED } from '@/lib/legal';
 import { ContactLine, LegalSection as S } from '../legal-bits';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,14 @@ const COLLECT: { what: string; why: string }[] = [
   { what: 'Payment records', why: 'If you buy the text plan, Stripe gives us a customer and subscription reference and whether the plan is paid. We never receive your card number.' },
   { what: 'Replies to our texts', why: 'STOP and START, so we stop or resume your texts.' },
   { what: 'Star ratings', why: 'The rating itself, stored without your name.' },
+  { what: 'Which partner sent you', why: 'Only if you arrive by a partner’s link or use a partner’s code. We record the code against your signup so the partner can be credited. Partners see counts only, never your name, email address or phone number.' },
   { what: 'A scrambled form of your internet address', why: 'Kept briefly to limit abuse of signup, sign-in and rating forms. We store a one-way fingerprint, not the address itself.' },
+];
+
+const COOKIES: { what: string; why: string }[] = [
+  { what: 'Remembering your alert settings, 30 days', why: 'Set when you confirm your email, open your alert settings or sign in with your phone, so you do not need a new link each time. You can remove it with “Use a different email address” on the Alerts page.' },
+  { what: 'One rating per device, about 13 months', why: 'Set when you rate something, such as a trail or a campground, so one device counts once. It holds a random number and identifies nobody.' },
+  { what: 'A partner’s code, 30 days', why: 'Set only if you arrive by a partner’s link. It holds that partner’s code, so a discount can be applied and the partner credited if you buy the text plan. It is removed if the code is switched off.' },
 ];
 
 const SHARED: { who: string; what: string }[] = [
@@ -36,7 +43,7 @@ export default function PrivacyPage() {
       </Link>
       <div className="title">
         <h1>Privacy policy</h1>
-        <p>Last updated {LEGAL_UPDATED}</p>
+        <p>Last updated {PRIVACY_UPDATED}</p>
       </div>
 
       <S title="The short version">
@@ -92,9 +99,23 @@ export default function PrivacyPage() {
 
       <S title="Cookies and tracking">
         <p className="lede">
-          We use two small cookies, and only when needed. One remembers you on this device for 30 days after you open your alert settings,
-          so you do not need a new link each time. The other is set when you rate something, so one device counts once. Once you sign up, your browser also keeps a one-word note on your own device so we stop showing you signup prompts; it is never sent to us. We use no
-          advertising cookies and no cross-site tracking.
+          We use three small cookies, and only when needed. None is used for advertising, and none follows you to other websites. A fourth exists only for the site owner’s own sign-in and is never set for visitors.
+        </p>
+        <div className="list">
+          {COOKIES.map((c) => (
+            <div key={c.what} className="row row-static">
+              <span className="row-text">
+                <span className="row-name">{c.what}</span>
+                <span className="row-sub">{c.why}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="lede">
+          Your browser also keeps a few short notes on your own device that are never sent to us: one once you sign up, so we stop
+          showing you signup prompts; one that lasts until you close the tab, so we check only once per visit whether you are signed
+          up; and two about the “Add to home screen” tip, so it stays hidden for 14 days after you close it and an install is counted
+          once. Clearing your browser’s site data removes all of these.
         </p>
         <p className="lede">
           We count visits with Vercel Web Analytics, to see which pages are used. It sets no cookies and does not follow you to other

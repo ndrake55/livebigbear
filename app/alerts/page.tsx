@@ -86,7 +86,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
 
       {alertsOn() && !onEmail && (
         <>
-          <section className="card">
+          <section className="card" id="email">
             <h2>Get storm-day emails</h2>
             <SignupForm />
             <p className="note">
@@ -130,6 +130,12 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
                 <TextConsent />
                 <p className="note">
                   Already on the text plan? <Link href="/alerts/text">Sign in with your phone</Link>.
+                  {alertsOn() && !onEmail && (
+                    <>
+                      {' '}
+                      Just want the free emails? <a href="#email">Sign up above</a>.
+                    </>
+                  )}
                 </p>
               </>
             ) : (

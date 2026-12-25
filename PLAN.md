@@ -473,3 +473,19 @@ Search Console showed the home page at position 13.6 for "big bear road conditio
 ### Bottom bar order: Cameras before Map (Dec 25, 2026)
 
 The bottom bar is now Roads, Cameras, Map, Explore, Alerts. Cameras had 208 visitors and Map 46 in the week of Dec 15, so the busier page sits closer to the thumb's starting point. Still five items. A test fixes the order. Map may be dropped from the bar later, since the Roads page links to it.
+
+### Public partner program, partner terms and privacy update (Dec 25, 2026)
+
+There was no public page about the partner program. `/partner-program` now explains it and `/partner-terms` holds the rules. Neither address starts with `/partners`, so the robots block on `/partners` and `/r/` is untouched and both pages can be found by search. Both are in the sitemap and `/llms.txt`, and About links to the program.
+
+Decided by Neal on Dec 25: partners are paid once a month by PayPal or Venmo, once they are owed $25 or more (less carries over); people apply by email; every partner is approved by hand; the public page says "a set amount, $5 for most partners", because the bounty is set per partner. These live in `lib/partner-offer.ts`.
+
+- **No partner's discount is on the public page.** The discount is set per partner and the page does not know who is reading. A test fails if a dollar amount is typed into either page.
+- **The Alerts note gives the real amount**, for example "$4 off: $20 for your first year, then $24 a year." It shows only when Stripe confirms the code works (`checkRef` in `lib/partner-program.ts`). A partner with no discount gets no mention of one. A switched-off code shows nothing and is forgotten.
+- **Partner links land on the text plan** (`/alerts#text`). The text card has a "Just want the free emails? Sign up above" link for everyone else.
+- **Private numbers page** now says the amount is one time, how and when it is paid, the minimum, that a click counts for 30 days, and links to the terms.
+- **Privacy policy**: the cookie section listed two cookies. It now lists all three a visitor can get (settings, ratings, partner code), the owner sign-in cookie, and the notes kept in the browser, and says a signup is recorded against the partner who sent it. The Privacy page has its own "last updated" date so the Terms date does not move.
+- Two facts the terms state because the code works that way: typing a code only works for a partner with a discount, and the link a buyer opened wins over a code they typed.
+- Not changed: prices, bounties, partner records, the 30-day memory, typed codes, Stripe discounts, credit, the 14-day wait and refund handling.
+- For a lawyer or tax person to check before real partners join: taxes and 1099 forms, the "not an employee or agent" wording, paying out what is owed when a link is switched off, and the wording that partners must tell their audience they earn.
+- `vitest.config.ts` is new: it lets a test load an address's own code, so the partner link is tested end to end.

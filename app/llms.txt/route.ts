@@ -38,6 +38,10 @@ ${COMMUNITIES.map((c) => `- [${c.name}](${SITE}/${c.slug}): current weather, for
 - Trails and off-road routes: US Forest Service, San Bernardino National Forest
 - Lake figures: Big Bear Municipal Water District
 - Campgrounds: Recreation.gov
+
+## For local businesses and partners
+- [Partner program](${SITE}/partner-program): local pages, newsletters, shops and rentals earn a one-time amount for each new paid text alert subscriber they send. How it works, when partners are paid and how to apply
+- [Partner terms](${SITE}/partner-terms): the rules partners agree to
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }

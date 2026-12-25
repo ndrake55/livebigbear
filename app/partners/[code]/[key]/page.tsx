@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { partnerByCode, partnerKeyOk, partnerStats } from '@/lib/partners';
+import { money, PAYOUT_MIN_CENTS, PAYOUT_WAYS, PAYOUT_WHEN } from '@/lib/partner-offer';
+import { BOUNTY_WAIT_DAYS, partnerByCode, partnerKeyOk, partnerStats, REF_DAYS } from '@/lib/partners';
 import { SITE } from '@/lib/site';
 import { pacificTime } from '@/lib/view';
 import { StatRows } from '../../stat-rows';
@@ -35,6 +36,20 @@ export default async function PartnerPage({ params }: { params: Promise<{ code: 
         </p>
         <p className="note">
           {partner.active ? 'Share this link.' : 'This link is switched off for now.'} {partner.discountCents > 0 ? `It takes $${(partner.discountCents / 100).toFixed(0)} off the first year, and the code ${partner.code} does the same typed on the payment page.` : ''} When you mention it, tell your audience you earn from signups.
+        </p>
+      </section>
+      <section className="bento">
+        <div className="bento-head">
+          <h2>How it pays</h2>
+        </div>
+        <p className="note" style={{ marginTop: 0 }}>
+          You earn {money(partner.bountyCents)}, one time, for each new paid text alert subscriber you send. Nothing on renewals, and nothing for free email signups. A click on your link counts for {REF_DAYS} days.
+        </p>
+        <p className="note">
+          An amount is owed once {BOUNTY_WAIT_DAYS} days pass with no refund or dispute. We pay {PAYOUT_WHEN}, by {PAYOUT_WAYS}, once you are owed {money(PAYOUT_MIN_CENTS)} or more. Less than that carries over to the next month.
+        </p>
+        <p className="note">
+          The full rules are in the <Link href="/partner-terms">partner terms</Link>.
         </p>
       </section>
       <section className="bento">

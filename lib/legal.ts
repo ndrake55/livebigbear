@@ -13,6 +13,8 @@ export const legal = () => ({
 
 /** The date the Terms and Privacy pages last changed. Update it whenever their wording changes. */
 export const LEGAL_UPDATED = 'December 22, 2026';
+/** The Privacy page has its own date, so a change to it does not re-date the Terms. */
+export const PRIVACY_UPDATED = 'December 25, 2026';
 
 export const legalMissing = () => {
   const l = legal();
