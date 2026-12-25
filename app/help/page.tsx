@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { legal } from '@/lib/legal';
 import { crumbs, jsonLd } from '@/lib/site';
-import { ContactLine, LegalLinks } from '../legal-bits';
+import { ContactLine } from '../legal-bits';
+import { SiteFooter } from '../site-footer';
 
 // Nothing here changes with the roads. Built ahead and refreshed once a day.
 export const revalidate = 86_400;
@@ -234,7 +235,7 @@ export default function HelpPage() {
         <ContactLine />
         <p className="note">{contact.email ? 'We read every message. For a refund, include the email address you signed up with.' : 'For a refund, include the email address you signed up with.'}</p>
       </section>
-      <LegalLinks />
+      <SiteFooter />
     </div>
   );
 }

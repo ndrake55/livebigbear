@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { legal, LEGAL_UPDATED } from '@/lib/legal';
 import { ContactLine, LegalSection as S } from '../legal-bits';
+import { SiteFooter } from '../site-footer';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -146,6 +147,7 @@ export default function TermsPage() {
           See also our <Link href="/privacy">Privacy policy</Link>.
         </p>
       </S>
+      <SiteFooter />
     </div>
   );
 }

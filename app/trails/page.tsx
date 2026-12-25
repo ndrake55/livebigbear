@@ -8,6 +8,7 @@ import { getWeather } from '@/lib/weather';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
 import { AlertPrompt } from '../alert-prompt';
+import { SiteFooter } from '../site-footer';
 
 export const revalidate = 1800;
 
@@ -205,6 +206,7 @@ export default async function TrailsPage({ searchParams }: { searchParams: Promi
         Looking for 4x4 and dirt bike routes? See <Link href="/off-road">off-road routes</Link>.
       </p>
       <AlertPrompt variant="line" />
+      <SiteFooter />
     </div>
   );
 }

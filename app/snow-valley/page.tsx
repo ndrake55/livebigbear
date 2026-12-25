@@ -8,6 +8,7 @@ import { LABEL, parseLevel } from '@/lib/status';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { AlertPrompt } from '../alert-prompt';
 import { IncidentList } from '../incident-list';
+import { SiteFooter } from '../site-footer';
 
 // Built ahead and refreshed every two minutes. Must not read the address, cookies or headers.
 export const revalidate = 120;
@@ -134,9 +135,9 @@ export default async function SnowValleyPage() {
 
       <AlertPrompt road={{ id: '18-front', name: 'Hwy 18 front side' }} />
 
-      <footer className="foot">
+      <SiteFooter>
         Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs. Live Big Bear is not run by Snow Valley or Big Bear Mountain Resort.
-      </footer>
+      </SiteFooter>
     </div>
   );
 }

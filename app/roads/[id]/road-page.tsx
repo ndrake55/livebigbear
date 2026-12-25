@@ -20,6 +20,7 @@ import { DriveTimes } from '../../drive-times';
 import { IncidentList } from '../../incident-list';
 import { ShareButton } from '../../share-button';
 import { SignList } from '../../sign-list';
+import { SiteFooter } from '../../site-footer';
 
 /** One road's page. `demo` is only ever set by the sample pages under /demo. */
 export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
@@ -157,9 +158,11 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
 
       <SponsorRow sponsor={SPONSORS.pages} />
 
-      <footer className="foot">
-        Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.
-      </footer>
+      {snap.demo ? (
+        <footer className="foot">Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.</footer>
+      ) : (
+        <SiteFooter>Road status comes from Caltrans and can lag conditions on the road. Always follow posted signs.</SiteFooter>
+      )}
     </div>
   );
 }

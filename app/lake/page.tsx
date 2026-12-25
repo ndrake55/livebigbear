@@ -9,6 +9,7 @@ import { PlaceMap } from '../place-map';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
 import { AlertPrompt } from '../alert-prompt';
+import { SiteFooter } from '../site-footer';
 
 export const revalidate = 1800;
 
@@ -107,6 +108,7 @@ export default async function LakePage() {
         Service.
       </p>
       <AlertPrompt variant="line" />
+      <SiteFooter />
     </div>
   );
 }

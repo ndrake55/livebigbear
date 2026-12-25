@@ -4,6 +4,7 @@ import { legal } from '@/lib/legal';
 import { money, PAYOUT_MIN_CENTS, PAYOUT_WAYS, PAYOUT_WHEN, USUAL_BOUNTY_CENTS } from '@/lib/partner-offer';
 import { BOUNTY_WAIT_DAYS, REF_DAYS } from '@/lib/partners';
 import { crumbs, jsonLd, SITE } from '@/lib/site';
+import { SiteFooter } from '../site-footer';
 
 /**
  * The public page about the partner program. Plain text, the same for every visitor: it does not
@@ -165,6 +166,7 @@ export default function PartnerProgramPage() {
           A person reads every application, and we add partners by hand, so not everyone who applies is accepted.
         </p>
       </section>
+      <SiteFooter />
     </div>
   );
 }

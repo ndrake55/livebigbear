@@ -11,6 +11,7 @@ import { RateStars } from '../../rate-stars';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../../sponsor-row';
 import { AlertPrompt } from '../../alert-prompt';
+import { SiteFooter } from '../../site-footer';
 
 export const revalidate = 1800;
 
@@ -129,6 +130,7 @@ export default async function OffRoadRoutePage({ params }: Props) {
         Center before you go. Route data: US Forest Service motor vehicle use map.
       </p>
       <AlertPrompt variant="line" />
+      <SiteFooter />
     </div>
   );
 }

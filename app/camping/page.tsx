@@ -5,6 +5,7 @@ import { popularity, ratingsFor, ratingText } from '@/lib/ratings';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
 import { AlertPrompt } from '../alert-prompt';
+import { SiteFooter } from '../site-footer';
 
 const SORTS = [
   { key: 'near', label: 'Nearest' },
@@ -96,6 +97,7 @@ export default async function CampingPage({ searchParams }: { searchParams: Prom
         campground is open for the season. Campground data: Recreation.gov. Forecasts: National Weather Service.
       </p>
       <AlertPrompt variant="line" />
+      <SiteFooter />
     </div>
   );
 }
