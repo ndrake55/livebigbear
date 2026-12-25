@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/map', 0.9),
     ...ROUTES.map((r) => page(`/roads/${r.id}`, 0.9)),
     ...COMMUNITIES.map((c) => page(`/${c.slug}`, 0.8)),
+    page('/snow-valley', 0.8),
     page('/explore', 0.7, 'daily'),
     page('/trails', 0.8, 'daily'),
     page('/off-road', 0.8, 'daily'),

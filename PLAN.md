@@ -451,3 +451,13 @@ The code businesses paste now marks its link nofollow, and the link text is the 
 
 - **Sent by email only.** No page links to it and it is not in the sitemap. A test checks both. Search engines are not blocked from it, so a reporter who searches for it after getting an email can still find it.
 - No screenshots yet: the build machine cannot reach the live data, so any picture made there would show sample data.
+
+### Snow Valley road conditions page (Dec 24, 2026)
+
+Google Search Console showed "snow valley road conditions" at position 9.5 with 32 views in a week and no page written for it. `/snow-valley` answers it from roads the app already watches: Hwy 330, Hwy 18 through Crestline and the Hwy 18 front side, where Snow Valley sits about five miles east of Running Springs. Logic in `lib/snow-valley.ts`.
+
+- **One answer at the top**, from the better of the two ways up. A way is as strict as its strictest road, and a way with a road Caltrans did not report on is never called clear.
+- A chain control on the front side can start before or after Snow Valley, so the page lists the chain control points and says so.
+- Links only to the resort's own webcam page. Nothing is read from the resort.
+- Ready-made, refreshed every two minutes. In the sitemap, the AI guide, Explore and the three road pages. Bing is pinged for it when one of its three roads changes.
+- No drive time: TomTom times are to the village, not to Snow Valley.

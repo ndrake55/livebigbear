@@ -2,6 +2,7 @@ import type { IncidentData } from './chp';
 import { closuresOf, type Road } from './closure';
 import { getSql, hasDb, type Sql } from './db';
 import { SITE } from './site';
+import { SNOW_VALLEY_ROADS } from './snow-valley';
 
 /**
  * IndexNow: a way to tell Bing (and the search engines and AI assistants that draw on its index)
@@ -23,7 +24,9 @@ export const indexNowOn = () => process.env.VERCEL_ENV === 'production' && proce
 /** The pages whose answer changes when a road's status does. */
 export function pagesFor(roadIds: string[]): string[] {
   if (roadIds.length === 0) return [];
-  return ['/', '/now.json', '/map', ...[...new Set(roadIds)].map((id) => `/roads/${id}`)];
+  const ids = [...new Set(roadIds)];
+  const snowValley = ids.some((id) => (SNOW_VALLEY_ROADS as readonly string[]).includes(id)) ? ['/snow-valley'] : [];
+  return ['/', '/now.json', '/map', ...ids.map((id) => `/roads/${id}`), ...snowValley];
 }
 
 const table = (sql: Sql) => sql`CREATE TABLE IF NOT EXISTS app_notes (key TEXT PRIMARY KEY, value TEXT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`;

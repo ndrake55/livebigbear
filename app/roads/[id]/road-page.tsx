@@ -8,6 +8,7 @@ import { crumbs, jsonLd } from '@/lib/site';
 import { getIncidents } from '@/lib/chp';
 import { closureBanner, closuresOf, effectiveRoads } from '@/lib/closure';
 import { shareRoadText } from '@/lib/share';
+import { SNOW_VALLEY_ROADS } from '@/lib/snow-valley';
 import { getSigns } from '@/lib/signs';
 import { getDriveTimes } from '@/lib/drivetime';
 import { loadSnapshot, pacificTime } from '@/lib/view';
@@ -95,6 +96,12 @@ export async function RoadPage({ id, demo }: { id: string; demo?: string }) {
         <h2>{question}</h2>
         <p className="lede">{answer}</p>
       </section>
+
+      {!snap.demo && (SNOW_VALLEY_ROADS as readonly string[]).includes(id) && (
+        <p className="note">
+          Going to Snow Valley? See the <Link href="/snow-valley">roads to Snow Valley right now</Link>.
+        </p>
+      )}
 
       <AlertPrompt road={{ id: r.def.id, name: r.def.name }} />
 
