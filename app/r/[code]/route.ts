@@ -8,11 +8,11 @@ export const dynamic = 'force-dynamic';
 
 /**
  * A partner's link, e.g. /r/SNOWREPORT. Remembers their code on this device for 30 days and
- * forwards to the alerts page. Pages themselves never read the address or cookies (they are built
+ * forwards to the text plan on the alerts page. Pages themselves never read the address or cookies (they are built
  * ahead for busy days), so the remembering happens here.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
-  const res = NextResponse.redirect(new URL('/alerts', request.url), 302);
+  const res = NextResponse.redirect(new URL('/alerts#text', request.url), 302);
   res.headers.set('X-Robots-Tag', 'noindex');
   try {
     const partner = await partnerByCode((await params).code);

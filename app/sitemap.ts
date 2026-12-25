@@ -35,6 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/sources', 0.4, 'weekly'),
     page('/help', 0.4, 'weekly'),
     page('/embed', 0.4, 'weekly'),
+    page('/partner-program', 0.4, 'weekly'),
+    page('/partner-terms', 0.2, 'weekly'),
     page('/terms', 0.2, 'weekly'),
     page('/privacy', 0.2, 'weekly'),
     ...camps.campgrounds.map((c) => page(`/camping/${c.slug}`, 0.6, 'weekly')),

@@ -86,6 +86,13 @@ export default function AboutPage() {
         </p>
       </section>
 
+      <section>
+        <h2>Send your audience here?</h2>
+        <p className="lede">
+          Local pages, newsletters, shops and rentals can earn when the people they send sign up for text alerts. <Link href="/partner-program">See the partner program</Link>.
+        </p>
+      </section>
+
       <p className="note">
         Start with the <Link href="/">roads</Link>, the <Link href="/map">live map</Link> or{' '}
         <Link href="/explore">Explore</Link>.
