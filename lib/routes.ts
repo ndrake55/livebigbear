@@ -104,3 +104,12 @@ export const APPROACHES: Approach[] = [
   { via: 'Hwy 38 from Redlands', legs: ['38'] },
   { via: 'Hwy 18 from Lucerne Valley', legs: ['18-back'] },
 ];
+
+/**
+ * What a search result shows for a road's page. The words people type come first ("hwy 38 road
+ * conditions", "is highway 38 open to big bear"). No live status here: search engines keep a
+ * title for hours or days, so "open" in a title could still be showing during a closure.
+ */
+export const roadTitle = (r: Pick<RouteDef, 'name'>) => `${r.name} road conditions: is it open to Big Bear today?`;
+export const roadDescription = (r: Pick<RouteDef, 'name' | 'sub'>) =>
+  `Is ${r.name} open? Live chain control, closures and crashes on ${r.name}, ${r.sub}, to Big Bear. Checked with Caltrans every few minutes.`;
