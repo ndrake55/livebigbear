@@ -465,3 +465,7 @@ Google Search Console showed "snow valley road conditions" at position 9.5 with 
 ### Road page titles match how people search (Dec 24, 2026)
 
 Search Console showed the road pages at positions 6 to 14 for searches such as "hwy 38 road conditions" and "is highway 38 open to big bear today", with few clicks. Each road page's title is now "Hwy 38 road conditions: is it open to Big Bear today?" and its description opens with the same question. No live status goes in a title or description, because search engines keep them for hours or days. Wording in `lib/routes.ts`, with a test.
+
+### Home page title leads with "Big Bear road conditions" (Dec 24, 2026)
+
+Search Console showed the home page at position 13.6 for "big bear road conditions", and no clicks on "road conditions big bear ca" or "big bear road open". The home page's title was the site name first. It is now "Big Bear road conditions: open, closed or chains right now | Live Big Bear", and the description opens with "Are the roads to Big Bear open?". Set on the home page only; other pages keep their own titles. The words "open, closed or chains" name what the page answers and are not a live status.

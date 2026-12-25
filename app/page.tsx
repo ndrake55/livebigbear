@@ -8,7 +8,14 @@ import { HomeView } from './home-view';
 // links are forwarded in next.config.mjs.
 export const revalidate = 120;
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+// The words people type come first ("big bear road conditions", "big bear road open"), the name last.
+// No live status here: search engines keep a title for hours or days.
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  title: { absolute: 'Big Bear road conditions: open, closed or chains right now | Live Big Bear' },
+  description:
+    'Are the roads to Big Bear open? Live chain control and closures on Hwy 330, Hwy 18 and Hwy 38, checked with Caltrans every few minutes. With weather and cameras.',
+};
 
 const site = {
   '@context': 'https://schema.org',
