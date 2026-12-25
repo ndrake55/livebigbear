@@ -469,3 +469,7 @@ Search Console showed the road pages at positions 6 to 14 for searches such as "
 ### Home page title leads with "Big Bear road conditions" (Dec 24, 2026)
 
 Search Console showed the home page at position 13.6 for "big bear road conditions", and no clicks on "road conditions big bear ca" or "big bear road open". The home page's title was the site name first. It is now "Big Bear road conditions: open, closed or chains right now | Live Big Bear", and the description opens with "Are the roads to Big Bear open?". Set on the home page only; other pages keep their own titles. The words "open, closed or chains" name what the page answers and are not a live status.
+
+### Bottom bar order: Cameras before Map (Dec 25, 2026)
+
+The bottom bar is now Roads, Cameras, Map, Explore, Alerts. Cameras had 208 visitors and Map 46 in the week of Dec 15, so the busier page sits closer to the thumb's starting point. Still five items. A test fixes the order. Map may be dropped from the bar later, since the Roads page links to it.
