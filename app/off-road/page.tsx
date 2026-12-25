@@ -5,6 +5,7 @@ import { popularity, ratingsFor, ratingText } from '@/lib/ratings';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
 import { AlertPrompt } from '../alert-prompt';
+import { SiteFooter } from '../site-footer';
 
 const SORTS = [
   { key: 'popular', label: 'Most popular' },
@@ -94,6 +95,7 @@ export default async function OffRoadPage({ searchParams }: { searchParams: Prom
         need to be street legal or carry a California green or red sticker. Route data: US Forest Service.
       </p>
       <AlertPrompt variant="line" />
+      <SiteFooter />
     </div>
   );
 }

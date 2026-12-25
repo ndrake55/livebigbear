@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
 import { AlertPrompt } from '../alert-prompt';
+import { SiteFooter } from '../site-footer';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/explore' },
@@ -67,6 +68,7 @@ export default function ExplorePage() {
         <Link href="/about">About Live Big Bear</Link>: who runs it and where the data comes from.
       </p>
       <AlertPrompt variant="line" />
+      <SiteFooter />
     </div>
   );
 }

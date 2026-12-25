@@ -4,6 +4,7 @@ import { legal } from '@/lib/legal';
 import { money, PARTNER_TERMS_UPDATED, PAYOUT_MIN_CENTS, PAYOUT_WAYS, PAYOUT_WHEN } from '@/lib/partner-offer';
 import { BOUNTY_WAIT_DAYS, REF_DAYS } from '@/lib/partners';
 import { ContactLine, LegalSection as S } from '../legal-bits';
+import { SiteFooter } from '../site-footer';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
@@ -138,6 +139,7 @@ export default function PartnerTermsPage() {
       <S title="Contact">
         <ContactLine />
       </S>
+      <SiteFooter />
     </div>
   );
 }

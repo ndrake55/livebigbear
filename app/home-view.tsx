@@ -31,6 +31,7 @@ import { DriveTimes } from './drive-times';
 import { IncidentList } from './incident-list';
 import { LiveCam } from './live-cam';
 import { ForecastList, readNow, WeatherAlerts } from './weather-section';
+import { SiteFooter } from './site-footer';
 
 /** The home screen. With `picked`, the weather and wording are for that community. */
 export async function HomeView({ demo, picked, scene }: { demo?: string; picked?: Community; scene?: string }) {
@@ -354,13 +355,23 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
         </section>
       )}
 
-      <footer className="foot">
+      {demo ? (
+        <footer className="foot">
         Road status comes from Caltrans and weather from the National Weather Service. Both can lag conditions on
-        the road. Always follow posted signs.
-        <div style={{ marginTop: 10 }}>
-          <InstallLink />
-        </div>
-      </footer>
+          the road. Always follow posted signs.
+          <div style={{ marginTop: 10 }}>
+            <InstallLink />
+          </div>
+        </footer>
+      ) : (
+        <SiteFooter>
+        Road status comes from Caltrans and weather from the National Weather Service. Both can lag conditions on
+          the road. Always follow posted signs.
+          <div style={{ marginTop: 10 }}>
+            <InstallLink />
+          </div>
+        </SiteFooter>
+      )}
     </div>
   );
 }

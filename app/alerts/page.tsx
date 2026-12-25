@@ -10,8 +10,8 @@ import { maskPhone } from '@/lib/sms';
 import { isTextOnly, textState, textsOn, type TextState } from '@/lib/text-plan';
 import { ForgetDevice } from './remember';
 import { TEXT_PRICE, TextBuyButton, TextConsent } from './text-section';
-import { LegalLinks } from '../legal-bits';
 import { SignupForm } from '../signup-form';
+import { SiteFooter } from '../site-footer';
 
 export const dynamic = 'force-dynamic';
 
@@ -183,7 +183,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
       <p className="note">
         <Link href="/alerts/sample">See a sample storm-day email</Link>. Questions about settings, texts or billing? <Link href="/help">Help</Link>.
       </p>
-      <LegalLinks />
+      <SiteFooter />
     </div>
   );
 }

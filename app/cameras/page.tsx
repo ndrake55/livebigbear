@@ -7,6 +7,7 @@ import { CamWall } from './cam-wall';
 import { SPONSORS } from '@/lib/sponsors';
 import { SponsorRow } from '../sponsor-row';
 import { AlertPrompt } from '../alert-prompt';
+import { SiteFooter } from '../site-footer';
 
 export const revalidate = 300;
 
@@ -42,6 +43,7 @@ export default async function CamerasPage() {
         Cameras belong to their owners and can go offline without notice. A camera that stops answering moves to the bottom of this page and comes back by itself. See where each one is on the{' '}
         <Link href="/map">live map</Link>.
       </p>
+      <SiteFooter />
     </div>
   );
 }

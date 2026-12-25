@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { badgeCode, BADGE_SIZE, WIDGET_SIZE, widgetCode } from '@/lib/badge';
 import { crumbs, jsonLd, SITE } from '@/lib/site';
 import { CopyBox } from './copy-box';
+import { SiteFooter } from '../site-footer';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/embed' },
@@ -65,6 +66,7 @@ export default function EmbedPage() {
       <p className="note">
         Chain control and closures come from Caltrans. <Link href="/sources">Where the data comes from</Link>
       </p>
+      <SiteFooter />
     </div>
   );
 }

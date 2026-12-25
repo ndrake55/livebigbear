@@ -489,3 +489,15 @@ Decided by Neal on Dec 25: partners are paid once a month by PayPal or Venmo, on
 - Not changed: prices, bounties, partner records, the 30-day memory, typed codes, Stripe discounts, credit, the 14-day wait and refund handling.
 - For a lawyer or tax person to check before real partners join: taxes and 1099 forms, the "not an employee or agent" wording, paying out what is owed when a link is switched off, and the wording that partners must tell their audience they earn.
 - `vitest.config.ts` is new: it lets a test load an address's own code, so the partner link is tested end to end.
+
+### One shared footer with page links (Dec 25, 2026)
+
+The home, road and Snow Valley pages ended with a data disclaimer and no links, and four other pages ended with only "Terms · Privacy". Every ordinary page now ends with the same footer (`app/site-footer.tsx`):
+
+- Row 1: Trails, Off-road, Lake, Camping, Snow Valley
+- Row 2: About, Help, Partner program, Free badge
+- Row 3, smaller: Data sources, Terms, Privacy
+
+Each page keeps its own disclaimer above the links, and the home page keeps its "Add to home screen" button. The footer is plain links, the same for every visitor: it reads no address, cookies or headers, so the built-ahead pages stay built ahead. It sits inside each page's column, which already leaves room above the fixed bottom bar. It replaces the separate "Terms · Privacy" line on About, Help, Sources and Alerts, so nothing shows twice.
+
+Not on: the map, the sample pages under `/demo`, the badge widget, the partner numbers and owner pages, the status page, the confirm, unsubscribe, settings, text sign-in and sample-email pages, and the press page. The footer does not link to `/press`. A test checks the links, their order, and which pages have it.

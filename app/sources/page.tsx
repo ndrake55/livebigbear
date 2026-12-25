@@ -13,7 +13,7 @@ import { getSnowpack } from '@/lib/snowpack';
 import { SOURCES } from '@/lib/sources';
 import { loadSnapshot, pacificTime } from '@/lib/view';
 import { getWeather } from '@/lib/weather';
-import { LegalLinks } from '../legal-bits';
+import { SiteFooter } from '../site-footer';
 
 // Built ahead and refreshed every five minutes: the "answering now" marks are live.
 export const revalidate = 300;
@@ -142,7 +142,7 @@ export default async function SourcesPage() {
       <p className="note">
         More about who runs the site on the <Link href="/about">About page</Link>.
       </p>
-      <LegalLinks />
+      <SiteFooter />
     </div>
   );
 }
