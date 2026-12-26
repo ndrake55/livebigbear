@@ -18,6 +18,7 @@ const ITEMS: { href: string; name: string; sub: string }[] = [
   { href: '/camping', name: 'Camping', sub: 'Nearby campgrounds with tonight’s low at each one' },
   { href: '/cameras', name: 'Live cameras', sub: 'Webcams for the roads, the ski resorts, the village and the eagle nest' },
   { href: '/map', name: 'Map and cameras', sub: 'Road status, live cameras, weather and any fires nearby' },
+  { href: '/sledding', name: 'Sledding and snow play', sub: 'Tubing parks and free snow play, with today’s snow and roads' },
   { href: '/snow-valley', name: 'Roads to Snow Valley', sub: 'Chain control and closures on the drive to Snow Valley' },
   { href: '/', name: 'Today in Big Bear', sub: 'Roads, trails, the lake, air quality and daylight at a glance' },
 ];

@@ -501,3 +501,16 @@ The home, road and Snow Valley pages ended with a data disclaimer and no links, 
 Each page keeps its own disclaimer above the links, and the home page keeps its "Add to home screen" button. The footer is plain links, the same for every visitor: it reads no address, cookies or headers, so the built-ahead pages stay built ahead. It sits inside each page's column, which already leaves room above the fixed bottom bar. It replaces the separate "Terms · Privacy" line on About, Help, Sources and Alerts, so nothing shows twice.
 
 Not on: the map, the sample pages under `/demo`, the badge widget, the partner numbers and owner pages, the status page, the confirm, unsubscribe, settings, text sign-in and sample-email pages, and the press page. The footer does not link to `/press`. A test checks the links, their order, and which pages have it.
+
+### Sledding and snow play page, winter only (Dec 26, 2026)
+
+`/sledding` answers "where can we sled, is there snow, and can we get there". One page, not one per hill: there are about five real places and no live data for any single hill, so separate pages would be thin. If Search Console later shows searches for one hill by name, that hill can get its own page.
+
+- **Live part on top**: snow on the ground in the three towns (the ridge-top readings are left out, since nobody sleds at 8,800 feet) and the same road answer as the home page.
+- **Hand-built lists** in `lib/sledding.ts`, each fact read from the source named on the page on Dec 26, 2026: four paid tubing parks (links to their own sites only, no prices or hours), and the one free snow play area the Forest Service names, Aspen Glen.
+- **Closed in winter**: Grout Bay Picnic Area and the lower Grays Peak Trail (bald eagle nesting, snow play included) and Meadow's Edge. Some guides still send people there. A test keeps them off the "where to go" lists.
+- **Rules** from Visit Big Bear and the Forest Service: away from roads, no turnouts, no lake ice, no private property, park legally, Adventure Pass, take sleds home.
+- The Forest Service page showed Aspen Glen as "Site Closed" on Dec 26 with no reason and a July 2025 date, so the page does not say it is open. It says to check or call first.
+- Listed on Explore, the sitemap and `/llms.txt`. Not in the footer or the bottom bar.
+- **Winter only.** Neal expects to take it off the summer side of the app. Decide how with the summer search prep that starts March 15, 2027: keep the address alive all year so it keeps its ranking, and hide the links to it, is the likely answer.
+- Target searches (from what the ranking pages are titled, not from search volumes): "big bear sledding", "sledding in big bear", "big bear snow play", "big bear snow tubing", "free sledding big bear", "where to sled in big bear".
