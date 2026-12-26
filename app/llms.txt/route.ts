@@ -16,6 +16,7 @@ Live Big Bear covers Big Bear Lake, Big Bear City, Sugarloaf, Fawnskin and Baldw
 - [All roads into Big Bear](${SITE}/): which roads are open, where chains are required, and the easiest way up right now
 ${ROUTES.map((r) => `- [${r.name}](${SITE}/roads/${r.id}): ${r.sub}`).join('\n')}
 - [Snow Valley road conditions](${SITE}/snow-valley): chain control and closures on the drive to Snow Valley, on Hwy 18 east of Running Springs
+- [Sledding and snow play](${SITE}/sledding): the snow tubing parks and free snow play on forest land, with today's snow on the ground in town and whether chains are needed to get there (winter)
 - [Current road status as JSON](${SITE}/now.json): the one-line answer, each road's status and chain control, every CHP incident with a plain-words cause, and weather alerts in effect. Refreshed about once a minute. Free to read and quote with a link back. Drive times are on the pages, not in the feed.
 - [Live cameras](${SITE}/cameras): webcams for the highways, the ski resorts, Big Bear Boulevard, the airport and the bald eagle nest
 - [Live road map](${SITE}/map): road status, highway and resort cameras, weather and any nearby fires
