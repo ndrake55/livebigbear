@@ -1,4 +1,7 @@
 import { getSql } from './db';
+import { cleanHostName, cleanHostNote, DEFAULT_HOST_COLOR, HOST_COLORS, type HostPass, type HostTier, isHostSlug, slugFor } from './host-rules';
+
+export * from './host-rules';
 
 /**
  * Guest road alerts for cabin hosts: groundwork only (step 1 of the build plan, Dec 27, 2026).
@@ -14,11 +17,6 @@ export const hostsOn = () => process.env.HOSTS_ENABLED === 'true';
 /** The tag on every host customer, checkout and subscription at Stripe. */
 export const HOST_PRODUCT = 'guest_road_alerts';
 
-export type HostTier = 'solo' | 'agency';
-export type HostPass = 'winter' | 'summer' | 'yearly';
-
-/** Guest texts included each month. The tiers differ by this, not by a cabin count. */
-export const HOST_TEXTS_PER_MONTH: Record<HostTier, number> = { solo: 80, agency: 400 };
 
 let ready: Promise<void> | null = null;
 
@@ -115,4 +113,176 @@ export async function isHostCustomer(customerId: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+// ───────────────────────── Step 2: hosts and their guest pages ─────────────────────────
+
+const DAY = 86_400_000;
+/** The clock in Los Angeles is 8 hours behind UTC in winter and 7 in summer; these dates fall in each. */
+const endOfDayPacific = (year: number, month: number, day: number, offsetHours: number) => new Date(Date.UTC(year, month - 1, day, 23 + offsetHours, 59, 59));
+
+/**
+ * When a pass bought now stops. Winter runs to April 30, summer to October 31, both to the last
+ * second of the day in California. Yearly is a year from now. A season pass bought after its own
+ * season has ended is for the next one.
+ */
+export function passEnd(pass: HostPass, now: Date): Date {
+  if (pass === 'yearly') return new Date(now.getTime() + 365 * DAY);
+  const year = now.getUTCFullYear();
+  // April 30 is in daylight time (UTC-7); October 31 is too (it ends in November).
+  const make = (y: number) => (pass === 'winter' ? endOfDayPacific(y, 4, 30, 7) : endOfDayPacific(y, 10, 31, 7));
+  const thisYear = make(year);
+  return thisYear.getTime() > now.getTime() ? thisYear : make(year + 1);
+}
+
+export type HostStatus = 'trialing' | 'active' | 'past_due' | 'canceled' | 'suspended';
+
+export interface Host {
+  id: string;
+  email: string;
+  name: string;
+  slug: string;
+  community: string;
+  note: string;
+  color: string;
+  tier: HostTier;
+  pass: HostPass;
+  status: HostStatus;
+  accessUntil: Date | null;
+  source: string;
+  createdAt: Date;
+}
+
+const toHost = (r: Record<string, any>): Host => ({
+  id: String(r.id),
+  email: String(r.email),
+  name: String(r.display_name),
+  slug: String(r.slug),
+  community: String(r.community),
+  note: String(r.welcome_note ?? ''),
+  color: String(r.brand_color || DEFAULT_HOST_COLOR),
+  tier: r.tier === 'agency' ? 'agency' : 'solo',
+  pass: r.pass === 'summer' ? 'summer' : r.pass === 'yearly' ? 'yearly' : 'winter',
+  status: (['trialing', 'active', 'past_due', 'canceled', 'suspended'] as const).includes(r.status) ? r.status : 'suspended',
+  accessUntil: r.access_until ? new Date(r.access_until) : null,
+  source: String(r.source ?? ''),
+  createdAt: new Date(r.created_at),
+});
+
+/**
+ * Whether a host's guest page shows their name right now: the plan is active or in its trial, and
+ * the paid time has not run out. Anything else shows the neutral page.
+ */
+export const hostLive = (h: Pick<Host, 'status' | 'accessUntil'>, now: Date): boolean =>
+  (h.status === 'active' || h.status === 'trialing') && (h.accessUntil === null || h.accessUntil.getTime() > now.getTime());
+
+export async function hostBySlug(slug: unknown): Promise<Host | null> {
+  if (!isHostSlug(slug)) return null;
+  await ensureHostTables();
+  const rows = await getSql()`SELECT * FROM host_accounts WHERE slug = ${slug}`;
+  return rows[0] ? toHost(rows[0]) : null;
+}
+
+export async function listHosts(): Promise<Host[]> {
+  await ensureHostTables();
+  return (await getSql()`SELECT * FROM host_accounts ORDER BY created_at DESC`).map(toHost);
+}
+
+/** A free address for this name: the plain one, or the first of -2, -3 and so on that is not taken. */
+export async function freeSlug(name: string): Promise<string> {
+  const base = slugFor(name);
+  if (!base) return '';
+  await ensureHostTables();
+  const taken = new Set((await getSql()`SELECT slug FROM host_accounts WHERE slug = ${base} OR slug LIKE ${`${base}-%`}`).map((r) => String(r.slug)));
+  if (!taken.has(base)) return base;
+  for (let n = 2; n < 200; n++) {
+    const next = `${base.slice(0, 36)}-${n}`;
+    if (!taken.has(next)) return next;
+  }
+  return '';
+}
+
+export interface NewHost {
+  name: unknown;
+  email: unknown;
+  tier?: unknown;
+  pass?: unknown;
+  community?: unknown;
+  note?: unknown;
+  color?: unknown;
+  /** Where the host came from: "owner" when added by hand on the owner page. */
+  source: string;
+}
+
+const HOST_COMMUNITIES = ['Big Bear Lake', 'Big Bear City', 'Sugarloaf', 'Fawnskin', 'Baldwin Lake'];
+
+/**
+ * Adds a host. Used by the owner page now, and by signup once billing exists. The address is made
+ * from the name and never changes afterwards, so a printed QR code keeps working.
+ */
+export async function createHost(input: NewHost, now = new Date()): Promise<{ ok: true; host: Host } | { ok: false; problem: string }> {
+  const named = cleanHostName(input.name);
+  if (!named.ok) return named;
+  const noted = cleanHostNote(input.note);
+  if (!noted.ok) return noted;
+  const email = String(input.email ?? '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return { ok: false, problem: 'Enter a valid email address.' };
+  const tier: HostTier = input.tier === 'agency' ? 'agency' : 'solo';
+  const pass: HostPass = input.pass === 'summer' ? 'summer' : input.pass === 'yearly' ? 'yearly' : 'winter';
+  const community = HOST_COMMUNITIES.includes(String(input.community)) ? String(input.community) : 'Big Bear Lake';
+  const color = typeof input.color === 'string' && HOST_COLORS[input.color] ? input.color : DEFAULT_HOST_COLOR;
+  await ensureHostTables();
+  const sql = getSql();
+  if ((await sql`SELECT 1 FROM host_accounts WHERE email = ${email}`).length > 0) return { ok: false, problem: 'A host with that email address already exists.' };
+  const slug = await freeSlug(named.name);
+  if (!slug) return { ok: false, problem: 'That name cannot be turned into a page address. Try a longer or different name.' };
+  const until = passEnd(pass, now).toISOString();
+  const rows = await sql`
+    INSERT INTO host_accounts (email, display_name, slug, community, welcome_note, brand_color, tier, pass, status, access_until, source)
+    VALUES (${email}, ${named.name}, ${slug}, ${community}, ${noted.note}, ${color}, ${tier}, ${pass}, 'active', ${until}::timestamptz, ${input.source.slice(0, 40)})
+    RETURNING *`;
+  return { ok: true, host: toHost(rows[0]) };
+}
+
+/** The owner's switch: off hides the host's name from their guest page at once; on restores it. */
+export async function setHostSuspended(id: unknown, suspended: boolean): Promise<boolean> {
+  if (!/^\d{1,18}$/.test(String(id))) return false;
+  await ensureHostTables();
+  const rows = suspended
+    ? await getSql()`UPDATE host_accounts SET status = 'suspended', updated_at = now() WHERE id = ${String(id)}::bigint AND status <> 'suspended' RETURNING id`
+    : await getSql()`UPDATE host_accounts SET status = 'active', updated_at = now() WHERE id = ${String(id)}::bigint AND status = 'suspended' RETURNING id`;
+  return rows.length > 0;
+}
+
+/** Pacific calendar day, for the daily counts. */
+const pacificDay = (now: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+/** Counts one visit to a host's guest page. Never lets a counting problem break the page. */
+export async function noteHostVisit(hostId: string, fromQr: boolean, now = new Date()): Promise<void> {
+  try {
+    await ensureHostTables();
+    const day = pacificDay(now);
+    const qr = fromQr ? 1 : 0;
+    await getSql()`
+      INSERT INTO host_days (host_id, day, visits, qr_visits) VALUES (${hostId}::bigint, ${day}, 1, ${qr})
+      ON CONFLICT (host_id, day) DO UPDATE SET visits = host_days.visits + 1, qr_visits = host_days.qr_visits + ${qr}`;
+  } catch {
+    // Counting is best effort.
+  }
+}
+
+export interface HostCounts {
+  visits: number;
+  qrVisits: number;
+  guestSignups: number;
+}
+
+/** Totals for the last 30 days. Counts only: there is nothing here about any one guest. */
+export async function hostCounts(hostId: string, now = new Date()): Promise<HostCounts> {
+  await ensureHostTables();
+  const since = pacificDay(new Date(now.getTime() - 30 * DAY));
+  const rows = await getSql()`
+    SELECT coalesce(sum(visits), 0)::int AS visits, coalesce(sum(qr_visits), 0)::int AS qr, coalesce(sum(guest_signups), 0)::int AS signups
+    FROM host_days WHERE host_id = ${hostId}::bigint AND day >= ${since}`;
+  return { visits: Number(rows[0]?.visits ?? 0), qrVisits: Number(rows[0]?.qr ?? 0), guestSignups: Number(rows[0]?.signups ?? 0) };
 }

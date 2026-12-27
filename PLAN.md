@@ -536,3 +536,15 @@ Step 1 changes nothing a visitor can see:
 - `hostAllow`: a rate limit that raises and reads its count in one statement, so requests arriving together cannot both slip under it. The older `allow()` in `lib/subscribers.ts` counts and then inserts, and is left as it is for the consumer flows.
 - **Consumer Stripe guards.** Host purchases will be tagged `product=guest_road_alerts`. The consumer webhook (`app/api/text/stripe/route.ts`) now skips any checkout or subscription with that tag, and any refund or dispute whose Stripe customer belongs to a host (refunds carry no tag, so the customer is looked up). The consumer return page skips a host checkout too. Without this, a host's yearly checkout would have read as a paid text plan.
 - Other tables in the plan are added by the step that first uses them.
+
+### Guest road alerts for cabin hosts: step 2, the guest page and the hosts page (Dec 27, 2026)
+
+Neal approved building all five steps without a pause (Dec 27). Still behind `HOSTS_ENABLED`, so nothing here is visible on the live site until that is set to `true`.
+
+- **Guest page** at `/p/[name]` (`app/p/[slug]/page.tsx`, drawn by `app/guest-road-view.tsx`): the host's name and optional note, the road answer, each road with its status, the weather right now and a live camera. No sponsor rows, no $24 offer. Kept out of search. When a host's pass has ended or the owner has switched them off, the same address shows the roads with nobody's name on it, so a printed QR code never leads to an error.
+- **Hosts page** at `/hosts`: what it is, a try-it box where typing a name updates a phone preview, a sample guest text and a cabin card, prices, and an FAQ. The phone shows today's real roads, never the sample storm. Built ahead, refreshed every two minutes. The Sign up section says "opens soon" until step 3.
+- **Prices and seasons** live in `lib/host-rules.ts`: Solo $49 winter, $39 summer, $79 yearly; Agency $179, $149, $279. The page sells winter from September 15 to March 14. The summer pass exists in the code but is switched off (`SUMMER_PASS_ON`) until the summer side of the app is built, so in spring the page offers yearly alone.
+- **Names and notes are plain text.** A name is 2 to 40 characters with no web address, and cannot use Caltrans, CHP, Sheriff, Police, Official, Live Big Bear and similar. A note is 280 characters at most with no web address. The same rules run in the browser as the host types and on the server.
+- **Page addresses** are made from the name and never change. A second "Cozy Pine Cabin" gets `cozy-pine-cabin-2`.
+- **Owner page**: a "Cabin hosts" section under the partners, with each host's page, tier, pass, end date and 30-day counts (visits, QR visits, guest signups), an "Add a host by hand" form, and a switch-off button. Counts only.
+- **Moved to step 3**: the "For cabin hosts" footer link and the sitemap and `/llms.txt` entries, so nothing points at the hosts page before a host can sign up.

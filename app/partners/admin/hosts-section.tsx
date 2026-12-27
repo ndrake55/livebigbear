@@ -1,0 +1,97 @@
+import { HOST_COLORS, HOST_TEXTS_PER_MONTH, hostCounts, hostLive, listHosts } from '@/lib/hosts';
+import { SITE } from '@/lib/site';
+
+const day = (d: Date | null) => (d ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric' }).format(d) : 'no end date');
+
+/**
+ * Cabin hosts, on the owner page. Counts only: nothing here names a guest. Hosts sign up by
+ * themselves once billing exists; "Add a host" is for making a page by hand.
+ */
+export async function HostsSection() {
+  const now = new Date();
+  const hosts = await listHosts();
+  const all = await Promise.all(hosts.map(async (h) => ({ h, counts: await hostCounts(h.id, now) })));
+  return (
+    <>
+      <div className="title" id="hosts">
+        <h1>Cabin hosts</h1>
+      </div>
+      <p className="note">
+        {hosts.length} host{hosts.length === 1 ? '' : 's'}, {hosts.filter((h) => hostLive(h, now)).length} with a live guest page.
+      </p>
+      {all.map(({ h, counts }) => (
+        <section key={h.id} className="bento">
+          <div className="bento-head">
+            <h2>
+              {h.name}
+              {hostLive(h, now) ? '' : h.status === 'suspended' ? ', switched off' : ', ended'}
+            </h2>
+          </div>
+          <p className="note" style={{ wordBreak: 'break-all' }}>
+            Guest page:{' '}
+            <a href={`/p/${h.slug}`}>
+              {SITE}/p/{h.slug}
+            </a>
+            <br />
+            {h.email}
+            <br />
+            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass} pass, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. Access until {day(h.accessUntil)}. {h.source === 'owner' ? 'Added by hand.' : ''}
+          </p>
+          <p className="note">
+            Last 30 days: {counts.visits} page visit{counts.visits === 1 ? '' : 's'}, {counts.qrVisits} from the QR code, {counts.guestSignups} guest signup{counts.guestSignups === 1 ? '' : 's'}.
+          </p>
+          <form method="post" action="/api/hosts/admin" style={{ marginTop: 8 }}>
+            <input type="hidden" name="id" value={h.id} />
+            <input type="hidden" name="action" value={h.status === 'suspended' ? 'on' : 'off'} />
+            <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+              Switch {h.status === 'suspended' ? 'back on' : 'off'}
+            </button>
+          </form>
+        </section>
+      ))}
+      <section className="bento">
+        <div className="bento-head">
+          <h2>Add a host by hand</h2>
+        </div>
+        <form method="post" action="/api/hosts/admin" className="prefs">
+          <input type="hidden" name="action" value="add" />
+          <label className="signup-label" htmlFor="host-name">Cabin or agency name (40 characters at most)</label>
+          <input className="signup-input" style={{ width: '100%' }} id="host-name" name="name" required maxLength={40} placeholder="Cozy Pine Cabin" />
+          <label className="signup-label" htmlFor="host-email">Their email</label>
+          <input className="signup-input" style={{ width: '100%' }} id="host-email" name="email" type="email" required maxLength={200} />
+          <label className="signup-label" htmlFor="host-tier">Tier</label>
+          <select className="signup-input" style={{ width: '100%' }} id="host-tier" name="tier" defaultValue="solo">
+            <option value="solo">Solo, up to {HOST_TEXTS_PER_MONTH.solo} guest texts a month</option>
+            <option value="agency">Agency, up to {HOST_TEXTS_PER_MONTH.agency} guest texts a month</option>
+          </select>
+          <label className="signup-label" htmlFor="host-pass">Pass</label>
+          <select className="signup-input" style={{ width: '100%' }} id="host-pass" name="pass" defaultValue="winter">
+            <option value="winter">Winter, to April 30</option>
+            <option value="summer">Summer, to October 31</option>
+            <option value="yearly">Yearly, 12 months</option>
+          </select>
+          <label className="signup-label" htmlFor="host-community">Town</label>
+          <select className="signup-input" style={{ width: '100%' }} id="host-community" name="community" defaultValue="Big Bear Lake">
+            {['Big Bear Lake', 'Big Bear City', 'Sugarloaf', 'Fawnskin', 'Baldwin Lake'].map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+          <label className="signup-label" htmlFor="host-color">Colour</label>
+          <select className="signup-input" style={{ width: '100%' }} id="host-color" name="color" defaultValue="pine">
+            {Object.entries(HOST_COLORS).map(([key, c]) => (
+              <option key={key} value={key}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <label className="signup-label" htmlFor="host-note">Welcome or driveway note (optional, plain text, 280 characters at most)</label>
+          <textarea className="signup-input" style={{ width: '100%', minHeight: 96, padding: 12 }} id="host-note" name="note" maxLength={280} placeholder="The driveway is steep. Park at the top if it has snowed." />
+          <button className="button button-full" type="submit">
+            Add host
+          </button>
+        </form>
+        <p className="note">A host added by hand pays nothing here and gets no login yet. The page address is made from the name and never changes.</p>
+      </section>
+    </>
+  );
+}
