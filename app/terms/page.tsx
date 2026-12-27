@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TRIAL_DAYS } from '@/lib/host-rules';
+import { hostsOn } from '@/lib/hosts';
 import { legal, LEGAL_UPDATED } from '@/lib/legal';
+import { money } from '@/lib/partner-offer';
 import { ContactLine, LegalSection as S } from '../legal-bits';
 import { SiteFooter } from '../site-footer';
 
@@ -98,6 +101,43 @@ export default function TermsPage() {
           email or text before your next renewal.
         </p>
       </S>
+
+      {hostsOn() && (
+        <S title="Guest road alerts for cabin hosts">
+          <p className="lede">
+            This part applies if you buy a guest road page as a cabin host or rental agency. You get a road conditions page with your
+            cabin or agency name on it, and your guests can get free road alerts for the days of their stay.
+          </p>
+          <p className="lede">
+            <strong>Price and renewal.</strong> Prices are shown on the <Link href="/hosts">hosts page</Link> when you buy: Solo Host{' '}
+            {money(HOST_PRICES.solo.winter)} for a Winter Pass or {money(HOST_PRICES.solo.yearly)} a year, and Cabin Rental Agency{' '}
+            {money(HOST_PRICES.agency.winter)} or {money(HOST_PRICES.agency.yearly)} a year. A Winter Pass is one payment, runs through April
+            30 and does not renew. <strong>The yearly plan is free for the first {HOST_TRIAL_DAYS} days, is then charged, and renews
+            automatically every year at the same price until you cancel.</strong> Payment is handled by Stripe; we never see or store your
+            card number.
+          </p>
+          <p className="lede">
+            <strong>Canceling and refunds.</strong> Cancel at any time from your host page, under Billing. Canceling stops future
+            renewals, and your name stays on your guest page until the end of the time you have paid for. If you are not happy, contact us
+            within 14 days of a charge and we will refund it in full; a full refund ends the plan. When a plan ends, your guest link keeps
+            working and shows the roads without your name.
+          </p>
+          <p className="lede">
+            <strong>Guest texts.</strong> Each plan includes a number of guest texts a month: up to {HOST_TEXTS_PER_MONTH.solo} for Solo
+            Host and up to {HOST_TEXTS_PER_MONTH.agency} for Cabin Rental Agency. If they are used up, guest texts pause until the next
+            month and guests are offered email alerts instead. You are never charged extra.
+          </p>
+          <p className="lede">
+            <strong>Your name and note.</strong> The name and note you put on your guest page must be your own cabin or business, must
+            not be misleading, and must not suggest the page comes from Caltrans, the CHP or any agency. We may take a name or note down,
+            or switch a page off, if it breaks these rules.
+          </p>
+          <p className="lede">
+            <strong>What the page is.</strong> Your guest page shows the same road information as the rest of this site, and everything
+            in “Use at your own risk” above applies to it. Please do not tell guests it guarantees a road is open.
+          </p>
+        </S>
+      )}
 
       <S title="Ratings">
         <p className="lede">

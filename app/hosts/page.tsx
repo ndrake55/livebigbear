@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadGuestData } from '@/lib/guest-data';
 import { HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
+import { hostSignupOpen } from '@/lib/host-billing';
 import { hostsOn } from '@/lib/hosts';
 import { money } from '@/lib/partner-offer';
 import { crumbs, jsonLd, SITE } from '@/lib/site';
@@ -74,11 +75,7 @@ export default async function HostsPage() {
         </p>
       </section>
 
-      <section>
-        <h2>Try it with your name</h2>
-        <HostPreview data={data} host={host} />
-      </section>
-
+      <HostPreview data={data} host={host} passes={hostSignupOpen(now) ? passes : null}>
       <section>
         <h2>How it works</h2>
         <div className="list">
@@ -128,12 +125,7 @@ export default async function HostsPage() {
         <p className="note">Need more than {HOST_TEXTS_PER_MONTH.agency} guest texts a month? <Link href="/about">Contact us</Link>.</p>
       </section>
 
-      <section id="start" className="card">
-        <h2>Sign up</h2>
-        <p className="lede" style={{ marginBottom: 0 }}>
-          Signup opens soon. It takes a name, an email address and a card, and your guest page is ready the moment you pay.
-        </p>
-      </section>
+      </HostPreview>
 
       <section>
         <h2>Questions</h2>

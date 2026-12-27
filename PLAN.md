@@ -548,3 +548,19 @@ Neal approved building all five steps without a pause (Dec 27). Still behind `HO
 - **Page addresses** are made from the name and never change. A second "Cozy Pine Cabin" gets `cozy-pine-cabin-2`.
 - **Owner page**: a "Cabin hosts" section under the partners, with each host's page, tier, pass, end date and 30-day counts (visits, QR visits, guest signups), an "Add a host by hand" form, and a switch-off button. Counts only.
 - **Moved to step 3**: the "For cabin hosts" footer link and the sitemap and `/llms.txt` entries, so nothing points at the hosts page before a host can sign up.
+
+### Guest road alerts for cabin hosts: step 3, hosts sign up, pay and manage by themselves (Dec 27, 2026)
+
+Still behind `HOSTS_ENABLED`. On top of that, the signup form only appears once the Stripe prices, the host webhook secret and email are all set; until then the page says "Signup opens soon". `/status` has a "Cabin hosts" line that lists what is still missing.
+
+- **Signup**: on `/hosts` a host types a name and email and picks a size and plan. We email a link (48 hours). The link opens a page with one button, "Continue to payment", which goes to Stripe. Nothing is charged or created until Stripe says the checkout is complete. One account per email address, which is also what makes it one free trial per email.
+- **Payment**: the same Stripe account as the text plan, as a separate product. Six price ids in Vercel (`HOST_PRICE_SOLO_WINTER` and so on). Yearly is a subscription with 7 days free and a card asked for up front. Winter is one payment. Every host checkout is tagged `product=guest_road_alerts`, never carries a partner's code and has no discount box.
+- **Webhook**: `/api/hosts/stripe`, with its own signing secret (`HOST_STRIPE_WEBHOOK_SECRET`). It acts only on host purchases and ignores the text plan's; the text plan's webhook does the reverse. Each notice is handled once (`host_stripe_events`). Events to send it: checkout.session.completed, checkout.session.async_payment_succeeded, customer.subscription.updated, customer.subscription.deleted, charge.refunded, charge.dispute.created.
+- **What ends a plan**: canceling (the name stays until the paid year ends), a full refund, a dispute, or a renewal that keeps failing (the page stays up 7 days while Stripe retries). The guest address then shows the roads without the name.
+- **Sign in**: no passwords. `/hosts/login` emails a link (30 minutes) that signs the browser in for 30 days. The reply is the same whether or not the address is a host.
+- **Host page** (`/hosts/dashboard`): guest link, words to paste, QR code, printable cabin card, 30-day counts, the plan in one sentence, Billing (Stripe's page: card, receipts, cancel), settings (name, note, area, colour), and "Start a new plan" once a plan has ended. The address never changes.
+- **Changing size or moving from a pass to yearly mid-plan** is done by hand for now: the host emails, Neal changes it in Stripe. Stripe's "switch plans" setting is left off on purpose, because it is shared with the text plan's customers.
+- **Owner**: an email for each new host (to `HOST_NOTIFY_EMAIL`, or the reply address), and the owner page shows each host's state. Switching a host off now remembers their state, so a plan canceled while off stays canceled when switched back on.
+- **Now linked**: "For cabin hosts" in the footer, `/hosts` in the sitemap and `/llms.txt`, and a hosts section in the Terms. All four appear only while `HOSTS_ENABLED` is true.
+- **Refunds for hosts** use the same rule as the text plan (14 days, full refund ends the plan). Neal to confirm.
+- **Not built yet**: guest alerts (step 5), the preview link by email (step 4).

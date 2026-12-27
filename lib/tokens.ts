@@ -21,7 +21,8 @@ function same(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-export type LinkKind = 'confirm' | 'unsub' | 'manage';
+/** The host kinds are for cabin hosts. A token of one kind is never accepted as another. */
+export type LinkKind = 'confirm' | 'unsub' | 'manage' | 'host-confirm' | 'host-login' | 'host-session';
 
 /** A signed link token for one subscriber. `ttlSeconds` of 0 means it never expires. */
 export function signLink(kind: LinkKind, id: string, ttlSeconds: number, now = Date.now()): string {

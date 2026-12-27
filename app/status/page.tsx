@@ -34,6 +34,7 @@ import { blockageWatch, RUNS_TO_CONFIRM } from '@/lib/blockage-alerts';
 import { indexNowOn, INDEXNOW_KEY_PATH, lastPing } from '@/lib/indexnow';
 import { getDriveTimes, REFRESH_MINUTES, requestCounts, WAYS } from '@/lib/drivetime';
 import { bigBearTime, CMS_URL, getSigns } from '@/lib/signs';
+import { HostStatusRow } from './host-status-row';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Data check', robots: { index: false } };
@@ -410,6 +411,7 @@ export default async function StatusPage() {
           </span>
           <span className={`tag ${partnerRows && partnerRows.length > 0 ? 'tag-open' : 'tag-unknown'}`}>{partnerRows && partnerRows.length > 0 ? 'Running' : 'None'}</span>
         </div>
+        <HostStatusRow />
         <div className="row">
           <span className="row-text">
             <span className="row-name">Crash closure alerts</span>

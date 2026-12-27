@@ -391,3 +391,27 @@ html[data-alerts='on'] .alert-prompt { display: none; }
 .host-price-amount { font-size: 22px; font-weight: 800; white-space: nowrap; }
 @media (min-width: 720px) { .host-prices { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 720px) { .shell-wide { max-width: 760px; } }
+.host-choices { display: grid; gap: 8px; }
+.host-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 52px; padding: 10px 12px; border: 1px solid #b9c4cf; border-radius: 12px; background: #fff; cursor: pointer; }
+.host-choice input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.host-choice strong { display: block; font-size: 15px; }
+.host-choice-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.button:disabled { opacity: 0.6; cursor: default; }
+.host-link { font-weight: 700; font-size: 16px; word-break: break-all; }
+.host-qr { width: 200px; max-width: 100%; margin: 10px auto; display: block; }
+.host-qr svg { width: 100%; height: auto; display: block; }
+.host-copy { display: grid; gap: 8px; }
+.host-copy-text { font-size: 14px; line-height: 1.45; background: #eef2f6; border-radius: 12px; padding: 12px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.host-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.host-stats strong { display: block; font-size: 24px; }
+.host-stats span { font-size: 12px; color: var(--muted); }
+.host-say { border-radius: 12px; padding: 12px 14px; font-weight: 600; background: #e3f3ea; color: #0f4a2e; }
+.host-say-bad { background: #fbe9ec; color: #8a1c2c; }
+.host-print-card { border: 1px solid #c9d3dc; border-radius: 14px; overflow: hidden; background: #fff; text-align: center; max-width: 300px; margin: 0 auto; padding-bottom: 14px; }
+@media print {
+  body * { visibility: hidden !important; }
+  .host-print-card, .host-print-card * { visibility: visible !important; }
+  .host-print-card { position: fixed; top: 0.5in; left: 50%; transform: translateX(-50%); width: 3.5in; max-width: none; border: 1px solid #000; }
+  .host-print-card .host-card-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.prefs fieldset:has(.host-choices) { padding: 0; }

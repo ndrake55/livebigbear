@@ -1,4 +1,5 @@
 import { COMMUNITIES } from '@/lib/communities';
+import { hostsOn } from '@/lib/hosts';
 import { ROUTES } from '@/lib/routes';
 import { SITE } from '@/lib/site';
 
@@ -43,6 +44,6 @@ ${COMMUNITIES.map((c) => `- [${c.name}](${SITE}/${c.slug}): current weather, for
 ## For local businesses and partners
 - [Partner program](${SITE}/partner-program): local pages, newsletters, shops and rentals earn a one-time amount for each new paid text alert subscriber they send. How it works, when partners are paid and how to apply
 - [Partner terms](${SITE}/partner-terms): the rules partners agree to
-`;
+${hostsOn() ? `- [Guest road alerts for cabin hosts](${SITE}/hosts): Big Bear cabin hosts and rental agencies get a live road conditions page with their own name on it, a QR code for the cabin, and free road alerts for their guests during a stay. Prices and how to sign up\n` : ''}`;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 }
