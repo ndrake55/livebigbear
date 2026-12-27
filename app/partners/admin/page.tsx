@@ -4,7 +4,9 @@ import { headers } from 'next/headers';
 import { adminCookieOk, adminOn, discountState, dollars, listPartners, partnerStats } from '@/lib/partners';
 import { isStripeConfigured } from '@/lib/stripe';
 import { SITE } from '@/lib/site';
+import { hostsOn } from '@/lib/hosts';
 import { StatRows } from '../stat-rows';
+import { HostsSection } from './hosts-section';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Partners', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -128,6 +130,7 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
         </form>
         <p className="note">A discount creates the same code at Stripe, first year only. The code and the amounts cannot be edited afterwards: switch the partner off and add a new code instead.</p>
       </section>
+      {hostsOn() && <HostsSection />}
     </div>
   );
 }
