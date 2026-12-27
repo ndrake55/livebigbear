@@ -524,3 +524,15 @@ Neal saw 53° on the home page at 7:47 AM when weather apps showed the 20s. The 
 - If neither exists, the home page shows "--". The day's high or the night's low is never shown as "right now" (`tempNow` in `lib/weather.ts`, with tests that replay the morning of Dec 27).
 - One more Weather Service request per town every 30 minutes (the hourly forecast).
 - Not done: a second weather station. The airport is the only official station in the valley on the Weather Service feed. Adding the nearest others needs a look at which ones are at valley height, so it is a separate item if the airport proves unreliable.
+
+### Guest road alerts for cabin hosts: step 1, groundwork (Dec 27, 2026)
+
+The full plan is in the Claude doc "Live Big Bear guest road alerts: build plan": six prices (Solo and Agency, each with a Winter, Summer and Yearly pass), tiers that differ by guest texts a month (80 and 400), simple plan switching, and five build steps behind `HOSTS_ENABLED`. Steps 1 and 2 are approved. Steps 3 to 5 wait until hosts have seen the guest page.
+
+Step 1 changes nothing a visitor can see:
+
+- `HOSTS_ENABLED` (blank in `.env.example`). On only when set to exactly `true`.
+- `lib/hosts.ts`: three new tables made on first use (`host_accounts`, `host_days`, `host_rate_limits`). The first two are in the nightly backup. Nothing existing is altered.
+- `hostAllow`: a rate limit that raises and reads its count in one statement, so requests arriving together cannot both slip under it. The older `allow()` in `lib/subscribers.ts` counts and then inserts, and is left as it is for the consumer flows.
+- **Consumer Stripe guards.** Host purchases will be tagged `product=guest_road_alerts`. The consumer webhook (`app/api/text/stripe/route.ts`) now skips any checkout or subscription with that tag, and any refund or dispute whose Stripe customer belongs to a host (refunds carry no tag, so the customer is looked up). The consumer return page skips a host checkout too. Without this, a host's yearly checkout would have read as a paid text plan.
+- Other tables in the plan are added by the step that first uses them.

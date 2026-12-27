@@ -85,6 +85,8 @@ export interface PaidSession {
   ref: string;
   /** Stripe ids of discount codes used on this checkout. */
   promoIds: string[];
+  /** The product tag on the checkout. Empty or absent for the consumer text plan; set for a host purchase. */
+  product?: string;
 }
 
 /** Reads a finished checkout. Returns null unless it was completed and paid. */
@@ -101,6 +103,7 @@ export function readSession(s: any): PaidSession | null {
     subscriberId: /^\d{1,18}$/.test(String(s.client_reference_id ?? '')) ? String(s.client_reference_id) : '',
     created: Number(s.created) || 0,
     ref: String(s.metadata?.ref ?? '').slice(0, 20),
+    product: String(s.metadata?.product ?? '').slice(0, 40),
     promoIds: (Array.isArray(s.discounts) ? s.discounts : [])
       .map((d: any) => (typeof d?.promotion_code === 'string' ? d.promotion_code : String(d?.promotion_code?.id ?? '')))
       .filter(Boolean),

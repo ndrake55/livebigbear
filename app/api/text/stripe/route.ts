@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
+import { isHostCustomer, isHostProduct } from '@/lib/hosts';
 import { cancelSubscription, chargeCustomer, readSession, validStripeSignature } from '@/lib/stripe';
 import { count } from '@/lib/track';
 import { creditReferral, voidReferral } from '@/lib/partners';
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
   }
   try {
     const obj = event?.data?.object;
+    // Cabin host purchases are a separate product with their own webhook. Nothing here may touch
+    // a text subscriber, end a plan or pay a partner because of one.
+    if (isHostProduct(obj)) return NextResponse.json({ received: true, skipped: 'host' });
     // Bank debits and similar methods finish paying later, and report it with the second event.
     // readSession only accepts a checkout that is actually paid, so neither can switch on a plan early.
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
@@ -54,6 +58,7 @@ export async function POST(request: Request) {
       // A full refund ends the plan, as the Terms say. A partial refund changes nothing.
       if (obj?.refunded === true) {
         const customer = typeof obj.customer === 'string' ? obj.customer : String(obj.customer?.id ?? '');
+        if (await isHostCustomer(customer)) return NextResponse.json({ received: true, skipped: 'host' });
         // Before the plan is ended, which forgets the customer on our side.
         await voidReferral(customer, 'refund').catch(() => false);
         await endPlan(customer, 'a full refund');
@@ -61,6 +66,7 @@ export async function POST(request: Request) {
     } else if (event.type === 'charge.dispute.created') {
       // The cardholder has told their bank the charge was wrong. Stop texting and stop renewals.
       const customer = await chargeCustomer(chargeId(obj));
+      if (await isHostCustomer(customer)) return NextResponse.json({ received: true, skipped: 'host' });
       await voidReferral(customer, 'dispute').catch(() => false);
       await endPlan(customer, 'a payment dispute');
     } else if (event.type === 'radar.early_fraud_warning.created') {
