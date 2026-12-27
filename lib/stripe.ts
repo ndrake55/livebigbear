@@ -279,3 +279,9 @@ export async function checkHostPrice(id: string, yearly: boolean, cents: number)
     return { ok: false, summary: e instanceof Error ? e.message.slice(0, 80) : 'could not reach Stripe' };
   }
 }
+
+/** Ends a host's free trial now, which charges the card and starts the paid year. */
+export async function endTrialNow(subscriptionId: string): Promise<void> {
+  if (!/^sub_[A-Za-z0-9]{6,200}$/.test(subscriptionId)) throw new Error('No subscription to start.');
+  await stripe('POST', `/subscriptions/${subscriptionId}`, { trial_end: 'now' });
+}

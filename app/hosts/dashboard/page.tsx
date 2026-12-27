@@ -3,10 +3,11 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import QRCode from 'qrcode';
+import { hostUsage } from '@/lib/guests';
 import { HOST_COOKIE, hostFromCookies, hostSignupOpen } from '@/lib/host-billing';
 import { PASS_LABEL } from '@/lib/host-mail';
 import { planSentence } from '@/lib/host-plan';
-import { HOST_COLORS, HOST_NAME_MAX, HOST_NOTE_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, hostColor, type HostTier, passesOnSale } from '@/lib/host-rules';
+import { HOST_COLORS, HOST_NAME_MAX, HOST_NOTE_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_TEXTS, hostColor, type HostTier, passesOnSale } from '@/lib/host-rules';
 import { HOST_COMMUNITIES, hostCounts, hostLive, hostsOn } from '@/lib/hosts';
 import { legal } from '@/lib/legal';
 import { money } from '@/lib/partner-offer';
@@ -21,25 +22,28 @@ const SAY: Record<string, { text: string; bad?: boolean }> = {
   paid: { text: 'Thank you. Your plan is running again.' },
   saved: { text: 'Saved. Your guest page shows the change now.' },
   error: { text: 'Something went wrong on our side. Please try again in a minute.', bad: true },
+  started: { text: 'Thank you. Your paid plan is starting now. Guest texts are back on within a minute.' },
+  notsaved: { text: 'Not saved. The name must be 2 to 40 characters and the note 280 at most, with no web addresses, and the name cannot use words like Caltrans, CHP, Sheriff or Official.', bad: true },
   nobilling: { text: 'There is no card on file for this account, so there is nothing to show under Billing. Contact us with any question.', bad: true },
 };
 
 /** A host's own page: their guest link, QR code, words to paste, counts, plan and settings. */
-export default async function HostDashboard({ searchParams }: { searchParams: Promise<{ say?: string; problem?: string }> }) {
+export default async function HostDashboard({ searchParams }: { searchParams: Promise<{ say?: string }> }) {
   if (!hostsOn()) notFound();
   const jar = await cookies();
   const token = jar.get(HOST_COOKIE)?.value;
   const host = token ? await hostFromCookies(`${HOST_COOKIE}=${token}`).catch(() => null) : null;
   if (!host) redirect('/hosts/login');
-  const { say, problem } = await searchParams;
+  const { say } = await searchParams;
   const now = new Date();
   const live = hostLive(host, now);
   const guestUrl = `${SITE}/p/${host.slug}`;
   const shown = guestUrl.replace(/^https?:\/\/(www\.)?/, '');
   // The QR code carries a marker so scans can be counted apart from taps on the link.
   const qrTarget = `${guestUrl}?src=qr`;
-  const [counts, qrSvg, qrPng] = await Promise.all([
+  const [counts, usage, qrSvg, qrPng] = await Promise.all([
     hostCounts(host.id, now),
+    hostUsage(host, now),
     QRCode.toString(qrTarget, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }),
     QRCode.toDataURL(qrTarget, { width: 900, margin: 2, errorCorrectionLevel: 'M' }),
   ]);
@@ -63,11 +67,6 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
           {note.text}
         </p>
       )}
-      {problem && (
-        <p className="host-say host-say-bad" role="alert">
-          {problem.slice(0, 200)}
-        </p>
-      )}
 
       <section className="card">
         <h2>Your guest link</h2>
@@ -83,7 +82,7 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
       <section className="card" style={{ marginTop: 14 }}>
         <h2>Words to paste</h2>
         <div className="prefs" style={{ marginTop: 10 }}>
-          <CopyBox label="For your booking message" text={`Driving up to Big Bear? Check the roads before you leave. This page shows chain control and closures on every road into the valley, live:\n${guestUrl}`} />
+          <CopyBox label="For your booking message" text={`Driving up to Big Bear? Check the roads before you leave. This page shows chain control and closures on every road into the valley, live:\n${guestUrl}\nYou can also get free road alerts there for the days of your stay.`} />
           <CopyBox label="Short, for a text" text={`Road conditions and chain control for your drive up to Big Bear: ${guestUrl}`} />
         </div>
       </section>
@@ -122,6 +121,10 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
             <span>guests signed up for alerts</span>
           </div>
         </div>
+        <p className="lede" style={{ marginTop: 12 }}>
+          {usage.activeGuests} guest{usage.activeGuests === 1 ? '' : 's'} getting alerts right now. Guest texts this month: {usage.texts} of {usage.cap}.
+        </p>
+        {usage.texts >= usage.cap && <p className="note">This month&rsquo;s guest texts are used up. They start again on the first of next month. Guest emails and your guest page keep working.</p>}
         <p className="note">Counts only. We never show you a guest&rsquo;s phone number or email.</p>
       </section>
 
@@ -131,6 +134,21 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
           {HOST_TIER_NAME[host.tier]}, {PASS_LABEL[host.pass]}. Up to {HOST_TEXTS_PER_MONTH[host.tier]} guest texts a month.
         </p>
         <p className="lede">{planSentence(host, now)}</p>
+        {host.status === 'trialing' && host.subscription && !host.cancelAtPeriodEnd && (
+          <>
+            <p className="note">
+              Guest texts used in your trial: {Math.min(host.trialTexts, HOST_TRIAL_TEXTS[host.tier])} of {HOST_TRIAL_TEXTS[host.tier]}.{host.trialTexts >= HOST_TRIAL_TEXTS[host.tier] ? ' Guest texts are paused until your paid plan starts. Guest emails keep going.' : ''}
+            </p>
+            {/* Only once the trial's texts are used: pressing it charges the card today. */}
+            {host.trialTexts >= HOST_TRIAL_TEXTS[host.tier] && (
+              <form method="post" action="/api/hosts/start-now" style={{ marginTop: 12 }}>
+                <button className="button button-full" type="submit">
+                  Start my paid plan now ({money(HOST_PRICES[host.tier].yearly)} charged today)
+                </button>
+              </form>
+            )}
+          </>
+        )}
         {host.customer && (
           <form method="post" action="/api/hosts/portal" style={{ marginTop: 12 }}>
             <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>

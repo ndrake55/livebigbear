@@ -1,4 +1,5 @@
 import { hasDb } from '@/lib/db';
+import { guestTextsOff, guestTotals } from '@/lib/guests';
 import { HOST_PRICE_ENV, HOST_TIERS, hostBillingMissing, hostPriceId } from '@/lib/host-billing';
 import { HOST_PRICES, passesOnSale } from '@/lib/host-rules';
 import { hostLive, hostsOn, listHosts } from '@/lib/hosts';
@@ -23,6 +24,7 @@ export async function HostStatusRow() {
         ),
       )
     : [];
+  const totals = on && hasDb() ? await guestTotals(now).catch(() => null) : null;
   const badPrices = prices.filter((p) => !p.ok);
   const ready = on && missing.length === 0 && badPrices.length === 0;
   return (
@@ -40,6 +42,11 @@ export async function HostStatusRow() {
         {on && (
           <span className="row-sub">
             {hosts === null ? 'Could not read the host list.' : `${hosts.length} host${hosts.length === 1 ? '' : 's'}, ${hosts.filter((h) => hostLive(h, now)).length} with a live guest page. Names are on the owner page, not here.`}
+          </span>
+        )}
+        {totals && (
+          <span className="row-sub">
+            Guests: {totals.activeGuests} getting alerts now. Guest text segments today: {totals.segmentsToday} of {totals.limit} allowed.{guestTextsOff() ? ' Guest texts are paused by TEXT_ALERTS=off.' : ''} A guest&rsquo;s email or phone is never shown on any page, and is deleted 30 days after the stay.
           </span>
         )}
       </span>

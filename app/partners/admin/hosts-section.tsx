@@ -1,3 +1,4 @@
+import { guestTotals, hostUsage } from '@/lib/guests';
 import { HOST_COLORS, HOST_TEXTS_PER_MONTH, hostCounts, hostLive, listHosts } from '@/lib/hosts';
 import { SITE } from '@/lib/site';
 
@@ -10,16 +11,17 @@ const day = (d: Date | null) => (d ? new Intl.DateTimeFormat('en-US', { timeZone
 export async function HostsSection() {
   const now = new Date();
   const hosts = await listHosts();
-  const all = await Promise.all(hosts.map(async (h) => ({ h, counts: await hostCounts(h.id, now) })));
+  const all = await Promise.all(hosts.map(async (h) => ({ h, counts: await hostCounts(h.id, now), usage: await hostUsage(h, now) })));
+  const totals = await guestTotals(now);
   return (
     <>
       <div className="title" id="hosts">
         <h1>Cabin hosts</h1>
       </div>
       <p className="note">
-        {hosts.length} host{hosts.length === 1 ? '' : 's'}, {hosts.filter((h) => hostLive(h, now)).length} with a live guest page.
+        {hosts.length} host{hosts.length === 1 ? '' : 's'}, {hosts.filter((h) => hostLive(h, now)).length} with a live guest page. {totals.activeGuests} guest{totals.activeGuests === 1 ? '' : 's'} getting alerts right now. Guest text segments sent today: {totals.segmentsToday} of {totals.limit} allowed (HOST_SMS_DAILY_SEGMENT_LIMIT).
       </p>
-      {all.map(({ h, counts }) => (
+      {all.map(({ h, counts, usage }) => (
         <section key={h.id} className="bento">
           <div className="bento-head">
             <h2>
@@ -50,6 +52,8 @@ export async function HostsSection() {
                       : `Paid through ${day(h.accessUntil)}.`}
           </p>
           <p className="note">
+            Guest texts this month: {usage.texts} of {usage.cap}{h.status === 'trialing' ? ` (trial: ${h.trialTexts} used)` : ''}. Guests getting alerts now: {usage.activeGuests}.
+            <br />
             Last 30 days: {counts.visits} page visit{counts.visits === 1 ? '' : 's'}, {counts.qrVisits} from the QR code, {counts.guestSignups} guest signup{counts.guestSignups === 1 ? '' : 's'}.
           </p>
           <form method="post" action="/api/hosts/admin" style={{ marginTop: 8 }}>

@@ -27,7 +27,7 @@ beforeEach(async () => {
   resetHostTablesForTests();
   resetEmailTablesForTests();
   // Test database only: start each case from nothing.
-  for (const t of ['host_accounts', 'host_days', 'host_previews', 'host_rate_limits', 'host_signups', 'host_stripe_events']) await pg.exec(`DROP TABLE IF EXISTS ${t}`);
+  for (const t of ['host_accounts', 'host_days', 'host_guest_sends', 'host_guests', 'host_previews', 'host_rate_limits', 'host_signups', 'host_sms_days', 'host_stripe_events', 'host_suppressions', 'host_usage']) await pg.exec(`DROP TABLE IF EXISTS ${t}`);
 });
 
 describe('the host switch', () => {
@@ -50,7 +50,7 @@ describe('the host tables', () => {
     await ensureHostTables();
     await ensureHostTables();
     const names = (await pg.query<{ tablename: string }>(`SELECT tablename FROM pg_tables WHERE tablename LIKE 'host_%'`)).rows.map((r) => r.tablename).sort();
-    expect(names).toEqual(['host_accounts', 'host_days', 'host_previews', 'host_rate_limits', 'host_signups', 'host_stripe_events']);
+    expect(names).toEqual(['host_accounts', 'host_days', 'host_guest_sends', 'host_guests', 'host_previews', 'host_rate_limits', 'host_signups', 'host_sms_days', 'host_stripe_events', 'host_suppressions', 'host_usage']);
     expect(BACKUP_TABLES).toContain('host_accounts');
     expect(BACKUP_TABLES).toContain('host_days');
   });

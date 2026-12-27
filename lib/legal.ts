@@ -20,3 +20,6 @@ export const legalMissing = () => {
   const l = legal();
   return [!process.env.LEGAL_OPERATOR && 'LEGAL_OPERATOR', !l.email && 'CONTACT_EMAIL', !l.postal && 'POSTAL_ADDRESS'].filter(Boolean) as string[];
 };
+
+/** The date shown on both pages once the cabin hosts parts are switched on. */
+export const HOSTS_LEGAL_UPDATED = 'December 27, 2026';

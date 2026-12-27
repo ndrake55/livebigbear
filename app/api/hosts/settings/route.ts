@@ -14,7 +14,8 @@ export async function POST(request: Request) {
   try {
     const form = await request.formData();
     const saved = await saveHostSettings(host.id, { name: form.get('name'), note: form.get('note'), color: form.get('color'), community: form.get('community') });
-    return go(request, saved.ok ? '/hosts/dashboard?say=saved#settings' : `/hosts/dashboard?problem=${encodeURIComponent(saved.problem)}#settings`);
+    // The page is told which message to show by a short word, never by text carried in the address.
+    return go(request, `/hosts/dashboard?say=${saved.ok ? 'saved' : 'notsaved'}#settings`);
   } catch (e) {
     await noteProblem('host-settings', e instanceof Error ? e.message : 'unknown error');
     return go(request, '/hosts/dashboard?say=error#settings');

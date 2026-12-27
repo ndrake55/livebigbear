@@ -7,6 +7,9 @@ import { runBlockageAlerts } from '@/lib/blockage-alerts';
 import { blockageChanges, indexNowOn, notePing, pagesFor, pingIndexNow } from '@/lib/indexnow';
 import { getSnapshot } from '@/lib/caltrans';
 import { hasDb, recordStatusChanges } from '@/lib/db';
+import { liveGuestDeps } from '@/lib/guest-send';
+import { runGuestAlerts, runGuestCleanup } from '@/lib/guests';
+import { hostsOn } from '@/lib/hosts';
 import { COMMUNITIES } from '@/lib/communities';
 import { isMailConfigured } from '@/lib/mailer';
 import { runStormEmails } from '@/lib/storm-mail';
@@ -29,6 +32,10 @@ export async function GET(request: Request) {
   if (secret && request.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
+  // Cabin hosts' guests: stays that are over are ended, and old guest details deleted. This runs
+  // first so it still happens on a check where Caltrans does not answer.
+  let guestCleanup: unknown = 'Cabin hosts are switched off.';
+  if (hostsOn() && hasDb()) guestCleanup = await runGuestCleanup(new Date()).catch((e) => ({ error: e instanceof Error ? e.message : 'cleanup error' }));
   const snap = await getSnapshot();
   if (!snap.ok) return NextResponse.json({ ok: false, error: snap.error }, { status: 502 });
   if (!hasDb()) return NextResponse.json({ ok: false, error: 'DATABASE_URL is not set' }, { status: 500 });
@@ -75,6 +82,16 @@ export async function GET(request: Request) {
         blockages = { error: e instanceof Error ? e.message : 'blockage alert error' };
       }
     }
+    // Free alerts for cabin hosts' guests, after everyone on the paid plan has been told. A
+    // failure here never holds up anything above.
+    let guests: unknown = 'Cabin hosts are switched off.';
+    if (hostsOn()) {
+      try {
+        guests = await runGuestAlerts(snap.routes, changes, new Date(), liveGuestDeps());
+      } catch (e) {
+        guests = { error: e instanceof Error ? e.message : 'guest alert error' };
+      }
+    }
     // Once a night, a copy of the tables that cannot be rebuilt goes to the private backup store.
     const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
     // Drive times: asks TomTom only when the last answer is 40 minutes old, and never overnight.
@@ -104,7 +121,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, blockages, backup, drive, indexNow, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, blockages, guestCleanup, guests, backup, drive, indexNow, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },

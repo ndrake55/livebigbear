@@ -46,7 +46,7 @@ const PRICE_ENV = { HOST_PRICE_SOLO_WINTER: 'price_sw', HOST_PRICE_SOLO_YEARLY: 
 beforeEach(async () => {
   resetHostTablesForTests();
   // Test database only: start each case from nothing.
-  for (const t of ['host_accounts', 'host_days', 'host_previews', 'host_rate_limits', 'host_signups', 'host_stripe_events']) await pg.exec(`DROP TABLE IF EXISTS ${t}`);
+  for (const t of ['host_accounts', 'host_days', 'host_guest_sends', 'host_guests', 'host_previews', 'host_rate_limits', 'host_signups', 'host_sms_days', 'host_stripe_events', 'host_suppressions', 'host_usage']) await pg.exec(`DROP TABLE IF EXISTS ${t}`);
   Object.assign(process.env, PRICE_ENV);
 });
 afterEach(() => {
@@ -300,7 +300,7 @@ describe('what a host can change', () => {
 });
 
 describe('what the host sees about their plan', () => {
-  const base = { id: '1', email: 'h@example.com', name: 'Cozy', slug: 'cozy', community: 'Big Bear Lake', note: '', color: 'pine', source: 'signup', createdAt: NOW, customer: 'cus_1', subscription: '', trialEnd: null, periodEnd: null, cancelAtPeriodEnd: false, graceUntil: null } as const;
+  const base = { id: '1', email: 'h@example.com', name: 'Cozy', slug: 'cozy', community: 'Big Bear Lake', note: '', color: 'pine', source: 'signup', createdAt: NOW, customer: 'cus_1', subscription: '', trialEnd: null, periodEnd: null, cancelAtPeriodEnd: false, graceUntil: null, trialTexts: 0 } as const;
   it('says it in one plain sentence', () => {
     expect(planSentence({ ...base, tier: 'solo', pass: 'winter', status: 'active', accessUntil: new Date('2027-05-01T06:59:59Z') }, NOW)).toBe('Paid through April 30, 2027. It does not renew.');
     expect(planSentence({ ...base, tier: 'solo', pass: 'yearly', status: 'trialing', accessUntil: null, subscription: 'sub_1', trialEnd: new Date('2027-01-03T20:00:00Z') }, NOW)).toBe('Free trial until January 3, 2027, then $79 a year. Cancel before then under Billing and you pay nothing.');
