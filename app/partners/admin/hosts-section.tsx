@@ -35,7 +35,19 @@ export async function HostsSection() {
             <br />
             {h.email}
             <br />
-            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass} pass, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. Access until {day(h.accessUntil)}. {h.source === 'owner' ? 'Added by hand.' : ''}
+            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass}, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. {h.source === 'owner' ? 'Added by hand.' : 'Signed up by themselves.'}
+            <br />
+            {h.status === 'trialing'
+              ? `On the free trial until ${day(h.trialEnd)}.`
+              : h.status === 'past_due'
+                ? `A payment failed. The page stays up until ${day(h.graceUntil)} while Stripe retries the card.`
+                : h.status === 'canceled'
+                  ? 'Plan ended.'
+                  : h.status === 'suspended'
+                    ? 'Switched off by you.'
+                    : h.subscription
+                      ? `${h.cancelAtPeriodEnd ? 'Canceled, runs until' : 'Renews'} ${day(h.periodEnd)}.`
+                      : `Paid through ${day(h.accessUntil)}.`}
           </p>
           <p className="note">
             Last 30 days: {counts.visits} page visit{counts.visits === 1 ? '' : 's'}, {counts.qrVisits} from the QR code, {counts.guestSignups} guest signup{counts.guestSignups === 1 ? '' : 's'}.

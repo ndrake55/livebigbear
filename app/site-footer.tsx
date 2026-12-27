@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { hostsOn } from '@/lib/hosts';
 
 /**
  * The links at the bottom of every ordinary page. Plain links, the same for every visitor: it
@@ -20,6 +21,8 @@ const SITE_LINKS = [
   { href: '/partner-program', label: 'Partner program' },
   { href: '/embed', label: 'Free badge' },
 ];
+/** Shown only once guest road alerts for hosts are switched on (a site setting, the same for every visitor). */
+const HOSTS_LINK = { href: '/hosts', label: 'For cabin hosts' };
 const SMALL = [
   { href: '/sources', label: 'Data sources' },
   { href: '/terms', label: 'Terms' },
@@ -42,7 +45,7 @@ export function SiteFooter({ children }: { children?: ReactNode }) {
     <footer className="foot site-foot">
       {children && <div className="foot-note">{children}</div>}
       <Row links={PLACES} label="Things to do" />
-      <Row links={SITE_LINKS} label="About this site" />
+      <Row links={hostsOn() ? [...SITE_LINKS.slice(0, 3), HOSTS_LINK, ...SITE_LINKS.slice(3)] : SITE_LINKS} label="About this site" />
       <Row links={SMALL} label="Sources and legal" small />
     </footer>
   );

@@ -1,0 +1,94 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { signupById } from '@/lib/host-billing';
+import { planLine } from '@/lib/host-mail';
+import { HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, passesOnSale } from '@/lib/host-rules';
+import { hostByEmail, hostsOn } from '@/lib/hosts';
+import { verifyLink } from '@/lib/tokens';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Finish signing up', robots: { index: false, follow: false } };
+
+/**
+ * Where the link in the signup email lands. Opening it proves the address is real. It only shows
+ * a button: nothing is charged or created by opening the page, so a mail scanner that follows
+ * links does no harm.
+ */
+export default async function HostConfirmPage({ searchParams }: { searchParams: Promise<{ token?: string; state?: string }> }) {
+  if (!hostsOn()) notFound();
+  const { token, state } = await searchParams;
+  let signup = null;
+  let already = false;
+  try {
+    signup = await signupById(verifyLink('host-confirm', token));
+    already = Boolean(signup && (signup.used || (await hostByEmail(signup.email))));
+  } catch {
+    signup = null;
+  }
+  const onSale = signup ? passesOnSale(new Date()).includes(signup.pass) : false;
+
+  return (
+    <div className="shell">
+      <Link href="/hosts" className="back">
+        <span aria-hidden="true">‹</span> For cabin hosts
+      </Link>
+      {!signup ? (
+        <>
+          <div className="title">
+            <h1>This link has expired</h1>
+            <p>Signup links work for 48 hours. Start again and we will send a new one.</p>
+          </div>
+          <Link className="button" href="/hosts#start">
+            Start again
+          </Link>
+        </>
+      ) : already ? (
+        <>
+          <div className="title">
+            <h1>You already have a host page</h1>
+            <p>Sign in with your email to open it.</p>
+          </div>
+          <Link className="button" href="/hosts/login">
+            Sign in
+          </Link>
+        </>
+      ) : !onSale ? (
+        <>
+          <div className="title">
+            <h1>That plan is no longer on sale</h1>
+            <p>The season has changed since you started. Pick one of the plans on the page now.</p>
+          </div>
+          <Link className="button" href="/hosts#prices">
+            See the plans
+          </Link>
+        </>
+      ) : (
+        <>
+          <div className="title">
+            <h1>One more step</h1>
+            <p>Your email is confirmed. Pay on Stripe&rsquo;s secure page and your guest page is ready.</p>
+          </div>
+          {state === 'error' && <p className="host-say host-say-bad">The payment page could not be opened. Please try again in a minute.</p>}
+          <section className="card">
+            <p className="lede">
+              <strong>{signup.name}</strong>
+            </p>
+            <p className="lede">{planLine(signup.tier, signup.pass)}</p>
+            <p className="note">
+              {signup.pass === 'yearly'
+                ? `The first ${HOST_TRIAL_DAYS} days are free, with up to ${HOST_TRIAL_TEXTS[signup.tier]} guest texts. Cancel before they end and you pay nothing. After that it renews once a year until you cancel.`
+                : 'One payment for this season. It does not renew.'}
+            </p>
+            <form method="post" action="/api/hosts/checkout" style={{ marginTop: 14 }}>
+              <input type="hidden" name="token" value={token ?? ''} />
+              <button className="button button-full" type="submit">
+                Continue to payment
+              </button>
+            </form>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

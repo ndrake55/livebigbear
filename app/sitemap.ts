@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { hostsOn } from '@/lib/hosts';
 import { getCampgrounds } from '@/lib/camping';
 import { COMMUNITIES } from '@/lib/communities';
 import { getOffRoad } from '@/lib/offroad';
@@ -42,5 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/privacy', 0.2, 'weekly'),
     ...camps.campgrounds.map((c) => page(`/camping/${c.slug}`, 0.6, 'weekly')),
     page('/alerts', 0.5, 'weekly'),
+    // Only once guest road alerts for hosts are switched on.
+    ...(hostsOn() ? [page('/hosts', 0.6, 'weekly')] : []),
   ];
 }

@@ -206,3 +206,76 @@ export async function cancelSubscription(subscriptionId: string): Promise<void> 
   if (!/^sub_[A-Za-z0-9]{6,200}$/.test(subscriptionId)) return;
   await stripe('DELETE', `/subscriptions/${subscriptionId}`);
 }
+
+// ───────────────────────── Cabin hosts (a separate product) ─────────────────────────
+
+/**
+ * Starts Stripe's checkout for a cabin host. Kept apart from the text plan's checkout on purpose:
+ * it never carries a partner's referral code, never offers a discount box (partner codes are for
+ * the text plan), and tags everything it creates so the two webhooks can tell the products apart.
+ */
+export async function createHostCheckout(opts: {
+  site: string;
+  priceId: string;
+  /** True for the yearly plan (a subscription). False for a season pass (one payment). */
+  yearly: boolean;
+  /** Free days before the first yearly charge. 0 for none. */
+  trialDays: number;
+  email: string;
+  /** An existing Stripe customer, when a host buys again. */
+  customerId?: string;
+  metadata: Record<string, string>;
+}): Promise<string> {
+  const params: Record<string, string> = {
+    mode: opts.yearly ? 'subscription' : 'payment',
+    'line_items[0][price]': opts.priceId,
+    'line_items[0][quantity]': '1',
+    success_url: `${opts.site}/api/hosts/return?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${opts.site}/hosts#start`,
+    'custom_text[submit][message]': opts.yearly
+      ? `Guest road alerts for cabin hosts.${opts.trialDays > 0 ? ` Free for ${opts.trialDays} days, then billed once a year.` : ' Billed once a year.'} Renews yearly until canceled. Cancel any time from your host page. Terms: livebigbear.com/terms`
+      : 'Guest road alerts for cabin hosts. One payment for this season. It does not renew. Terms: livebigbear.com/terms',
+  };
+  const under = opts.yearly ? 'subscription_data' : 'payment_intent_data';
+  for (const [k, v] of Object.entries(opts.metadata)) {
+    params[`metadata[${k}]`] = v;
+    params[`${under}[metadata][${k}]`] = v;
+  }
+  if (opts.yearly && opts.trialDays > 0) {
+    params['subscription_data[trial_period_days]'] = String(opts.trialDays);
+    // A card is asked for up front, and a trial that somehow has none ends instead of running on.
+    params.payment_method_collection = 'always';
+    params['subscription_data[trial_settings][end_behavior][missing_payment_method]'] = 'cancel';
+  }
+  if (opts.customerId) params.customer = opts.customerId;
+  else {
+    params.customer_email = opts.email;
+    // A season pass is one payment. Ask Stripe to keep a customer for it so refunds can be matched.
+    if (!opts.yearly) params.customer_creation = 'always';
+  }
+  const session = await stripe('POST', '/checkout/sessions', params);
+  return String(session.url);
+}
+
+/** A checkout exactly as Stripe describes it, for the host code to read. Null for a malformed id. */
+export const fetchRawSession = async (id: string): Promise<any | null> => (/^cs_[A-Za-z0-9_]{10,200}$/.test(id) ? stripe('GET', `/checkout/sessions/${id}`) : null);
+
+/** A subscription exactly as Stripe describes it. Null for a malformed id. */
+export const fetchSubscription = async (id: string): Promise<any | null> => (/^sub_[A-Za-z0-9]{6,200}$/.test(id) ? stripe('GET', `/subscriptions/${id}`) : null);
+
+/** For the status page: does this price exist, and is it the kind (yearly or one payment) it should be? */
+export async function checkHostPrice(id: string, yearly: boolean, cents: number): Promise<{ ok: boolean; summary: string }> {
+  if (!key() || !id) return { ok: false, summary: 'not set' };
+  if (!id.startsWith('price_')) return { ok: false, summary: 'should start with "price_"' };
+  try {
+    const p = await stripe('GET', `/prices/${encodeURIComponent(id)}`);
+    const amount = `$${(Number(p.unit_amount ?? 0) / 100).toFixed(2)}`;
+    if (!p.active) return { ok: false, summary: 'archived in Stripe' };
+    if (yearly && (p.type !== 'recurring' || p.recurring?.interval !== 'year')) return { ok: false, summary: `${amount}, but it must repeat every year` };
+    if (!yearly && p.type !== 'one_time') return { ok: false, summary: `${amount}, but it must be a one-time price` };
+    if (Number(p.unit_amount) !== cents) return { ok: false, summary: `${amount} at Stripe, but the hosts page says $${(cents / 100).toFixed(2)}` };
+    return { ok: true, summary: `${amount}${p.livemode ? '' : ' (sandbox)'}` };
+  } catch (e) {
+    return { ok: false, summary: e instanceof Error ? e.message.slice(0, 80) : 'could not reach Stripe' };
+  }
+}
