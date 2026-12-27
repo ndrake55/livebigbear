@@ -34,7 +34,17 @@ export interface Weather {
   periods: Period[];
   snow24hIn: number | null;
   observation: Observation | null;
+  /** The hourly forecast, used for "now" only when the station has no temperature. */
+  hourly?: Hour[];
   alerts: WeatherAlert[];
+}
+
+/** One hour of the hourly forecast. */
+export interface Hour {
+  from: string; // ISO
+  to: string; // ISO
+  tempF: number | null;
+  short: string;
 }
 
 const headers = () => ({
@@ -123,6 +133,56 @@ export function parseObservation(json: any): Observation | null {
   };
 }
 
+/**
+ * The station's recent readings, newest first, as one observation. The newest reading often comes
+ * with no temperature while the Weather Service is still checking it, so the temperature is taken
+ * from the newest reading that has one, and the time is that reading's time. Wind and sky come
+ * from the same reading, so the figures shown together were measured together.
+ */
+export function parseRecentObservations(json: any): Observation | null {
+  const list = json?.features;
+  if (!Array.isArray(list)) return null;
+  const all = list.map(parseObservation).filter((o): o is Observation => o !== null && Number.isFinite(Date.parse(o.at)));
+  all.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return all.find((o) => o.tempF !== null) ?? all[0] ?? null;
+}
+
+export function parseHourly(json: any): Hour[] {
+  const list = json?.properties?.periods;
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((p: any) => {
+      const t = numOrNull(p?.temperature);
+      const celsius = String(p?.temperatureUnit ?? 'F') === 'C';
+      return { from: String(p?.startTime ?? ''), to: String(p?.endTime ?? ''), tempF: t === null ? null : celsius ? Math.round((t * 9) / 5 + 32) : t, short: String(p?.shortForecast ?? '') };
+    })
+    .filter((h) => Number.isFinite(Date.parse(h.from)) && Number.isFinite(Date.parse(h.to)));
+}
+
+/** The forecast hour that covers this moment, or null. */
+export const hourAt = (hours: Hour[] | undefined, now: Date): Hour | null =>
+  (hours ?? []).find((h) => Date.parse(h.from) <= now.getTime() && now.getTime() < Date.parse(h.to)) ?? null;
+
+export interface NowTemp {
+  tempF: number | null;
+  /** Where the figure came from, so the page can say so. */
+  from: 'station' | 'hourly' | null;
+}
+
+/**
+ * The temperature right now. A fresh station reading first; if the station is silent, the
+ * forecast for this hour, labelled as a forecast. Never the day's forecast high or the night's
+ * low: on a cold morning that showed "53" when it was in the 20s (Dec 27, 2026).
+ */
+export function tempNow(weather: Weather, now: Date): NowTemp {
+  if (!weather.ok) return { tempF: null, from: null };
+  const obs = isFresh(weather.observation, now) ? weather.observation : null;
+  if (obs && obs.tempF !== null) return { tempF: obs.tempF, from: 'station' };
+  const hour = hourAt(weather.hourly, now);
+  if (hour && hour.tempF !== null) return { tempF: hour.tempF, from: 'hourly' };
+  return { tempF: null, from: null };
+}
+
 export function parseAlerts(json: any): WeatherAlert[] {
   const list = json?.features;
   if (!Array.isArray(list)) return [];
@@ -145,12 +205,15 @@ export async function getWeather(c: Community): Promise<Weather> {
     const point = await get(`${NWS}/points/${c.lat},${c.lon}`, 86400);
     const forecastUrl = point?.properties?.forecast;
     const gridUrl = point?.properties?.forecastGridData;
+    const hourlyUrl = point?.properties?.forecastHourly;
     if (!forecastUrl) throw new Error('Weather service returned no forecast link');
-    const [forecast, grid, obs, alerts] = await Promise.allSettled([
+    const [forecast, grid, obs, alerts, hourly] = await Promise.allSettled([
       get(forecastUrl, 1800),
       gridUrl ? get(gridUrl, 1800) : Promise.reject(new Error('no grid link')),
-      get(`${NWS}/stations/${AIRPORT_STATION}/observations/latest`, 600),
+      // The last few readings, not only the latest: the latest often has no temperature yet.
+      get(`${NWS}/stations/${AIRPORT_STATION}/observations?limit=8`, 600),
       get(`${NWS}/alerts/active?point=${c.lat},${c.lon}`, 300),
+      hourlyUrl ? get(hourlyUrl, 1800) : Promise.reject(new Error('no hourly link')),
     ]);
     if (forecast.status !== 'fulfilled') throw forecast.reason;
     const periods = parsePeriods(forecast.value);
@@ -159,7 +222,8 @@ export async function getWeather(c: Community): Promise<Weather> {
       ok: true,
       periods,
       snow24hIn: grid.status === 'fulfilled' ? snowNext24h(grid.value, new Date()) : null,
-      observation: obs.status === 'fulfilled' ? parseObservation(obs.value) : null,
+      observation: obs.status === 'fulfilled' ? parseRecentObservations(obs.value) : null,
+      hourly: hourly.status === 'fulfilled' ? parseHourly(hourly.value) : [],
       alerts: alerts.status === 'fulfilled' ? parseAlerts(alerts.value) : [],
     };
   } catch (e) {

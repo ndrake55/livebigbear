@@ -514,3 +514,13 @@ Not on: the map, the sample pages under `/demo`, the badge widget, the partner n
 - Listed on Explore, the sitemap and `/llms.txt`. Not in the footer or the bottom bar.
 - **Winter only.** Neal expects to take it off the summer side of the app. Decide how with the summer search prep that starts March 15, 2027: keep the address alive all year so it keeps its ranking, and hide the links to it, is the likely answer.
 - Target searches (from what the ranking pages are titled, not from search volumes): "big bear sledding", "sledding in big bear", "big bear snow play", "big bear snow tubing", "free sledding big bear", "where to sled in big bear".
+
+### Wrong "right now" temperature fixed (Dec 27, 2026)
+
+Neal saw 53° on the home page at 7:47 AM when weather apps showed the 20s. The temperature comes from the Big Bear Airport station (KL35) through the National Weather Service. When that station had no fresh temperature, the page fell back to the first forecast period, and in the morning that is "Today", whose figure is the afternoon high. So the day's high was shown as "right now".
+
+- The page now asks for the station's last eight readings and uses the newest one that has a temperature. The newest reading alone often arrives with the temperature blank.
+- If no reading under two hours old has a temperature, it shows the Weather Service forecast for the current hour, and says "forecast for this hour" on the home page and on the weather tile.
+- If neither exists, the home page shows "--". The day's high or the night's low is never shown as "right now" (`tempNow` in `lib/weather.ts`, with tests that replay the morning of Dec 27).
+- One more Weather Service request per town every 30 minutes (the hourly forecast).
+- Not done: a second weather station. The airport is the only official station in the valley on the Weather Service feed. Adding the nearest others needs a look at which ones are at valley height, so it is a separate item if the airport proves unreliable.

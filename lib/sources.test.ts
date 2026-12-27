@@ -25,7 +25,7 @@ describe('the list of data sources', () => {
     ['trails', 'every 6 hours', 'lib/arcgis.ts', 'revalidate: 21600'],
     ['camping', 'every 6 hours', 'lib/camping.ts', 'revalidate: 21600'],
     ['weather', 'every 30 minutes, alerts every 5 minutes', 'lib/weather.ts', 'get(forecastUrl, 1800)'],
-    ['now', 'every 10 minutes', 'lib/weather.ts', 'observations/latest`, 600)'],
+    ['now', 'every 10 minutes', 'lib/weather.ts', 'observations?limit=8`, 600)'],
   ])('%s says "%s", as the code does', (id, said, file, code) => {
     expect(SOURCES.find((s) => s.id === id)?.how).toContain(said);
     expect(readFileSync(file, 'utf8')).toContain(code);
