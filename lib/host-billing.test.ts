@@ -46,7 +46,7 @@ const PRICE_ENV = { HOST_PRICE_SOLO_WINTER: 'price_sw', HOST_PRICE_SOLO_YEARLY: 
 beforeEach(async () => {
   resetHostTablesForTests();
   // Test database only: start each case from nothing.
-  for (const t of ['host_accounts', 'host_days', 'host_rate_limits', 'host_signups', 'host_stripe_events']) await pg.exec(`DROP TABLE IF EXISTS ${t}`);
+  for (const t of ['host_accounts', 'host_days', 'host_previews', 'host_rate_limits', 'host_signups', 'host_stripe_events']) await pg.exec(`DROP TABLE IF EXISTS ${t}`);
   Object.assign(process.env, PRICE_ENV);
 });
 afterEach(() => {
@@ -483,5 +483,58 @@ describe('the host routes and pages', () => {
     expect(read('app', 'sitemap.ts')).toContain("...(hostsOn() ? [page('/hosts', 0.6, 'weekly')] : [])");
     expect(read('app', 'llms.txt', 'route.ts')).toContain('${hostsOn() ? `- [Guest road alerts for cabin hosts]');
     expect(read('app', 'terms', 'page.tsx')).toContain('{hostsOn() && (');
+  });
+});
+
+describe('a preview emailed from the hosts page', () => {
+  it('keeps the name and colour, and only a fingerprint of the address', async () => {
+    const { startHostPreview, previewByToken, previewToken } = await import('./host-preview');
+    const started = await startHostPreview({ name: '  Cozy   Pine Cabin ', email: 'Me@Example.com', color: 'berry' }, NOW);
+    expect(started).toMatchObject({ ok: true, email: 'me@example.com', preview: { name: 'Cozy Pine Cabin', color: 'berry' } });
+    if (!started.ok) return;
+    const stored = (await pg.query('SELECT * FROM host_previews')).rows[0] as Record<string, string>;
+    expect(JSON.stringify(stored)).not.toContain('example.com');
+    expect(stored.email_fp).toHaveLength(32);
+    const token = previewToken(started.preview.id, NOW.getTime());
+    expect(await previewByToken(token, NOW.getTime())).toEqual({ id: started.preview.id, name: 'Cozy Pine Cabin', color: 'berry' });
+    // Seven days, and only as a preview link.
+    expect(await previewByToken(token, NOW.getTime() + 8 * 86_400_000)).toBeNull();
+    expect(verifyLink('host-login', token, NOW.getTime())).toBeNull();
+    expect(verifyLink('host-session', token, NOW.getTime())).toBeNull();
+    expect(await previewByToken('1.0.forged', NOW.getTime())).toBeNull();
+    expect(await previewByToken(undefined)).toBeNull();
+    // A preview is not a host.
+    expect((await pg.query('SELECT count(*)::int AS n FROM host_accounts')).rows[0]).toEqual({ n: 0 });
+  });
+
+  it('applies the same name rules as a real host', async () => {
+    const { startHostPreview } = await import('./host-preview');
+    for (const name of ['Caltrans Alerts', 'Visit www.spam.com', '<b>x</b>', '']) expect((await startHostPreview({ name, email: 'me@example.com', color: 'pine' }, NOW)).ok, name).toBe(false);
+    expect((await startHostPreview({ name: 'Cozy Pine Cabin', email: 'nope', color: 'pine' }, NOW)).ok).toBe(false);
+    expect((await startHostPreview({ name: 'Cozy Pine Cabin', email: 'x@mailinator.com', color: 'pine' }, NOW)).ok).toBe(false);
+  });
+
+  it('the email is fixed words: nothing the sender typed is in it', async () => {
+    const { hostPreviewMail } = await import('./host-preview');
+    const source = readFileSync(join('lib', 'host-preview.ts'), 'utf8');
+    const fn = source.slice(source.indexOf('export function hostPreviewMail'));
+    expect(fn).toContain('hostPreviewMail(to: string, url: string)');
+    expect([...new Set([...fn.matchAll(/\$\{([^}]+)\}/g)].map((m) => m[1]))].sort()).toEqual(['PREVIEW_DAYS', 'url']);
+    const mail = hostPreviewMail('me@example.com', 'https://www.livebigbear.com/hosts/demo?token=x');
+    expect(mail.to).toBe('me@example.com');
+    expect(mail.subject).toBe('Your guest road page preview');
+  });
+
+  it('is limited per visitor, per address and for the whole site, shows real roads, and is hidden while switched off', () => {
+    const route = readFileSync(join('app', 'api', 'hosts', 'preview', 'route.ts'), 'utf8');
+    for (const bucket of ['host-preview-ip:', 'host-preview-email:', "'host-preview-all'"]) expect(route).toContain(bucket);
+    expect(route).toContain('if (!hostsOn()) return notFound404();');
+    // Email only: the preview never goes out by text.
+    expect(route).not.toMatch(/sms|twilio|sendText/i);
+    const page = readFileSync(join('app', 'hosts', 'demo', 'page.tsx'), 'utf8');
+    expect(page).toContain('if (!hostsOn()) notFound();');
+    expect(page).toContain("loadGuestData('Big Bear Lake', new Date())");
+    expect(page).not.toMatch(/STORM_|lib\/sample|demo=/);
+    expect(page).toContain('robots: { index: false, follow: false }');
   });
 });

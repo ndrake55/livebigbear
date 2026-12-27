@@ -18,7 +18,7 @@ const price = (cents: number) => `$${(cents / 100).toFixed(cents % 100 === 0 ? 0
  * sign up with. `children` is the part of the page between the two (how it works, prices), drawn
  * on the server. `passes` is null until signup is switched on.
  */
-export function HostPreview({ data, host, passes, children }: { data: GuestData; host: string; passes: HostPass[] | null; children?: ReactNode }) {
+export function HostPreview({ data, host, passes, canEmail, children }: { data: GuestData; host: string; passes: HostPass[] | null; canEmail: boolean; children?: ReactNode }) {
   const [typed, setTyped] = useState('');
   const [color, setColor] = useState(DEFAULT_HOST_COLOR);
   const [tier, setTier] = useState<HostTier>('solo');
@@ -26,6 +26,25 @@ export function HostPreview({ data, host, passes, children }: { data: GuestData;
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const [sendTo, setSendTo] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<{ ok: boolean; message: string } | null>(null);
+
+  async function sendPreview(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (sending) return;
+    setSending(true);
+    setSent(null);
+    try {
+      const res = await fetch('/api/hosts/preview', { method: 'POST', body: new FormData(e.currentTarget) });
+      const body = await res.json().catch(() => null);
+      setSent(body && typeof body.message === 'string' ? { ok: body.ok === true, message: body.message } : { ok: false, message: 'Something went wrong. Please try again in a minute.' });
+    } catch {
+      setSent({ ok: false, message: 'Could not reach the site. Check your connection and try again.' });
+    }
+    setSending(false);
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -100,6 +119,35 @@ export function HostPreview({ data, host, passes, children }: { data: GuestData;
         </div>
         <figcaption>A card to print for the cabin or send with the booking message.</figcaption>
       </figure>
+      {canEmail && (
+        <form className="card host-send" onSubmit={sendPreview}>
+          <label className="signup-label" htmlFor="send-email" style={{ margin: 0 }}>
+            See it full size on your phone: email yourself this preview
+          </label>
+          <input type="hidden" name="name" value={name} />
+          <input type="hidden" name="color" value={color} />
+          <div className="signup-trap" aria-hidden="true">
+            <label>
+              Website
+              <input name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
+          <div className="signup-row signup-row-stack">
+            <input className="signup-input" id="send-email" name="email" type="email" value={sendTo} onChange={(e) => setSendTo(e.target.value)} required autoComplete="email" inputMode="email" placeholder="you@example.com" />
+            <button className="signup-button" type="submit" disabled={sending || !sendTo || Boolean(checked && !checked.ok)}>
+              {sending ? 'Sending…' : 'Email me the preview'}
+            </button>
+          </div>
+          {sent && (
+            <p className={`signup-status ${sent.ok ? 'signup-done' : 'signup-error'}`} role="status" style={{ margin: 0 }}>
+              {sent.message}
+            </p>
+          )}
+          <p className="note" style={{ margin: 0 }}>
+            One email with a link, to this address only. We do not keep the address or add it to any list.
+          </p>
+        </form>
+      )}
     </div>
     </section>
     {children}
