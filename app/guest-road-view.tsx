@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { GuestData } from '@/lib/guest-data';
 import { LiveCam } from './live-cam';
 
@@ -12,11 +13,14 @@ export function GuestRoadView({
   host,
   data,
   preview = false,
+  alerts,
 }: {
   host: { name: string; note: string; colorHex: string } | null;
   data: GuestData;
   /** Inside the phone mock-up on the hosts page: links go nowhere and the camera is left out. */
   preview?: boolean;
+  /** The "alerts for your stay" box, on a real guest page whose host's plan is running. */
+  alerts?: ReactNode;
 }) {
   const href = (path: string) => (preview ? undefined : path);
   return (
@@ -66,6 +70,8 @@ export function GuestRoadView({
           ))}
         </div>
       </section>
+
+      {alerts}
 
       {data.weather && (
         <section className="bento">

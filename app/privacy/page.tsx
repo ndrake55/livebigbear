@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { legal, PRIVACY_UPDATED } from '@/lib/legal';
+import { hostsOn } from '@/lib/hosts';
+import { HOSTS_LEGAL_UPDATED, legal, PRIVACY_UPDATED } from '@/lib/legal';
 import { ContactLine, LegalSection as S } from '../legal-bits';
 import { SiteFooter } from '../site-footer';
 
@@ -44,7 +45,7 @@ export default function PrivacyPage() {
       </Link>
       <div className="title">
         <h1>Privacy policy</h1>
-        <p>Last updated {PRIVACY_UPDATED}</p>
+        <p>Last updated {hostsOn() ? HOSTS_LEGAL_UPDATED : PRIVACY_UPDATED}</p>
       </div>
 
       <S title="The short version">
@@ -138,6 +139,28 @@ export default function PrivacyPage() {
           to ask what we hold, contact us and we will act within 30 days.
         </p>
       </S>
+
+      {hostsOn() && (
+        <S title="Cabin hosts and their guests">
+          <p className="lede">
+            <strong>Guests.</strong> If you ask for road alerts on a host&rsquo;s guest page, we keep the email address or mobile number
+            you give, the days of your stay, and a record of which alerts we sent you. We use them only to send those alerts. <strong>Your
+            host is never shown your address or number</strong>; they see only how many guests signed up. Your alerts stop when your stay
+            ends, and we delete your address or number 30 days after that. If you reply STOP, we keep the number on a do-not-text list so
+            we do not text it again.
+          </p>
+          <p className="lede">
+            <strong>Hosts.</strong> For a host account we keep your email address, the name, note and colour on your guest page, your
+            plan, and counts of visits to your guest page. Payment is handled by Stripe; we never see or store your card number. Signing in
+            sets one cookie that keeps you signed in on that browser for 30 days.
+          </p>
+          <p className="lede">
+            <strong>Previews.</strong> If you email yourself a preview from the hosts page, we send that one email and keep only the name
+            you typed and a one-way fingerprint of the address, to limit how many previews one address can ask for. Both are deleted after
+            30 days.
+          </p>
+        </S>
+      )}
 
       <S title="How long we keep it">
         <p className="lede">

@@ -572,3 +572,20 @@ Still behind `HOSTS_ENABLED`. On top of that, the signup form only appears once 
 - By email only, never by text. The email is fixed words: the typed name is on the page, not in the message, so the form cannot be used to send someone a message of the sender's choosing.
 - Limits: 5 an hour per visitor, 2 a day per address, 100 a day for the whole site.
 - A preview is not a host: its own table (`host_previews`), no account, no guest address. The email address is not kept, only a one-way fingerprint for the daily limit. Old previews are cleaned up in step 5.
+
+### Guest road alerts for cabin hosts: step 5, guests get alerts for their stay (Dec 27, 2026)
+
+The last step. With this the whole system works end to end. Still behind `HOSTS_ENABLED`.
+
+- **On a host's guest page**: "Road alerts for your stay". The guest picks 3, 5 or 7 days and gives an email (the default) or a mobile number. Email is confirmed by a link, then a button. Text needs a separate consent box ticked and a 6-digit code (10 minutes, 5 tries). Offered only on the page of a host whose plan is running.
+- **What guests get**: a message when a road closes or reopens and when chain control starts or ends, and one summary on a morning (6 to 9 AM) with chains or closures. Sent on every scheduled check, after everyone on the paid plan.
+- **When they stop**: by themselves when the stay ends, 14 days from signup at the most, on STOP, or from the guest's own page (`/guest/manage`, linked in every email), where they can also change their dates.
+- **Limits on texts**: none between 9 PM and 5 AM; 3 a day and 8 a stay per guest; each host's month (80 Solo, 400 Agency) with an email to the host at 80% and at 100%; 20 or 100 during a free trial, with a "Start my paid plan now" button on the host page; 300 segments a day for the whole site (`HOST_SMS_DAILY_SEGMENT_LIMIT`); and `TEXT_ALERTS=off` stops them at once. When texts are paused, emails go on and new guests are offered email only.
+- **Not sent twice**: a guest who already gets the alert from the $24 text plan or the storm emails is left out. That list is read, never changed. An address that bounced is not emailed.
+- **Guest texts do not carry the host's name** yet ("Live Big Bear road alert: ..."). `HOST_SMS_SHOW_NAME=true` adds it once the Twilio registration covers texts sent for hosts. Emails do name the host.
+- **Privacy**: a host sees counts only, never a guest's email or phone. Guest details are not in the nightly backup and are deleted 30 days after the stay. Numbers that replied STOP are kept on a do-not-text list.
+- **Housekeeping** runs at the start of every scheduled check, before the Caltrans check, so it still runs when Caltrans does not answer: ends finished stays; deletes unconfirmed signups after 2 days, guest details after 30, old previews and unpaid host signups after 30.
+- **Host page**: guests getting alerts now, texts used this month, trial texts used. Owner page and `/status`: the same per host, plus today's segments against the ceiling.
+- **Terms and Privacy** have guest and host parts, shown only while hosts are switched on.
+- **Messages on the guest page and host page** are chosen by a short word in the address from a fixed list, so a made-up address cannot put words on a page.
+- **Left for later**: crash blockage alerts (CHP) to guests, exact-date picking, 30-day stays, host approval of guests.

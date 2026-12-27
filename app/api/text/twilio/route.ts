@@ -1,3 +1,5 @@
+import { applyGuestReply } from '@/lib/guests';
+import { hostsOn } from '@/lib/hosts';
 import { siteUrl } from '@/lib/mailer';
 import { validTwilioSignature } from '@/lib/sms';
 import { applyReply, textsOn } from '@/lib/text-plan';
@@ -24,6 +26,8 @@ export async function POST(request: Request) {
     return new Response('bad signature', { status: 403 });
   }
   const result = await applyReply(params.From ?? '', params.Body ?? '').catch(() => 'ignored' as const);
+  // The same number may also be a cabin host's guest. STOP ends those alerts too.
+  if (hostsOn()) await applyGuestReply(params.From ?? '', params.Body ?? '').catch(() => 'ignored' as const);
   if (result === 'ignored' && /^\s*(help|info)\s*$/i.test(params.Body ?? '')) {
     return xml('<Message>Live Big Bear road alerts. Manage or cancel at livebigbear.com/alerts. Msg and data rates may apply. Reply STOP to end.</Message>');
   }

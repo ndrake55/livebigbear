@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TRIAL_DAYS } from '@/lib/host-rules';
 import { hostsOn } from '@/lib/hosts';
-import { legal, LEGAL_UPDATED } from '@/lib/legal';
+import { HOSTS_LEGAL_UPDATED, legal, LEGAL_UPDATED } from '@/lib/legal';
 import { money } from '@/lib/partner-offer';
 import { ContactLine, LegalSection as S } from '../legal-bits';
 import { SiteFooter } from '../site-footer';
@@ -23,7 +23,7 @@ export default function TermsPage() {
       </Link>
       <div className="title">
         <h1>Terms of use</h1>
-        <p>Last updated {LEGAL_UPDATED}</p>
+        <p>Last updated {hostsOn() ? HOSTS_LEGAL_UPDATED : LEGAL_UPDATED}</p>
       </div>
 
       <S title="The short version">
@@ -101,6 +101,30 @@ export default function TermsPage() {
           email or text before your next renewal.
         </p>
       </S>
+
+      {hostsOn() && (
+        <S title="Free alerts for a cabin host’s guests">
+          <p className="lede">
+            If you are staying in Big Bear and your host gave you a Live Big Bear road page, you can ask on that page for road alerts for
+            the days of your stay. They are free. You choose email or text, and how many days.
+          </p>
+          <p className="lede">
+            <strong>What you get.</strong> A message when a road into the valley closes or reopens and when chain control starts or ends,
+            and one summary on a morning with chains or closures. Message frequency varies with the weather. Texts are not sent between 9
+            PM and 5 AM. Alerts stop by themselves when your stay ends, and run for 14 days at most.
+          </p>
+          <p className="lede">
+            <strong>Texts.</strong> By ticking the box and entering the code we text you, you agree to receive these recurring automated
+            texts from Live Big Bear at the number you gave. Consent is not a condition of any purchase. Message and data rates may apply.
+            Reply STOP to any text to stop them at once, or HELP for help. Texts are for US mobile numbers only, and everything under
+            “Text alerts” above about delivery applies.
+          </p>
+          <p className="lede">
+            <strong>Stopping.</strong> Every email has a link to change your dates or stop. Your host is never shown your email address or
+            phone number.
+          </p>
+        </S>
+      )}
 
       {hostsOn() && (
         <S title="Guest road alerts for cabin hosts">

@@ -100,7 +100,7 @@ export function HostPreview({ data, host, passes, canEmail, children }: { data: 
 
       <figure className="host-sms" aria-label="A sample guest text">
         <div className="host-bubble">
-          Live Big Bear for {name}: Chains required (R2) on Hwy 330 and Hwy 18. Hwy 38 has no chain control. Reply STOP to end.
+          Live Big Bear road alert: Hwy 330 chains required (R2). Hwy 18 via Crestline chains required (R2). {host}/p/{slug} Reply STOP to end.
         </div>
         <figcaption>A sample of the text a guest gets when chain control starts during their stay.</figcaption>
       </figure>
