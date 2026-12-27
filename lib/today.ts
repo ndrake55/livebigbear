@@ -3,7 +3,7 @@ import type { RouteSummary } from './caltrans';
 import { isChains } from './status';
 import { type Phase, phaseFrom } from './scene';
 import { sunTimes, utcOffsetHours } from './sun';
-import { isFresh, type Weather } from './weather';
+import { isFresh, tempNow, type Weather } from './weather';
 
 export type Rating = 'good' | 'fair' | 'poor' | 'info';
 
@@ -84,7 +84,8 @@ export function buildToday(routes: RouteSummary[], weather: Weather, now: Date, 
   if (weather.ok) {
     const obs = isFresh(weather.observation, now) ? weather.observation : null;
     const first = weather.periods[0];
-    const temp = obs?.tempF ?? first?.temperature ?? null;
+    // The summary describes the day, so with no reading and no hourly forecast the period's own figure stands.
+    const temp = tempNow(weather, now).tempF ?? first?.temperature ?? null;
     const wind = obs?.windMph ?? windFromText(first?.wind ?? '');
     const sky = (first?.short ?? '').toLowerCase();
     const stormy = /thunder|blizzard/.test(sky);

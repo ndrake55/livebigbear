@@ -339,6 +339,7 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
 
       <ForecastList weather={weather} place={picked ? picked.name : 'whole valley'} />
       {now?.measured && <p className="note">Temperature and wind measured at Big Bear Airport.</p>}
+      {now?.forecast && <p className="note">The airport weather station is not reporting, so the temperature shown is the forecast for this hour.</p>}
 
       {alertsOn() && (
         <section className="card alert-prompt">

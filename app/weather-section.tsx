@@ -1,4 +1,4 @@
-import { isFresh, type Weather } from '@/lib/weather';
+import { hourAt, isFresh, tempNow, type Weather } from '@/lib/weather';
 
 function snowText(inches: number | null): { value: string; note: string } {
   if (inches === null) return { value: 'n/a', note: 'No snow forecast data' };
@@ -27,7 +27,10 @@ export function WeatherSection({ weather, place }: { weather: Weather; place: st
   const obs = isFresh(weather.observation, now) ? weather.observation : null;
   const first = weather.periods[0];
   const snow = snowText(weather.snow24hIn);
-  const temp = obs?.tempF ?? first?.temperature ?? null;
+  const t = tempNow(weather, now);
+  // With no station reading and no hourly forecast, the tile is labelled with the forecast period it shows ("Today"), never "Now".
+  const temp = t.tempF ?? first?.temperature ?? null;
+  const tempLabel = t.from === 'station' ? 'Now' : t.from === 'hourly' ? 'This hour, forecast' : (first?.name ?? 'Now');
   const windValue = obs?.windMph != null ? `${obs.windMph} mph` : first?.wind.replace(/\s+[A-Z]{1,3}$/, '') || 'n/a';
   const windNote =
     obs?.windMph != null
@@ -51,7 +54,7 @@ export function WeatherSection({ weather, place }: { weather: Weather; place: st
 
       <div className="tiles">
         <div className="tile">
-          <span className="tile-label">{obs ? 'Now' : first?.name ?? 'Now'}</span>
+          <span className="tile-label">{tempLabel}</span>
           <span className="tile-value">{temp === null ? 'n/a' : `${temp}°F`}</span>
           <span className="tile-note">{obs?.text || first?.short || ''}</span>
         </div>
@@ -86,16 +89,19 @@ export function WeatherSection({ weather, place }: { weather: Weather; place: st
 }
 
 /** The handful of "right now" figures the home screen shows, taken from the freshest source. */
-export function readNow(weather: Weather): { temp: number | null; text: string; wind: string; snow: { value: string; note: string }; measured: boolean } | null {
+export function readNow(weather: Weather): { temp: number | null; text: string; wind: string; snow: { value: string; note: string }; measured: boolean; forecast: boolean } | null {
   if (!weather.ok) return null;
-  const obs = isFresh(weather.observation, new Date()) ? weather.observation : null;
+  const at = new Date();
+  const obs = isFresh(weather.observation, at) ? weather.observation : null;
   const first = weather.periods[0];
+  const t = tempNow(weather, at);
   return {
-    temp: obs?.tempF ?? first?.temperature ?? null,
-    text: obs?.text || first?.short || '',
+    temp: t.tempF,
+    text: obs?.text || hourAt(weather.hourly, at)?.short || first?.short || '',
     wind: obs?.windMph != null ? (obs.windMph === 0 ? 'Calm' : `Wind ${obs.windMph} mph`) : first?.wind ? `Wind ${first.wind.replace(/\s+[A-Z]{1,3}$/, '')}` : '',
     snow: snowText(weather.snow24hIn),
-    measured: Boolean(obs),
+    measured: t.from === 'station',
+    forecast: t.from === 'hourly',
   };
 }
 

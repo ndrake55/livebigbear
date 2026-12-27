@@ -95,7 +95,7 @@ export const SOURCES: Source[] = [
     what: 'Current temperature, wind and sky',
     from: 'Big Bear Airport weather station, through the National Weather Service',
     how: 'Latest reading, checked every 10 minutes',
-    limits: 'One station at the airport in Big Bear City stands in for the whole valley. The reading is usually under an hour old. Fawnskin, Sugarloaf and the ski slopes can differ.',
+    limits: 'One station at the airport in Big Bear City stands in for the whole valley. The reading is usually under an hour old. If the station goes quiet for two hours, the page shows the forecast for the current hour and says so. Fawnskin, Sugarloaf and the ski slopes can differ.',
     url: 'https://www.weather.gov/sgx/',
     urlName: 'National Weather Service, San Diego office',
     pages: [{ href: '/', name: 'Roads' }],
