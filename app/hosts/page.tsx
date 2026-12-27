@@ -5,6 +5,7 @@ import { loadGuestData } from '@/lib/guest-data';
 import { HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
 import { hostSignupOpen } from '@/lib/host-billing';
 import { hostsOn } from '@/lib/hosts';
+import { isMailConfigured } from '@/lib/mailer';
 import { money } from '@/lib/partner-offer';
 import { crumbs, jsonLd, SITE } from '@/lib/site';
 import { SiteFooter } from '../site-footer';
@@ -75,7 +76,7 @@ export default async function HostsPage() {
         </p>
       </section>
 
-      <HostPreview data={data} host={host} passes={hostSignupOpen(now) ? passes : null}>
+      <HostPreview data={data} host={host} passes={hostSignupOpen(now) ? passes : null} canEmail={isMailConfigured()}>
       <section>
         <h2>How it works</h2>
         <div className="list">

@@ -564,3 +564,11 @@ Still behind `HOSTS_ENABLED`. On top of that, the signup form only appears once 
 - **Now linked**: "For cabin hosts" in the footer, `/hosts` in the sitemap and `/llms.txt`, and a hosts section in the Terms. All four appear only while `HOSTS_ENABLED` is true.
 - **Refunds for hosts** use the same rule as the text plan (14 days, full refund ends the plan). Neal to confirm.
 - **Not built yet**: guest alerts (step 5), the preview link by email (step 4).
+
+### Guest road alerts for cabin hosts: step 4, email yourself the preview (Dec 27, 2026)
+
+- Under the try-it box on `/hosts`: "See it full size on your phone: email yourself this preview". One email, to the address typed, with a link that works for 7 days.
+- The link opens `/hosts/demo`: a full-size guest page with the typed name, today's real roads, and a "Make it yours" button. Never the sample storm. Kept out of search.
+- By email only, never by text. The email is fixed words: the typed name is on the page, not in the message, so the form cannot be used to send someone a message of the sender's choosing.
+- Limits: 5 an hour per visitor, 2 a day per address, 100 a day for the whole site.
+- A preview is not a host: its own table (`host_previews`), no account, no guest address. The email address is not kept, only a one-way fingerprint for the daily limit. Old previews are cleaned up in step 5.

@@ -22,7 +22,7 @@ function same(a: string, b: string): boolean {
 }
 
 /** The host kinds are for cabin hosts. A token of one kind is never accepted as another. */
-export type LinkKind = 'confirm' | 'unsub' | 'manage' | 'host-confirm' | 'host-login' | 'host-session';
+export type LinkKind = 'confirm' | 'unsub' | 'manage' | 'host-confirm' | 'host-login' | 'host-session' | 'host-preview';
 
 /** A signed link token for one subscriber. `ttlSeconds` of 0 means it never expires. */
 export function signLink(kind: LinkKind, id: string, ttlSeconds: number, now = Date.now()): string {

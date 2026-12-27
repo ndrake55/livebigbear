@@ -415,3 +415,6 @@ html[data-alerts='on'] .alert-prompt { display: none; }
   .host-print-card .host-card-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .prefs fieldset:has(.host-choices) { padding: 0; }
+.host-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff4d6; color: #5a4300; border-radius: 12px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+.host-demo-bar a { font-weight: 700; color: inherit; white-space: nowrap; min-height: 44px; display: flex; align-items: center; }
+.host-send { display: grid; gap: 8px; }
