@@ -172,3 +172,14 @@ describe('the guest page and the hosts page', () => {
     expect(hosts).toContain("canonical: '/hosts'");
   });
 });
+
+describe('the seasons section on the hosts page', () => {
+  const hosts = readFileSync(join('app', 'hosts', 'page.tsx'), 'utf8');
+  it('labels the summer extras as planned and not built, and never offers fire or evacuation alerts', () => {
+    expect(hosts).toContain('Planned for summer 2027, not built yet');
+    const seasons = hosts.slice(hosts.indexOf('const SEASONS'), hosts.indexOf('/** The public page'));
+    // Winter lists only what works today.
+    expect(seasons).toMatch(/name: 'Winter',[\s\S]*?planned: \[\],/);
+    expect(seasons.replace(/\/\*\*[\s\S]*?\*\//, '')).not.toMatch(/fire|evacuat/i);
+  });
+});

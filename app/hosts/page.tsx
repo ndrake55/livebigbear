@@ -39,6 +39,33 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'What if I stop paying?', a: 'Your page address keeps working and shows road conditions without your name. Your printed QR code never leads to an error, and paying again restores your page.' },
 ];
 
+/**
+ * What a host's guests get in each season, shown beside the plans. `now` is only what the guest
+ * page and guest alerts do today. `planned` is the summer side that does not exist yet, and the
+ * page labels it that way: nothing here may read as a promise of something that is not built.
+ * Fire and evacuation notices are left out on purpose: the site does not send those as alerts.
+ */
+const SEASONS: { name: string; when: string; now: string[]; planned: string[] }[] = [
+  {
+    name: 'Winter',
+    when: 'Storm season, when chains and closures decide the drive.',
+    now: [
+      'Chain control on every road up the mountain, as it starts and ends',
+      'Road closures and reopenings',
+      'One morning summary on days with chains or closures',
+      'The weather right now and a live camera in the Village',
+      'Alerts by email or text, only for the days of the stay',
+    ],
+    planned: [],
+  },
+  {
+    name: 'Summer',
+    when: 'Spring to fall, when the roads are usually clear.',
+    now: ['Road closures and reopenings', 'The weather right now and a live camera in the Village', 'Alerts by email or text, only for the days of the stay'],
+    planned: ['How long the drive down the hill is taking, for the Sunday trip home', 'Lake conditions and which launch ramps are open', 'Smoky air days'],
+  },
+];
+
 /** The public page for cabin hosts and rental agencies. */
 export default async function HostsPage() {
   if (!hostsOn()) notFound();
@@ -94,6 +121,36 @@ export default async function HostsPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="seasons">
+        <h2>What your guests get, by season</h2>
+        <div className="host-prices">
+          {SEASONS.map((season) => (
+            <div key={season.name} className="host-price">
+              <h3>{season.name}</h3>
+              <p className="note" style={{ margin: 0 }}>
+                {season.when}
+              </p>
+              <ul className="host-season-list">
+                {season.now.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              {season.planned.length > 0 && (
+                <>
+                  <p className="host-season-planned">Planned for summer 2027, not built yet</p>
+                  <ul className="host-season-list host-season-later">
+                    {season.planned.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+        <p className="note">The Winter Pass covers winter. The yearly plan covers both, so your guest page and QR code work all year.</p>
       </section>
 
       <section id="prices">
