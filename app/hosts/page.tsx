@@ -40,9 +40,16 @@ const FAQ: { q: string; a: string }[] = [
 ];
 
 /**
+ * All three passes are shown with their prices, so a host sees the whole offer. Only the ones on
+ * sale today can be picked in the signup form. The Summer Pass is shown with the date it starts.
+ */
+const SHOWN_PASSES: HostPass[] = ['winter', 'summer', 'yearly'];
+const SUMMER_SOON = 'One payment. Covers May 1 through October 31. On sale from May 1, 2027.';
+
+/**
  * What a host's guests get in each season, shown beside the plans. `now` is only what the guest
  * page and guest alerts do today. `planned` is the summer side that does not exist yet, and the
- * page labels it that way: nothing here may read as a promise of something that is not built.
+ * page dates it ("Coming by May 2027"): it must never read as something a guest gets today.
  * Fire and evacuation notices are left out on purpose: the site does not send those as alerts.
  */
 const SEASONS: { name: string; when: string; now: string[]; planned: string[] }[] = [
@@ -139,7 +146,7 @@ export default async function HostsPage() {
               </ul>
               {season.planned.length > 0 && (
                 <>
-                  <p className="host-season-planned">Planned for summer 2027, not built yet</p>
+                  <p className="host-season-planned">Coming by May 2027</p>
                   <ul className="host-season-list host-season-later">
                     {season.planned.map((line) => (
                       <li key={line}>{line}</li>
@@ -150,7 +157,7 @@ export default async function HostsPage() {
             </div>
           ))}
         </div>
-        <p className="note">The Winter Pass covers winter. The yearly plan covers both, so your guest page and QR code work all year.</p>
+        <p className="note">The Winter Pass covers winter, the Summer Pass covers summer, and the yearly plan covers both, so your guest page and QR code work all year.</p>
       </section>
 
       <section id="prices">
@@ -162,12 +169,12 @@ export default async function HostsPage() {
               <p className="note" style={{ margin: 0 }}>
                 Up to {HOST_TEXTS_PER_MONTH[tier]} guest texts a month. Guest emails included.{tier === 'solo' ? ' Fits most hosts with one to three cabins.' : ' For agencies and hosts with many cabins.'}
               </p>
-              {passes.map((pass) => (
+              {SHOWN_PASSES.map((pass) => (
                 <div key={pass} className="host-price-row">
                   <span className="row-text">
                     <span className="row-name">{PASS_NAME[pass]}</span>
                     <span className="row-sub">
-                      {PASS_NOTE[pass]}
+                      {passes.includes(pass) ? PASS_NOTE[pass] : SUMMER_SOON}
                       {pass === 'yearly' ? ` The trial includes up to ${HOST_TRIAL_TEXTS[tier]} guest texts.` : ''}
                     </span>
                   </span>
