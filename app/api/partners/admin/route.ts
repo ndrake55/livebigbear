@@ -1,3 +1,4 @@
+import { markHostPaidOut, setHostTerms } from '@/lib/host-referrals';
 import { adminCookieOk, createPartner, dollars, markPaidOut, repairDiscount, setPartnerActive } from '@/lib/partners';
 import { go } from '@/lib/text-http';
 
@@ -21,8 +22,15 @@ export async function POST(request: Request) {
     }
     if (action === 'repair') return back((await repairDiscount(form.get('code'))).say);
     if (action === 'paid') {
-      const done = await markPaidOut(form.get('code'));
+      // One button pays everything owed to the partner: text plan signups and cabin hosts.
+      const text = await markPaidOut(form.get('code'));
+      const hosts = await markHostPaidOut(form.get('code'));
+      const done = { count: text.count + hosts.count, cents: text.cents + hosts.cents };
       return back(done.count ? `Marked ${done.count} signup${done.count === 1 ? '' : 's'} (${dollars(done.cents)}) as paid.` : 'Nothing was owed.');
+    }
+    if (action === 'hostterms') {
+      const set = await setHostTerms(form.get('code'), form.get('hostDiscount'), form.get('hostBounty'));
+      return back(set.ok ? set.say : set.problem);
     }
     return back('Nothing changed.');
   } catch (e) {

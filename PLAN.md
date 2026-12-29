@@ -599,3 +599,15 @@ For the summer work that starts with the March 15, 2027 reminder. The season pla
 - **Summer Pass**: priced ($39 Solo, $149 Agency) and in the code, switched off by `SUMMER_PASS_ON` in `lib/host-rules.ts`. Switch it on only when the summer guest page exists. It also needs two Stripe prices and `HOST_PRICE_SOLO_SUMMER` and `HOST_PRICE_AGENCY_SUMMER` in Vercel.
 - **Hosts page**: `/hosts` now has "What your guests get, by season" beside the prices, and the price cards show all three passes. Winter lists what works today. Summer lists what works today and, under "Coming by May 2027", the three items above. The Summer Pass is shown with its price and "On sale from May 1, 2027", and cannot be picked in the signup form until `SUMMER_PASS_ON` is switched on. Neal's decision (Dec 27): advertise all three passes now and build the summer side before May. As each summer item is built, move it up into the working list; when all are, switch the Summer Pass on and drop the date wording.
 - **Automatic flip**: when the main app's season switch is automated, the guest page and the passes on sale (already date-driven by `passesOnSale`) should follow the same dates.
+
+### Partners can refer cabin hosts (Dec 28, 2026)
+
+Neal's decision on Dec 28, for the outreach to real estate agents. **This reverses the earlier rule that a host checkout never carries a partner's code.** What stays true: it has its own table (`host_referrals`), and the text plan's referrals, its $5 bounty and its Stripe discount codes are not touched.
+
+- **Off until set.** Each partner has two new percentages, a host discount and a host bounty, both 0. The owner page has a "Save host terms" form on each partner (it suggests 25 and 30). Existing partners are unchanged until that is used.
+- **The link**: `/hosts?ref=CODE`, which fills in the code box on the host signup form. A cabin owner can also type the code. A typed code that is not a host code is refused, so nobody pays full price thinking a discount applied.
+- **The discount** is a percentage off the first pass or first year, shown on the "One more step" page before payment. At Stripe it is one coupon per percentage (`host-first-25`), made automatically the first time it is needed. There is still no box for typing a code on Stripe's page.
+- **The bounty** is a percentage of what the host actually pays, once. Owed 14 days after the card is first charged. A yearly plan starts with a free trial, so the 14 days start when the trial ends; a trial canceled before any charge earns nothing. A refund inside 14 days or a dispute cancels it. Nothing on renewals or when a host buys again.
+- **An agent can take no payment**: set the bounty to 0 and, if wanted, a bigger discount. The partner terms say broker rules and taxes are the agent's to follow.
+- **Paying out**: the owner page's "Mark as paid" button now covers both kinds for that partner.
+- **Partner's numbers page**: a "Cabin hosts" section with their host link and counts. Counts only: no host is named.

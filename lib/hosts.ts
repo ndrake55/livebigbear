@@ -130,6 +130,8 @@ export function ensureHostTables(): Promise<void> {
     await sql`CREATE TABLE IF NOT EXISTS host_sms_days (day TEXT PRIMARY KEY, segments INT NOT NULL DEFAULT 0)`;
     // Numbers that replied STOP. Checked before every guest text.
     await sql`CREATE TABLE IF NOT EXISTS host_suppressions (phone TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+    // The partner code a host signed up with, if any (Dec 28, 2026).
+    await sql`ALTER TABLE host_signups ADD COLUMN IF NOT EXISTS ref TEXT`;
     // Each Stripe notice is handled once, even when Stripe sends it twice.
     await sql`
       CREATE TABLE IF NOT EXISTS host_stripe_events (

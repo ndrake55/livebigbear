@@ -5,7 +5,9 @@ import { money, PAYOUT_MIN_CENTS, PAYOUT_WAYS, PAYOUT_WHEN } from '@/lib/partner
 import { BOUNTY_WAIT_DAYS, partnerByCode, partnerKeyOk, partnerStats, REF_DAYS } from '@/lib/partners';
 import { SITE } from '@/lib/site';
 import { pacificTime } from '@/lib/view';
-import { StatRows } from '../../stat-rows';
+import { hostReferralStats } from '@/lib/host-referrals';
+import { hostsOn } from '@/lib/hosts';
+import { HostStatRows, StatRows } from '../../stat-rows';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Partner numbers', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -16,6 +18,9 @@ export default async function PartnerPage({ params }: { params: Promise<{ code: 
   const partner = await partnerByCode(code, true).catch(() => null);
   if (!partner || !partnerKeyOk(partner, key)) notFound();
   const stats = await partnerStats(partner.code);
+  // Shown only to a partner the owner has set up to refer cabin hosts.
+  const forHosts = hostsOn() && (partner.hostDiscountPct > 0 || partner.hostBountyPct > 0);
+  const hostStats = forHosts ? await hostReferralStats(partner.code) : null;
   return (
     <div className="shell">
       <header className="top">
@@ -59,6 +64,25 @@ export default async function PartnerPage({ params }: { params: Promise<{ code: 
         <StatRows stats={stats} bountyCents={partner.bountyCents} />
         <p className="note">These are counts only. Subscriber names, emails and phone numbers are never shared.</p>
       </section>
+      {hostStats && (
+        <section className="bento" id="hosts">
+          <div className="bento-head">
+            <h2>Cabin hosts</h2>
+          </div>
+          <p style={{ margin: '0 0 6px', fontWeight: 700, wordBreak: 'break-all' }}>
+            {SITE.replace(/^https?:\/\/(www\.)?/, '')}/hosts?ref={partner.code}
+          </p>
+          <p className="note">
+            {partner.active ? 'Your link for cabin owners and rental agencies.' : 'This link is switched off for now.'} They can also type the code {partner.code} when they sign up.
+            {partner.hostDiscountPct > 0 ? ` It takes ${partner.hostDiscountPct}% off their first pass or first year of guest road alerts.` : ''}
+            {partner.hostBountyPct > 0
+              ? ` You earn ${partner.hostBountyPct}% of what they first pay, one time, owed ${BOUNTY_WAIT_DAYS} days after their card is charged. For a yearly plan that is after the 7-day free trial.`
+              : ' You have chosen no payment for these: the whole benefit goes to your client.'}
+          </p>
+          <HostStatRows stats={hostStats} bountyPct={partner.hostBountyPct} />
+          <p className="note">Counts only. We do not show you which hosts signed up, and you cannot see into their accounts.</p>
+        </section>
+      )}
     </div>
   );
 }

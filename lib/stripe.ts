@@ -224,6 +224,8 @@ export async function createHostCheckout(opts: {
   email: string;
   /** An existing Stripe customer, when a host buys again. */
   customerId?: string;
+  /** A percent-off coupon for a host referred by a partner. Never a code the buyer types. */
+  couponId?: string;
   metadata: Record<string, string>;
 }): Promise<string> {
   const params: Record<string, string> = {
@@ -247,6 +249,7 @@ export async function createHostCheckout(opts: {
     params.payment_method_collection = 'always';
     params['subscription_data[trial_settings][end_behavior][missing_payment_method]'] = 'cancel';
   }
+  if (opts.couponId) params['discounts[0][coupon]'] = opts.couponId;
   if (opts.customerId) params.customer = opts.customerId;
   else {
     params.customer_email = opts.email;
@@ -284,4 +287,22 @@ export async function checkHostPrice(id: string, yearly: boolean, cents: number)
 export async function endTrialNow(subscriptionId: string): Promise<void> {
   if (!/^sub_[A-Za-z0-9]{6,200}$/.test(subscriptionId)) throw new Error('No subscription to start.');
   await stripe('POST', `/subscriptions/${subscriptionId}`, { trial_end: 'now' });
+}
+
+/**
+ * The coupon that takes a percentage off a referred host's first payment. One coupon per
+ * percentage, made the first time it is needed. It lasts one month, which covers a season pass
+ * (one payment) and a yearly plan's first charge after the 7-day trial, and nothing after that.
+ */
+export async function ensureHostCoupon(pct: number): Promise<string> {
+  if (!Number.isInteger(pct) || pct < 1 || pct > 100) throw new Error('The discount must be a whole percentage.');
+  const id = `host-first-${pct}`;
+  try {
+    const found = await stripe('GET', `/coupons/${id}`);
+    if (found?.id === id && found.valid !== false) return id;
+  } catch {
+    // Not there yet: make it below.
+  }
+  await stripe('POST', '/coupons', { id, percent_off: String(pct), duration: 'repeating', duration_in_months: '1', name: `${pct}% off your first payment` });
+  return id;
 }

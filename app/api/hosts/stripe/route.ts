@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
 import { activateHostCheckout, applyHostSubscription, beginHostEvent, endHostForCustomer, finishHostEvent, hostWebhookSecret } from '@/lib/host-billing';
 import { countHost, sendNewHostMails } from '@/lib/host-http';
+import { creditHostCheckout, syncHostReferral, voidHostReferral } from '@/lib/host-referrals';
 import { hostsOn, isHostCustomer, isHostProduct } from '@/lib/hosts';
 import { cancelSubscription, chargeCustomer, fetchSubscription, validStripeSignature } from '@/lib/stripe';
 
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       if (!(await beginHostEvent(eventId, type))) return NextResponse.json({ received: true, repeat: true });
       const done = await activateHostCheckout(obj, fetchSubscription);
       if (done) {
+        await creditHostCheckout(obj, done.host);
         await sendNewHostMails(done);
         if (done.isNew) await countHost('Host signed up');
       }
@@ -43,6 +45,8 @@ export async function POST(request: Request) {
       if (!isHostProduct(obj)) return skip();
       if (!(await beginHostEvent(eventId, type))) return NextResponse.json({ received: true, repeat: true });
       await applyHostSubscription(obj, type.endsWith('deleted'));
+      // A referred host's first real charge starts the partner's 14 days. A trial that ends unpaid cancels the bounty.
+      await syncHostReferral(String(obj?.id ?? ''), String(obj?.status ?? ''), type.endsWith('deleted'));
     } else if (type === 'charge.refunded' || type === 'charge.dispute.created') {
       const refund = type === 'charge.refunded';
       // A partial refund changes nothing, the same as on the text plan.
@@ -51,6 +55,7 @@ export async function POST(request: Request) {
       if (!(await isHostCustomer(customer))) return skip();
       if (!(await beginHostEvent(eventId, type))) return NextResponse.json({ received: true, repeat: true });
       const ended = await endHostForCustomer(customer);
+      await voidHostReferral(customer, refund ? 'refund' : 'dispute');
       await noteProblem('host-ended', `A host plan was ended after ${refund ? 'a full refund' : 'a payment dispute'}.`);
       if (ended.subscription) {
         await cancelSubscription(ended.subscription).catch((e) => noteProblem('host-ended', `A host plan was ended, but Stripe would not cancel the subscription (${e instanceof Error ? e.message : 'error'}). Cancel it in Stripe.`));

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
 import { activateHostCheckout, hostSessionCookie } from '@/lib/host-billing';
 import { countHost, notFound404, sendNewHostMails } from '@/lib/host-http';
+import { creditHostCheckout } from '@/lib/host-referrals';
 import { hostsOn, isHostProduct } from '@/lib/hosts';
 import { fetchRawSession, fetchSubscription } from '@/lib/stripe';
 import { go } from '@/lib/text-http';
@@ -24,6 +25,7 @@ export async function GET(request: Request) {
     if (!session || !isHostProduct(session)) return go(request, '/hosts');
     const done = await activateHostCheckout(session, fetchSubscription);
     if (!done) return go(request, '/hosts#start');
+    await creditHostCheckout(session, done.host).catch((e) => noteProblem('host-referral', e instanceof Error ? e.message : 'error'));
     await sendNewHostMails(done);
     if (done.isNew) await countHost('Host signed up');
     const res = NextResponse.redirect(new URL(`/hosts/dashboard?say=${done.isNew ? 'welcome' : 'paid'}`, request.url), 303);

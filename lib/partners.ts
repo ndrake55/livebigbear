@@ -35,6 +35,10 @@ export interface Partner {
   promoId: string;
   key: string;
   active: boolean;
+  /** For cabin hosts this partner refers: percent off the host's first pass or first year. 0 for none. */
+  hostDiscountPct: number;
+  /** Percent of what a referred host first pays, owed to the partner once. 0 for none. */
+  hostBountyPct: number;
 }
 
 let ready: Promise<void> | null = null;
@@ -76,6 +80,10 @@ export function ensurePartnerTables(): Promise<void> {
       )`;
     await sql`CREATE INDEX IF NOT EXISTS referrals_code ON referrals (code)`;
     await sql`ALTER TABLE email_subscribers ADD COLUMN IF NOT EXISTS ref TEXT`;
+    // Dec 28, 2026: a partner (a real estate agent, say) can also refer cabin hosts. Both are
+    // percentages and both are 0 until the owner sets them, so existing partners are unchanged.
+    await sql`ALTER TABLE partners ADD COLUMN IF NOT EXISTS host_discount_pct INT NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE partners ADD COLUMN IF NOT EXISTS host_bounty_pct INT NOT NULL DEFAULT 0`;
   })().catch((e) => {
     ready = null;
     throw e;
@@ -109,6 +117,8 @@ const toPartner = (r: Record<string, any>): Partner => ({
   promoId: String(r.promo_id ?? ''),
   key: String(r.key),
   active: Boolean(r.active),
+  hostDiscountPct: Number(r.host_discount_pct ?? 0),
+  hostBountyPct: Number(r.host_bounty_pct ?? 0),
 });
 
 export async function listPartners(): Promise<Partner[]> {

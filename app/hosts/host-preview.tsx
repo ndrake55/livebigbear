@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import type { GuestData } from '@/lib/guest-data';
 import { cleanHostName, DEFAULT_HOST_COLOR, HOST_COLORS, HOST_NAME_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, type HostPass, type HostTier, slugFor } from '@/lib/host-rules';
 import { GuestRoadView } from '../guest-road-view';
@@ -24,6 +24,12 @@ export function HostPreview({ data, host, passes, canEmail, children }: { data: 
   const [tier, setTier] = useState<HostTier>('solo');
   const [pass, setPass] = useState<HostPass>(passes?.[0] ?? 'yearly');
   const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  // A partner's link looks like /hosts?ref=CODE. The page itself is built ahead, so the code is read here.
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref && /^[A-Za-z0-9-]{3,20}$/.test(ref)) setCode(ref.toUpperCase());
+  }, []);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -211,6 +217,13 @@ export function HostPreview({ data, host, passes, canEmail, children }: { data: 
               ))}
             </div>
           </fieldset>
+          <div>
+            <label className="signup-label" htmlFor="start-code">
+              Code from your agent or a partner (optional)
+            </label>
+            <input className="signup-input" style={{ width: '100%' }} id="start-code" name="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={20} autoCapitalize="characters" autoComplete="off" />
+            {code && <p className="note">Any discount shows on the next step, before you pay.</p>}
+          </div>
           <input type="hidden" name="color" value={color} />
           <div className="signup-trap" aria-hidden="true">
             <label>

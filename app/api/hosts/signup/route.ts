@@ -4,7 +4,9 @@ import { canReceiveMail, normalizeEmail } from '@/lib/email-check';
 import { confirmToken, hostSignupOpen, loginToken, startHostSignup } from '@/lib/host-billing';
 import { countHost, notFound404 } from '@/lib/host-http';
 import { hostConfirmMail, hostLoginMail } from '@/lib/host-mail';
+import { hostTerms } from '@/lib/host-referrals';
 import { hostAllow, hostsOn } from '@/lib/hosts';
+import { refFromCookies } from '@/lib/partners';
 import { sendMail, siteUrl } from '@/lib/mailer';
 import { clientIp } from '@/lib/text-http';
 import { fingerprint } from '@/lib/tokens';
@@ -36,7 +38,14 @@ export async function POST(request: Request) {
     if (!(await hostAllow(`host-signup-ip:${ip}`, 6, 3600, now))) return say({ ok: false, message: 'Too many tries from here. Please wait an hour and try again.' }, 429);
     const typed = normalizeEmail(form.get('email'));
     if (typed && !(await hostAllow(`host-signup-email:${fingerprint(typed)}`, 3, 86_400, now))) return say(SENT);
-    const started = await startHostSignup({ name: form.get('name'), email: form.get('email'), tier: form.get('tier'), pass: form.get('pass'), color: form.get('color') }, now);
+    // A code from a partner (a real estate agent, say): typed in the form, or remembered from
+    // their link. It only counts when that partner is set up to refer hosts. A typed code that
+    // is not one is said so, so nobody pays full price believing a discount applied.
+    const typedCode = String(form.get('code') ?? '').trim();
+    const typedTerms = typedCode ? await hostTerms(typedCode) : null;
+    if (typedCode && !typedTerms) return say({ ok: false, message: 'That code is not one we know for cabin hosts. Check it, or leave the box empty.' }, 400);
+    const terms = typedTerms ?? (await hostTerms(refFromCookies(request.headers.get('cookie'))));
+    const started = await startHostSignup({ name: form.get('name'), email: form.get('email'), tier: form.get('tier'), pass: form.get('pass'), color: form.get('color'), ref: terms?.partner.code }, now);
     if (!started.ok) return say({ ok: false, message: started.problem }, 400);
     // A ceiling on signup emails for the whole site, so a flood cannot hurt the sending address.
     if (!(await hostAllow('host-signup-all', 100, 86_400, now))) {
