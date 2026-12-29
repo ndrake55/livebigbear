@@ -635,3 +635,12 @@ Neal asked for this on Dec 28 so the page stays short as agents, hosts and gifts
 - "Add a partner" and "Add a host by hand" fold away the same way.
 - Text usage belongs to hosts, not partners, so an agency running through its texts shows at the top of the host list, not the partner list.
 - Only the owner page changed. A partner's own page and a host's own page are as they were.
+
+### The outreach domain redirects to the real site (Dec 29, 2026)
+
+`livebigbearalerts.com` is the separate domain for outreach email, so cold email never touches the sending reputation of `livebigbear.com`. It is attached to this Vercel project. Before this change it showed a full copy of the site.
+
+- On `livebigbearalerts.com` and `www.livebigbearalerts.com` only: `/partners` goes to `/partner-program` on the real site, and every other address goes to the same address on `https://www.livebigbear.com`, keeping anything after a "?".
+- Temporary redirects (307), at the marketing agency's request, so they can be changed later.
+- Nothing changes for `livebigbear.com`, `www.livebigbear.com` or preview addresses. The rules are in `next.config.mjs`, first in the list.
+- The Stripe and Twilio webhooks and the scheduled check all use `www.livebigbear.com`, so they are not affected.
