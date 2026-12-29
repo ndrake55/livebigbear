@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { signupById } from '@/lib/host-billing';
 import { planLine } from '@/lib/host-mail';
+import { hostPriceAfter, hostTerms } from '@/lib/host-referrals';
 import { HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, passesOnSale } from '@/lib/host-rules';
+import { money } from '@/lib/partner-offer';
 import { hostByEmail, hostsOn } from '@/lib/hosts';
 import { verifyLink } from '@/lib/tokens';
 
@@ -27,6 +29,7 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
     signup = null;
   }
   const onSale = signup ? passesOnSale(new Date()).includes(signup.pass) : false;
+  const terms = signup?.ref ? await hostTerms(signup.ref).catch(() => null) : null;
 
   return (
     <div className="shell">
@@ -75,6 +78,12 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
               <strong>{signup.name}</strong>
             </p>
             <p className="lede">{planLine(signup.tier, signup.pass)}</p>
+            {terms && terms.discountPct > 0 && (
+              <p className="host-say">
+                {terms.discountPct}% off your first {signup.pass === 'yearly' ? 'year' : 'pass'}, with the code from {terms.partner.name}. You pay {money(hostPriceAfter(signup.tier, signup.pass, terms.discountPct))}
+                {signup.pass === 'yearly' ? ' for the first year, then the usual price.' : '.'}
+              </p>
+            )}
             <p className="note">
               {signup.pass === 'yearly'
                 ? `The first ${HOST_TRIAL_DAYS} days are free, with up to ${HOST_TRIAL_TEXTS[signup.tier]} guest texts. Cancel before they end and you pay nothing. After that it renews once a year until you cancel.`

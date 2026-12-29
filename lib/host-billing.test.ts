@@ -365,7 +365,7 @@ describe('the host checkout at Stripe', () => {
     expect(p['custom_text[submit][message]']).toContain('does not renew');
   });
 
-  it('never carries a partner’s code, a discount box, or the text plan’s consent wording', async () => {
+  it('has no partner code or discount unless one is passed in, never a discount box, and never the text plan’s consent wording', async () => {
     const calls = capture();
     await createHostCheckout({ site: 'https://x', priceId: 'price_sy', yearly: true, trialDays: 0, email: 'h@example.com', customerId: 'cus_1', metadata: hostCheckoutMeta({ host: '9' }, 'agency', 'yearly') });
     const p = Object.fromEntries(calls[0]);
@@ -455,10 +455,11 @@ describe('the host routes and pages', () => {
     for (const page of ['dashboard', 'login', 'confirm', 'check-email']) expect(read('app', 'hosts', page, 'page.tsx')).toContain('if (!hostsOn()) notFound();');
   });
 
-  it('never touch the text plan, its subscribers or a partner’s referral', () => {
+  it('never touch the text plan, its subscribers or its referrals', () => {
     const all = [...routes, read('app', 'api', 'hosts', 'stripe', 'route.ts'), read('lib', 'host-billing.ts'), read('lib', 'host-http.ts')].join('\n');
-    expect(all).not.toMatch(/email_subscribers|text-plan|subscribers'|refFromCookies|creditReferral|REF_COOKIE|linkCheckout|STRIPE_WEBHOOK_SECRET\b(?<!HOST_STRIPE_WEBHOOK_SECRET)/);
-    expect(all).not.toContain("from '@/lib/partners'");
+    // Since Dec 28 a host signup may carry a partner's code (lib/host-referrals.ts, its own table).
+    // It still never writes to the text plan's subscribers or its referrals.
+    expect(all).not.toMatch(/email_subscribers|text-plan|subscribers'|creditReferral|voidReferral\(|linkCheckout|STRIPE_WEBHOOK_SECRET\b(?<!HOST_STRIPE_WEBHOOK_SECRET)/);
   });
 
   it('host events are counted with nothing from the visitor attached', () => {

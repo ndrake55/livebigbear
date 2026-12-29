@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { hostsOn } from '@/lib/hosts';
 import { legal } from '@/lib/legal';
 import { money, PARTNER_TERMS_UPDATED, PAYOUT_MIN_CENTS, PAYOUT_WAYS, PAYOUT_WHEN } from '@/lib/partner-offer';
 import { BOUNTY_WAIT_DAYS, REF_DAYS } from '@/lib/partners';
@@ -62,6 +63,25 @@ export default function PartnerTermsPage() {
           before.
         </p>
       </S>
+
+      {hostsOn() && (
+        <S title="Referring cabin hosts">
+          <p className="lede">
+            If we have set your code up for cabin hosts, a cabin owner or rental agency who signs up for guest road alerts with your link or
+            code gets the discount shown on your numbers page, off their first pass or first year. You earn the percentage shown there of
+            what they actually pay for that first pass or year, one time. Nothing on renewals, and nothing when a host buys again.
+          </p>
+          <p className="lede">
+            The amount is owed {BOUNTY_WAIT_DAYS} days after the host&rsquo;s card is first charged. A yearly plan starts with a free
+            trial, so the wait starts when the trial ends and the card is charged. A trial canceled before any charge earns nothing.
+          </p>
+          <p className="lede">
+            <strong>If you are a real estate agent or other licensed professional,</strong> whether you may accept a referral payment, and
+            whether it has to go through your broker, is for you to check and follow. You can ask us to set your payment to nothing and
+            give your clients the discount only.
+          </p>
+        </S>
+      )}
 
       <S title="The wait, refunds and disputes">
         <p className="lede">

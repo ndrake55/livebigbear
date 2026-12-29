@@ -2,9 +2,10 @@ import { noteProblem } from '@/lib/db';
 import { hostByEmail, hostAllow, hostLive, hostsOn } from '@/lib/hosts';
 import { hostCheckoutMeta, hostFromCookies, hostPriceId, hostSignupOpen, hostTrialDays, signupById } from '@/lib/host-billing';
 import { countHost, notFound404 } from '@/lib/host-http';
+import { hostTerms } from '@/lib/host-referrals';
 import { type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
 import { siteUrl } from '@/lib/mailer';
-import { createHostCheckout } from '@/lib/stripe';
+import { createHostCheckout, ensureHostCoupon } from '@/lib/stripe';
 import { clientIp, go } from '@/lib/text-http';
 import { fingerprint, verifyLink } from '@/lib/tokens';
 
@@ -13,7 +14,8 @@ export const dynamic = 'force-dynamic';
 /**
  * Sends a host to Stripe's checkout. Two ways in: a new host arriving from the link in their
  * email, or a signed-in host whose plan has ended buying again. A host checkout never reads the
- * partner cookie and never carries a referral code or a discount code.
+ * partner cookie itself. A new host's checkout carries a partner's code only when their signup
+ * did (see lib/host-referrals.ts), and never has a box for typing a discount code.
  */
 export async function POST(request: Request) {
   if (!hostsOn()) return notFound404();
@@ -37,13 +39,17 @@ export async function POST(request: Request) {
       // Already an account on this address: they sign in instead. One trial per email follows from this.
       if (signup.used || (await hostByEmail(signup.email))) return go(request, '/hosts/login');
       if (!passesOnSale(now).includes(signup.pass)) return go(request, '/hosts#prices');
+      // A signup that came with a partner's code gets that partner's discount, and the checkout
+      // remembers the code so the partner can be credited once it is paid.
+      const terms = signup.ref ? await hostTerms(signup.ref) : null;
       const url = await createHostCheckout({
         site,
         priceId: hostPriceId(signup.tier, signup.pass),
         yearly: signup.pass === 'yearly',
         trialDays: hostTrialDays(signup.pass, true),
         email: signup.email,
-        metadata: hostCheckoutMeta({ signup: signup.id }, signup.tier, signup.pass),
+        couponId: terms && terms.discountPct > 0 ? await ensureHostCoupon(terms.discountPct) : undefined,
+        metadata: { ...hostCheckoutMeta({ signup: signup.id }, signup.tier, signup.pass), ...(terms ? { ref: terms.partner.code } : {}) },
       });
       await countHost('Host checkout started');
       return Response.redirect(url, 303);

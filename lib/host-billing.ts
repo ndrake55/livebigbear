@@ -60,6 +60,8 @@ export interface HostSignup {
   color: string;
   createdAt: Date;
   used: boolean;
+  /** The partner code this signup came with. Empty for none. */
+  ref: string;
 }
 
 const toSignup = (r: Record<string, any>): HostSignup => ({
@@ -71,6 +73,7 @@ const toSignup = (r: Record<string, any>): HostSignup => ({
   color: String(r.brand_color || DEFAULT_HOST_COLOR),
   createdAt: new Date(r.created_at),
   used: Boolean(r.used_at),
+  ref: String(r.ref ?? ''),
 });
 
 export async function signupById(id: unknown): Promise<HostSignup | null> {
@@ -88,7 +91,7 @@ export type SignupStart =
   | { ok: false; problem: string };
 
 /** The first step of signup. Checks what was typed and holds it until the email link is clicked. */
-export async function startHostSignup(input: { name: unknown; email: unknown; tier: unknown; pass: unknown; color: unknown }, now = new Date()): Promise<SignupStart> {
+export async function startHostSignup(input: { name: unknown; email: unknown; tier: unknown; pass: unknown; color: unknown; ref?: string | null }, now = new Date()): Promise<SignupStart> {
   const named = cleanHostName(input.name);
   if (!named.ok) return named;
   const email = normalizeEmail(input.email);
@@ -102,8 +105,8 @@ export async function startHostSignup(input: { name: unknown; email: unknown; ti
   const existing = await hostByEmail(email);
   if (existing) return { ok: true, kind: 'login', host: existing };
   const rows = await getSql()`
-    INSERT INTO host_signups (email, display_name, tier, pass, brand_color, created_at)
-    VALUES (${email}, ${named.name}, ${tier}, ${pass}, ${color}, ${now.toISOString()}::timestamptz)
+    INSERT INTO host_signups (email, display_name, tier, pass, brand_color, created_at, ref)
+    VALUES (${email}, ${named.name}, ${tier}, ${pass}, ${color}, ${now.toISOString()}::timestamptz, ${input.ref || null})
     RETURNING *`;
   return { ok: true, kind: 'confirm', signup: toSignup(rows[0]) };
 }
