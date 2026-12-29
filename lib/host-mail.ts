@@ -19,7 +19,12 @@ ${button ? `<p style="margin:0 0 18px"><a href="${button.url}" style="display:in
 </div></body></html>`;
 
 /** Step one of signup: proves the address is theirs, and leads to payment. */
-export function hostConfirmMail(signup: HostSignup, url: string): Mail {
+export function hostConfirmMail(signup: HostSignup, url: string, giftFrom = ''): Mail {
+  if (giftFrom) {
+    const text = [`${giftFrom} has given you guest road alerts for ${signup.name} on Live Big Bear.`, '', `Plan: ${HOST_TIER_NAME[signup.tier]}, ${PASS_LABEL[signup.pass]}. It is already paid for.`, '', 'Open your guest page here (the link works for 48 hours):', url, '', 'If this was not you, ignore this email. No page is made.'].join('\n');
+    const html = page([`<strong>${esc(giftFrom)}</strong> has given you guest road alerts for <strong>${esc(signup.name)}</strong>.`, `Plan: ${esc(HOST_TIER_NAME[signup.tier])}, ${PASS_LABEL[signup.pass]}. It is already paid for.`], { url, label: 'Open my guest page' }, 'The link works for 48 hours. If this was not you, ignore this email. No page is made.');
+    return { to: signup.email, subject: 'Your gift: a guest road page for your cabin', text, html };
+  }
   const trial = signup.pass === 'yearly' ? ` The first ${HOST_TRIAL_DAYS} days are free and you can cancel before they end.` : '';
   const text = [
     `You asked to set up guest road alerts for ${signup.name} on Live Big Bear.`,

@@ -306,3 +306,28 @@ export async function ensureHostCoupon(pct: number): Promise<string> {
   await stripe('POST', '/coupons', { id, percent_off: String(pct), duration: 'repeating', duration_in_months: '1', name: `${pct}% off your first payment` });
   return id;
 }
+
+/**
+ * Checkout for a partner buying prepaid host plans to give away. One payment for the whole lot,
+ * with the amount worked out by us (no Stripe price is needed). Tagged as a host product so the
+ * text plan's webhook leaves it alone, and as a gift so no host account is made from it.
+ */
+export async function createGiftCheckout(opts: { site: string; cents: number; label: string; metadata: Record<string, string> }): Promise<string> {
+  const params: Record<string, string> = {
+    mode: 'payment',
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': 'usd',
+    'line_items[0][price_data][unit_amount]': String(opts.cents),
+    'line_items[0][price_data][product_data][name]': opts.label,
+    customer_creation: 'always',
+    success_url: `${opts.site}/api/partners/gift-return?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${opts.site}/partner-program`,
+    'custom_text[submit][message]': 'Prepaid guest road alerts to give to cabin owners. One payment. Each gift link can be used once. Terms: livebigbear.com/partner-terms',
+  };
+  for (const [k, v] of Object.entries(opts.metadata)) {
+    params[`metadata[${k}]`] = v;
+    params[`payment_intent_data[metadata][${k}]`] = v;
+  }
+  const session = await stripe('POST', '/checkout/sessions', params);
+  return String(session.url);
+}

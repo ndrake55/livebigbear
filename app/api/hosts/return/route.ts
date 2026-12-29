@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   try {
     const session = await fetchRawSession(id);
     // Not a host's checkout: this address is not for it.
-    if (!session || !isHostProduct(session)) return go(request, '/hosts');
+    if (!session || !isHostProduct(session) || session.metadata?.gift) return go(request, '/hosts');
     const done = await activateHostCheckout(session, fetchSubscription);
     if (!done) return go(request, '/hosts#start');
     await creditHostCheckout(session, done.host).catch((e) => noteProblem('host-referral', e instanceof Error ? e.message : 'error'));

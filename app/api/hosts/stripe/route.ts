@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
 import { activateHostCheckout, applyHostSubscription, beginHostEvent, endHostForCustomer, finishHostEvent, hostWebhookSecret } from '@/lib/host-billing';
+import { fulfilGiftPurchase, voidGiftsForCustomer } from '@/lib/host-gifts';
 import { countHost, sendNewHostMails } from '@/lib/host-http';
 import { creditHostCheckout, syncHostReferral, voidHostReferral } from '@/lib/host-referrals';
 import { hostsOn, isHostCustomer, isHostProduct } from '@/lib/hosts';
@@ -35,6 +36,12 @@ export async function POST(request: Request) {
     if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
       if (!isHostProduct(obj)) return skip();
       if (!(await beginHostEvent(eventId, type))) return NextResponse.json({ received: true, repeat: true });
+      // A partner paying for gift links: make the links. No host account comes from this.
+      if (obj?.metadata?.gift) {
+        await fulfilGiftPurchase(obj);
+        await finishHostEvent(eventId);
+        return NextResponse.json({ received: true });
+      }
       const done = await activateHostCheckout(obj, fetchSubscription);
       if (done) {
         await creditHostCheckout(obj, done.host);
@@ -52,7 +59,12 @@ export async function POST(request: Request) {
       // A partial refund changes nothing, the same as on the text plan.
       if (refund && obj?.refunded !== true) return skip();
       const customer = refund ? customerOf(obj) : await chargeCustomer(chargeId(obj));
-      if (!(await isHostCustomer(customer))) return skip();
+      // A partner's gift purchase refunded or disputed: the unused gifts from it stop working.
+      const gifts = await voidGiftsForCustomer(customer);
+      if (gifts.voided > 0 || gifts.alreadyUsed > 0) {
+        await noteProblem('gift-refund', `A gift purchase was ${refund ? 'refunded' : 'disputed'}. ${gifts.voided} unused gift link${gifts.voided === 1 ? '' : 's'} switched off.${gifts.alreadyUsed > 0 ? ` ${gifts.alreadyUsed} had already been used: those hosts keep their pages unless you switch them off.` : ''}`);
+      }
+      if (!(await isHostCustomer(customer))) return gifts.voided > 0 || gifts.alreadyUsed > 0 ? NextResponse.json({ received: true }) : skip();
       if (!(await beginHostEvent(eventId, type))) return NextResponse.json({ received: true, repeat: true });
       const ended = await endHostForCustomer(customer);
       await voidHostReferral(customer, refund ? 'refund' : 'dispute');

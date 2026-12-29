@@ -611,3 +611,15 @@ Neal's decision on Dec 28, for the outreach to real estate agents. **This revers
 - **An agent can take no payment**: set the bounty to 0 and, if wanted, a bigger discount. The partner terms say broker rules and taxes are the agent's to follow.
 - **Paying out**: the owner page's "Mark as paid" button now covers both kinds for that partner.
 - **Partner's numbers page**: a "Cabin hosts" section with their host link and counts. Counts only: no host is named.
+
+### Gift links for cabin hosts (Dec 28, 2026)
+
+A partner, most often a real estate agent, pays for a cabin owner's plan and hands them a link. From the Dec 28 call with Neal.
+
+- **Buying**: on the partner's private numbers page, a "Gift links" section. Pick the size, the plan and how many: one, or a pack of five for the price of four. One payment on Stripe's page. No extra Stripe prices are needed; the amount comes from `HOST_PRICES`. Any active partner can buy once hosts are switched on.
+- **The link** (`/hosts/gift?token=...`) works once, for two years from purchase. The cabin owner types a cabin name and an email, confirms the email, and presses "Open my guest page". No card.
+- **What the owner gets**: a normal host account. A gifted year runs 12 months from the day it is set up and does not renew. A gifted Winter Pass runs to the end of that winter (the coming one, if set up out of season). Their host page says "A gift from" and the partner's name.
+- **No discount and no bounty** apply to a gift.
+- **The partner sees** each gift as used or not used, with the date, and can copy the unused links. Never who used one.
+- **Refunds**: if a gift purchase is refunded or disputed, its unused links stop working. Used ones are left for Neal to decide, and a note is made on `/status`.
+- **Not built**: adding a gift to an existing host account (they are told to contact us), and changing the pack price from the owner page (it is `GIFT_PACK_PAYS_FOR` in `lib/host-gifts.ts`).
