@@ -1,7 +1,9 @@
+import { NextResponse } from 'next/server';
 import { noteProblem } from '@/lib/db';
 import { hostByEmail, hostAllow, hostLive, hostsOn } from '@/lib/hosts';
-import { hostCheckoutMeta, hostFromCookies, hostPriceId, hostSignupOpen, hostTrialDays, signupById } from '@/lib/host-billing';
-import { countHost, notFound404 } from '@/lib/host-http';
+import { hostCheckoutMeta, hostFromCookies, hostPriceId, hostSessionCookie, hostSignupOpen, hostTrialDays, signupById } from '@/lib/host-billing';
+import { redeemGift } from '@/lib/host-gifts';
+import { countHost, notFound404, sendNewHostMails } from '@/lib/host-http';
 import { hostTerms } from '@/lib/host-referrals';
 import { type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
 import { siteUrl } from '@/lib/mailer';
@@ -29,7 +31,6 @@ export async function POST(request: Request) {
   const token = String(form.get('token') ?? '');
   const backTo = token ? `/hosts/confirm?token=${encodeURIComponent(token)}&state=error` : '/hosts/dashboard?say=error';
   try {
-    if (!hostSignupOpen(now)) return go(request, backTo);
     if (!(await hostAllow(`host-checkout:${fingerprint(clientIp(request))}`, 10, 3600, now))) return go(request, backTo);
     const site = siteUrl();
 
@@ -38,6 +39,17 @@ export async function POST(request: Request) {
       if (!signup) return go(request, '/hosts/confirm');
       // Already an account on this address: they sign in instead. One trial per email follows from this.
       if (signup.used || (await hostByEmail(signup.email))) return go(request, '/hosts/login');
+      // A gift is already paid for: no Stripe. The account is made here and the browser signed in.
+      if (signup.giftId) {
+        const done = await redeemGift(signup, now);
+        if (!done.ok) return go(request, done.why === 'exists' ? '/hosts/login' : `/hosts/confirm?token=${encodeURIComponent(token)}&state=${done.why === 'used' ? 'giftused' : 'error'}`);
+        await sendNewHostMails({ host: done.host, isNew: true });
+        await countHost('Host signed up');
+        const res = NextResponse.redirect(new URL('/hosts/dashboard?say=welcome', request.url), 303);
+        res.headers.set('Set-Cookie', hostSessionCookie(done.host.id));
+        return res;
+      }
+      if (!hostSignupOpen(now)) return go(request, backTo);
       if (!passesOnSale(now).includes(signup.pass)) return go(request, '/hosts#prices');
       // A signup that came with a partner's code gets that partner's discount, and the checkout
       // remembers the code so the partner can be credited once it is paid.
@@ -59,6 +71,7 @@ export async function POST(request: Request) {
     if (!host) return go(request, '/hosts/login');
     // A plan that is still running is changed in Stripe's billing page, not bought a second time.
     if (hostLive(host, now) || host.status === 'suspended') return go(request, '/hosts/dashboard');
+    if (!hostSignupOpen(now)) return go(request, backTo);
     // The host page posts both choices as one value, "solo:winter".
     const [wantTier, wantPass] = String(form.get('plan') ?? '').split(':');
     const tier: HostTier = wantTier === 'agency' ? 'agency' : 'solo';

@@ -5,6 +5,7 @@ import { adminCookieOk, adminOn, discountState, dollars, listPartners, partnerSt
 import { isStripeConfigured } from '@/lib/stripe';
 import { SITE } from '@/lib/site';
 import { hostsOn } from '@/lib/hosts';
+import { giftCounts } from '@/lib/host-gifts';
 import { hostReferralStats } from '@/lib/host-referrals';
 import { HostStatRows, StatRows } from '../stat-rows';
 import { HostsSection } from './hosts-section';
@@ -49,7 +50,7 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
     );
   }
   const partners = await listPartners();
-  const all = await Promise.all(partners.map(async (p) => ({ p, stats: await partnerStats(p.code), hostStats: await hostReferralStats(p.code), discount: await discountState(p).catch(() => 'unknown' as const) })));
+  const all = await Promise.all(partners.map(async (p) => ({ p, stats: await partnerStats(p.code), hostStats: await hostReferralStats(p.code), gifts: await giftCounts(p.code), discount: await discountState(p).catch(() => 'unknown' as const) })));
   const owed = all.reduce((sum, x) => sum + x.stats.owedCents + x.hostStats.owedCents, 0);
   return (
     <div className="shell">
@@ -65,7 +66,7 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
       <p className="note">
         {partners.length} partner{partners.length === 1 ? '' : 's'}. Owed right now: {dollars(owed)}. {isStripeConfigured() ? '' : 'Stripe is not set up yet, so partners can be added without a discount only.'}
       </p>
-      {all.map(({ p, stats, hostStats, discount }) => (
+      {all.map(({ p, stats, hostStats, gifts, discount }) => (
         <section key={p.code} className="bento">
           <div className="bento-head">
             <h2>
@@ -99,6 +100,9 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
                 <strong>Cabin hosts.</strong> {p.hostDiscountPct > 0 || p.hostBountyPct > 0 ? `Their link for cabin owners: ${SITE}/hosts?ref=${p.code}. Hosts get ${p.hostDiscountPct}% off their first pass or year. Bounty ${p.hostBountyPct}% of what the host first pays.` : 'Not set up to refer cabin hosts. Set the two percentages below to switch it on.'}
               </p>
               {(p.hostDiscountPct > 0 || p.hostBountyPct > 0 || hostStats.hosts > 0) && <HostStatRows stats={hostStats} bountyPct={p.hostBountyPct} />}
+              <p className="note">
+                Gift links: {gifts.bought} bought, {gifts.used} used, {gifts.unused} unused. They buy them from their private numbers page.
+              </p>
               <form method="post" action="/api/partners/admin" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>
                 <input type="hidden" name="code" value={p.code} />
                 <input type="hidden" name="action" value="hostterms" />

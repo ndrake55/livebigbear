@@ -76,6 +76,12 @@ export default function PartnerTermsPage() {
             trial, so the wait starts when the trial ends and the card is charged. A trial canceled before any charge earns nothing.
           </p>
           <p className="lede">
+            <strong>Gift links.</strong> You can also pay for a cabin owner&rsquo;s plan yourself, from your numbers page, and give them the
+            link. A gift link works once, for two years from purchase. A gifted year runs for 12 months from the day the owner sets it up
+            and does not renew. No discount or payment to you applies to a gift. If a gift purchase is refunded, its unused links stop
+            working.
+          </p>
+          <p className="lede">
             <strong>If you are a real estate agent or other licensed professional,</strong> whether you may accept a referral payment, and
             whether it has to go through your broker, is for you to check and follow. You can ask us to set your payment to nothing and
             give your clients the discount only.

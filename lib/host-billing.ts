@@ -62,6 +62,8 @@ export interface HostSignup {
   used: boolean;
   /** The partner code this signup came with. Empty for none. */
   ref: string;
+  /** The prepaid gift this signup redeems. Empty for none: then it is paid for at Stripe. */
+  giftId: string;
 }
 
 const toSignup = (r: Record<string, any>): HostSignup => ({
@@ -74,6 +76,7 @@ const toSignup = (r: Record<string, any>): HostSignup => ({
   createdAt: new Date(r.created_at),
   used: Boolean(r.used_at),
   ref: String(r.ref ?? ''),
+  giftId: r.gift_id ? String(r.gift_id) : '',
 });
 
 export async function signupById(id: unknown): Promise<HostSignup | null> {
@@ -91,22 +94,23 @@ export type SignupStart =
   | { ok: false; problem: string };
 
 /** The first step of signup. Checks what was typed and holds it until the email link is clicked. */
-export async function startHostSignup(input: { name: unknown; email: unknown; tier: unknown; pass: unknown; color: unknown; ref?: string | null }, now = new Date()): Promise<SignupStart> {
+export async function startHostSignup(input: { name: unknown; email: unknown; tier: unknown; pass: unknown; color: unknown; ref?: string | null; gift?: { id: string; tier: HostTier; pass: HostPass } }, now = new Date()): Promise<SignupStart> {
   const named = cleanHostName(input.name);
   if (!named.ok) return named;
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, problem: 'Enter a valid email address.' };
   if (isDisposable(email)) return { ok: false, problem: 'Please use an email address you keep, not a temporary one.' };
-  const tier: HostTier = input.tier === 'agency' ? 'agency' : 'solo';
-  const pass = passesOnSale(now).find((p) => p === input.pass);
+  // A gift is already paid for, so its size and plan come from the gift, whatever is on sale today.
+  const tier: HostTier = input.gift ? input.gift.tier : input.tier === 'agency' ? 'agency' : 'solo';
+  const pass = input.gift ? input.gift.pass : passesOnSale(now).find((p) => p === input.pass);
   if (!pass) return { ok: false, problem: 'Choose one of the plans shown on the page.' };
   if (!slugFor(named.name)) return { ok: false, problem: 'That name cannot be turned into a page address. Try a longer or different name.' };
   const color = typeof input.color === 'string' && HOST_COLORS[input.color] ? input.color : DEFAULT_HOST_COLOR;
   const existing = await hostByEmail(email);
   if (existing) return { ok: true, kind: 'login', host: existing };
   const rows = await getSql()`
-    INSERT INTO host_signups (email, display_name, tier, pass, brand_color, created_at, ref)
-    VALUES (${email}, ${named.name}, ${tier}, ${pass}, ${color}, ${now.toISOString()}::timestamptz, ${input.ref || null})
+    INSERT INTO host_signups (email, display_name, tier, pass, brand_color, created_at, ref, gift_id)
+    VALUES (${email}, ${named.name}, ${tier}, ${pass}, ${color}, ${now.toISOString()}::timestamptz, ${input.ref || null}, ${input.gift ? input.gift.id : null}::bigint)
     RETURNING *`;
   return { ok: true, kind: 'confirm', signup: toSignup(rows[0]) };
 }
@@ -221,6 +225,8 @@ export interface Activated {
  */
 export async function activateHostCheckout(session: any, getSub: (id: string) => Promise<any>, now = new Date()): Promise<Activated | null> {
   if (!isHostProduct(session) || session.status !== 'complete') return null;
+  // A partner buying gifts is not a host signing up. That purchase is handled in lib/host-gifts.ts.
+  if (session.metadata?.gift) return null;
   const yearly = session.mode === 'subscription';
   // A trial has nothing to pay yet. A season pass must be paid.
   const paid = session.payment_status === 'paid' || (yearly && session.payment_status === 'no_payment_required');

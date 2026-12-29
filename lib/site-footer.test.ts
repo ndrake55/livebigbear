@@ -31,7 +31,7 @@ describe('the shared footer', () => {
     const uses = (file: string) => readFileSync(file, 'utf8').includes('<SiteFooter');
     const withIt = ['home-view.tsx', 'roads/[id]/road-page.tsx', 'snow-valley/page.tsx', 'explore/page.tsx', 'cameras/page.tsx', 'trails/page.tsx', 'off-road/page.tsx', 'lake/page.tsx', 'camping/page.tsx', 'about/page.tsx', 'help/page.tsx', 'sources/page.tsx', 'alerts/page.tsx', 'embed/page.tsx', 'terms/page.tsx', 'privacy/page.tsx', 'partner-program/page.tsx', 'partner-terms/page.tsx', 'hosts/page.tsx'];
     for (const f of withIt) expect(uses(join('app', f)), f).toBe(true);
-    const without = ['map', 'demo', 'press', 'partners', 'status', 'alerts/confirm', 'alerts/unsubscribe', 'alerts/manage', 'alerts/text', 'alerts/sample', 'hosts/dashboard', 'hosts/login', 'hosts/confirm', 'hosts/check-email', 'hosts/demo', 'p'];
+    const without = ['map', 'demo', 'press', 'partners', 'status', 'alerts/confirm', 'alerts/unsubscribe', 'alerts/manage', 'alerts/text', 'alerts/sample', 'hosts/dashboard', 'hosts/login', 'hosts/confirm', 'hosts/check-email', 'hosts/demo', 'hosts/gift', 'p'];
     for (const dir of without) for (const f of pages(join('app', dir))) expect(uses(f), f).toBe(false);
   });
 

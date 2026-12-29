@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { signupById } from '@/lib/host-billing';
+import { giftById, giftLabel, giftUsable } from '@/lib/host-gifts';
 import { planLine } from '@/lib/host-mail';
 import { hostPriceAfter, hostTerms } from '@/lib/host-referrals';
 import { HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, passesOnSale } from '@/lib/host-rules';
@@ -28,8 +29,10 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
   } catch {
     signup = null;
   }
-  const onSale = signup ? passesOnSale(new Date()).includes(signup.pass) : false;
+  // A gift is already paid for, so it does not depend on what is on sale today.
+  const onSale = signup ? Boolean(signup.giftId) || passesOnSale(new Date()).includes(signup.pass) : false;
   const terms = signup?.ref ? await hostTerms(signup.ref).catch(() => null) : null;
+  const gift = signup?.giftId ? await giftById(signup.giftId).catch(() => null) : null;
 
   return (
     <div className="shell">
@@ -56,6 +59,34 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
             Sign in
           </Link>
         </>
+      ) : signup.giftId ? (
+        !gift || !giftUsable(gift.gift) || state === 'giftused' ? (
+          <div className="title">
+            <h1>This gift has already been used</h1>
+            <p>A gift link works once. If you have a host page already, <Link href="/hosts/login">sign in</Link>.</p>
+          </div>
+        ) : (
+          <>
+            <div className="title">
+              <h1>One more step</h1>
+              <p>Your email is confirmed. There is nothing to pay.</p>
+            </div>
+            {state === 'error' && <p className="host-say host-say-bad">Your guest page could not be made. Please try again in a minute.</p>}
+            <section className="card">
+              <p className="lede">
+                <strong>{signup.name}</strong>
+              </p>
+              <p className="lede">{giftLabel(gift.gift.tier, gift.gift.pass)}</p>
+              <p className="host-say">A gift from {gift.partner.name}. Already paid for.</p>
+              <form method="post" action="/api/hosts/checkout" style={{ marginTop: 14 }}>
+                <input type="hidden" name="token" value={token ?? ''} />
+                <button className="button button-full" type="submit">
+                  Open my guest page
+                </button>
+              </form>
+            </section>
+          </>
+        )
       ) : !onSale ? (
         <>
           <div className="title">
