@@ -172,3 +172,17 @@ describe('the guest page and the hosts page', () => {
     expect(hosts).toContain("canonical: '/hosts'");
   });
 });
+
+describe('the seasons section on the hosts page', () => {
+  const hosts = readFileSync(join('app', 'hosts', 'page.tsx'), 'utf8');
+  it('dates the summer extras as coming, shows the Summer Pass with its start date, and never offers fire or evacuation alerts', () => {
+    expect(hosts).toContain('Coming by May 2027');
+    expect(hosts).toContain('On sale from May 1, 2027.');
+    // Shown, but only the passes on sale today can be picked in the signup form.
+    expect(hosts).toContain('passes={hostSignupOpen(now) ? passes : null}');
+    const seasons = hosts.slice(hosts.indexOf('const SEASONS'), hosts.indexOf('/** The public page'));
+    // Winter lists only what works today.
+    expect(seasons).toMatch(/name: 'Winter',[\s\S]*?planned: \[\],/);
+    expect(seasons.replace(/\/\*\*[\s\S]*?\*\//, '')).not.toMatch(/fire|evacuat/i);
+  });
+});

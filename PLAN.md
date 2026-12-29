@@ -589,3 +589,13 @@ The last step. With this the whole system works end to end. Still behind `HOSTS_
 - **Terms and Privacy** have guest and host parts, shown only while hosts are switched on.
 - **Messages on the guest page and host page** are chosen by a short word in the address from a fixed list, so a made-up address cannot put words on a page.
 - **Left for later**: crash blockage alerts (CHP) to guests, exact-date picking, 30-day stays, host approval of guests.
+
+### Seasons, the host side (added Dec 27, 2026)
+
+For the summer work that starts with the March 15, 2027 reminder. The season plan so far covered the main app only. The host side needs the same changeover:
+
+- **Guest page in summer**: lead with what a cabin guest cares about then. Neal's direction: the drive (how long it is taking, most of all Sunday going home), the lake (launch ramps, what is open), and smoky air. Camping stays on the main app and off the guest page, since these guests are already in a cabin.
+- **Guest alerts in summer**: winter has chains. Summer needs something worth a message. Road closures already work. Fire and evacuation notices are excluded from alerts by an earlier decision, so if smoke or fire closures are wanted as guest alerts, that decision has to be reopened with Neal first.
+- **Summer Pass**: priced ($39 Solo, $149 Agency) and in the code, switched off by `SUMMER_PASS_ON` in `lib/host-rules.ts`. Switch it on only when the summer guest page exists. It also needs two Stripe prices and `HOST_PRICE_SOLO_SUMMER` and `HOST_PRICE_AGENCY_SUMMER` in Vercel.
+- **Hosts page**: `/hosts` now has "What your guests get, by season" beside the prices, and the price cards show all three passes. Winter lists what works today. Summer lists what works today and, under "Coming by May 2027", the three items above. The Summer Pass is shown with its price and "On sale from May 1, 2027", and cannot be picked in the signup form until `SUMMER_PASS_ON` is switched on. Neal's decision (Dec 27): advertise all three passes now and build the summer side before May. As each summer item is built, move it up into the working list; when all are, switch the Summer Pass on and drop the date wording.
+- **Automatic flip**: when the main app's season switch is automated, the guest page and the passes on sale (already date-driven by `passesOnSale`) should follow the same dates.
