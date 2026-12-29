@@ -186,3 +186,25 @@ describe('the seasons section on the hosts page', () => {
     expect(seasons.replace(/\/\*\*[\s\S]*?\*\//, '')).not.toMatch(/fire|evacuat/i);
   });
 });
+
+describe('the owner page lists', () => {
+  const read = (...p: string[]) => readFileSync(join(...p), 'utf8');
+  it('partners and hosts are folded rows that can be searched, filtered and sorted', () => {
+    const partners = read('app', 'partners', 'admin', 'page.tsx');
+    const hosts = read('app', 'partners', 'admin', 'hosts-section.tsx');
+    for (const key of ["key: 'owed', label: 'Owed money'", "key: 'active'", "key: 'off'", "key: 'visits'", "key: 'paid'"]) expect(partners, key).toContain(key);
+    for (const key of ["key: 'near', label: 'Texts 80% used or more'", "key: 'live'", "key: 'ended'", "key: 'texts'", "key: 'guests'"]) expect(hosts, key).toContain(key);
+    // What is owed counts both kinds: text plan signups and cabin hosts.
+    expect(partners).toContain('const owedCents = stats.owedCents + hostStats.owedCents;');
+  });
+
+  it('the details are drawn on the server: the browser part is handed them ready-made and holds no secrets of its own', () => {
+    const fold = read('app', 'partners', 'admin', 'fold-list.tsx');
+    expect(fold.startsWith("'use client';")).toBe(true);
+    expect(fold).not.toMatch(/fetch\(|@\/lib\/|cookie/);
+    // The page still refuses everyone without the owner cookie before any list is built.
+    const page = read('app', 'partners', 'admin', 'page.tsx');
+    expect(page.indexOf('adminCookieOk(')).toBeLessThan(page.indexOf('listPartners()'));
+    expect(page.indexOf('adminCookieOk(')).toBeGreaterThan(-1);
+  });
+});
