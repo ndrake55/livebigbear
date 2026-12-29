@@ -1,4 +1,5 @@
 import { guestTotals, hostUsage } from '@/lib/guests';
+import { type FoldItem, FoldList } from './fold-list';
 import { HOST_COLORS, HOST_TEXTS_PER_MONTH, hostCounts, hostLive, listHosts } from '@/lib/hosts';
 import { SITE } from '@/lib/site';
 
@@ -21,14 +22,46 @@ export async function HostsSection() {
       <p className="note">
         {hosts.length} host{hosts.length === 1 ? '' : 's'}, {hosts.filter((h) => hostLive(h, now)).length} with a live guest page. {totals.activeGuests} guest{totals.activeGuests === 1 ? '' : 's'} getting alerts right now. Guest text segments sent today: {totals.segmentsToday} of {totals.limit} allowed (HOST_SMS_DAILY_SEGMENT_LIMIT).
       </p>
-      {all.map(({ h, counts, usage }) => (
-        <section key={h.id} className="bento">
-          <div className="bento-head">
-            <h2>
-              {h.name}
-              {hostLive(h, now) ? '' : h.status === 'suspended' ? ', switched off' : ', ended'}
-            </h2>
-          </div>
+      <FoldList
+        noun="host"
+        filters={[
+          { key: 'live', label: 'Live' },
+          { key: 'trial', label: 'On trial' },
+          { key: 'near', label: 'Texts 80% used or more' },
+          { key: 'failed', label: 'Payment failed' },
+          { key: 'ended', label: 'Ended or off' },
+          { key: 'gift', label: 'Gifts' },
+        ]}
+        sorts={[
+          { key: 'texts', label: 'Most texts used (share of limit)' },
+          { key: 'guests', label: 'Most guest signups' },
+          { key: 'visits', label: 'Most page visits' },
+          { key: 'newest', label: 'Newest' },
+        ]}
+        items={all.map(({ h, counts, usage }): FoldItem => {
+          const live = hostLive(h, now);
+          const share = usage.cap > 0 ? Math.round((usage.texts / usage.cap) * 100) : 0;
+          return {
+            id: h.id,
+            title: h.name,
+            sub: `${h.tier === 'agency' ? 'Agency' : 'Solo'}, ${h.pass}. ${usage.activeGuests} guest${usage.activeGuests === 1 ? '' : 's'} now, ${counts.guestSignups} signup${counts.guestSignups === 1 ? '' : 's'} and ${counts.visits} visit${counts.visits === 1 ? '' : 's'} in 30 days`,
+            badges: [
+              { text: `Texts ${usage.texts} of ${usage.cap}`, tone: share >= 100 ? ('bad' as const) : share >= 80 ? ('warn' as const) : ('quiet' as const) },
+              h.status === 'past_due'
+                ? { text: 'Payment failed', tone: 'bad' as const }
+                : h.status === 'suspended'
+                  ? { text: 'Off', tone: 'quiet' as const }
+                  : !live
+                    ? { text: 'Ended', tone: 'quiet' as const }
+                    : h.status === 'trialing'
+                      ? { text: 'Trial', tone: 'warn' as const }
+                      : { text: 'Live', tone: 'good' as const },
+            ],
+            search: `${h.name} ${h.email} ${h.slug} ${h.giftedBy}`.toLowerCase(),
+            flags: { live, trial: h.status === 'trialing', near: share >= 80, failed: h.status === 'past_due', ended: !live, gift: h.source === 'gift' },
+            nums: { texts: share, guests: counts.guestSignups, visits: counts.visits, newest: h.createdAt.getTime() },
+            body: (
+              <>
           <p className="note" style={{ wordBreak: 'break-all' }}>
             Guest page:{' '}
             <a href={`/p/${h.slug}`}>
@@ -37,7 +70,7 @@ export async function HostsSection() {
             <br />
             {h.email}
             <br />
-            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass}, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. {h.source === 'owner' ? 'Added by hand.' : 'Signed up by themselves.'}
+            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass}, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. {h.source === 'owner' ? 'Added by hand.' : h.source === 'gift' ? `A gift from ${h.giftedBy}.` : 'Signed up by themselves.'}
             <br />
             {h.status === 'trialing'
               ? `On the free trial until ${day(h.trialEnd)}.`
@@ -63,12 +96,19 @@ export async function HostsSection() {
               Switch {h.status === 'suspended' ? 'back on' : 'off'}
             </button>
           </form>
-        </section>
-      ))}
-      <section className="bento">
-        <div className="bento-head">
-          <h2>Add a host by hand</h2>
-        </div>
+              </>
+            ),
+          };
+        })}
+      />
+      <details className="fold" style={{ marginTop: 14 }}>
+        <summary>
+          <span className="fold-arrow" aria-hidden="true" />
+          <span className="fold-main">
+            <span className="fold-title">Add a host by hand</span>
+          </span>
+        </summary>
+        <div className="fold-body" style={{ paddingTop: 14 }}>
         <form method="post" action="/api/hosts/admin" className="prefs">
           <input type="hidden" name="action" value="add" />
           <label className="signup-label" htmlFor="host-name">Cabin or agency name (40 characters at most)</label>
@@ -107,7 +147,8 @@ export async function HostsSection() {
           </button>
         </form>
         <p className="note">A host added by hand pays nothing here and gets no login yet. The page address is made from the name and never changes.</p>
-      </section>
+        </div>
+      </details>
     </>
   );
 }

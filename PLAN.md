@@ -623,3 +623,15 @@ A partner, most often a real estate agent, pays for a cabin owner's plan and han
 - **The partner sees** each gift as used or not used, with the date, and can copy the unused links. Never who used one.
 - **Refunds**: if a gift purchase is refunded or disputed, its unused links stop working. Used ones are left for Neal to decide, and a note is made on `/status`.
 - **Not built**: adding a gift to an existing host account (they are told to contact us), and changing the pack price from the owner page (it is `GIFT_PACK_PAYS_FOR` in `lib/host-gifts.ts`).
+
+### Owner page: folded, searchable lists (Dec 28, 2026)
+
+Neal asked for this on Dec 28 so the page stays short as agents, hosts and gifts are added.
+
+- Each partner and each host is one slim row with an arrow on the left. The row shows the name, one line of numbers and badges (owed, active or off; texts used, live or trial or ended). Clicking the arrow opens everything that was there before: links, numbers, forms and buttons.
+- Above each list: a search box, filter buttons with counts, and a sort menu.
+  - Partners: filter by owed money, active, switched off, refers hosts, has unused gifts. Sort by most owed, link visits, paid signups, hosts referred, or name.
+  - Hosts: filter by live, on trial, texts 80% used or more, payment failed, ended or off, gifts. Sort by share of texts used, guest signups, page visits, newest, or name. Search also matches a host's email.
+- "Add a partner" and "Add a host by hand" fold away the same way.
+- Text usage belongs to hosts, not partners, so an agency running through its texts shows at the top of the host list, not the partner list.
+- Only the owner page changed. A partner's own page and a host's own page are as they were.

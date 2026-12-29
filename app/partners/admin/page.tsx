@@ -8,6 +8,7 @@ import { hostsOn } from '@/lib/hosts';
 import { giftCounts } from '@/lib/host-gifts';
 import { hostReferralStats } from '@/lib/host-referrals';
 import { HostStatRows, StatRows } from '../stat-rows';
+import { type FoldItem, FoldList } from './fold-list';
 import { HostsSection } from './hosts-section';
 
 export const dynamic = 'force-dynamic';
@@ -66,13 +67,38 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
       <p className="note">
         {partners.length} partner{partners.length === 1 ? '' : 's'}. Owed right now: {dollars(owed)}. {isStripeConfigured() ? '' : 'Stripe is not set up yet, so partners can be added without a discount only.'}
       </p>
-      {all.map(({ p, stats, hostStats, gifts, discount }) => (
-        <section key={p.code} className="bento">
-          <div className="bento-head">
-            <h2>
-              {p.name} ({p.code}){p.active ? '' : ', switched off'}
-            </h2>
-          </div>
+      <FoldList
+        noun="partner"
+        filters={[
+          { key: 'owed', label: 'Owed money' },
+          { key: 'active', label: 'Active' },
+          { key: 'off', label: 'Switched off' },
+          { key: 'hosts', label: 'Refers hosts' },
+          { key: 'gifts', label: 'Has unused gifts' },
+        ]}
+        sorts={[
+          { key: 'owed', label: 'Most owed' },
+          { key: 'visits', label: 'Most link visits' },
+          { key: 'paid', label: 'Most paid signups' },
+          { key: 'hosts', label: 'Most hosts referred' },
+        ]}
+        items={all.map(({ p, stats, hostStats, gifts, discount }): FoldItem => {
+          const owedCents = stats.owedCents + hostStats.owedCents;
+          const forHosts = p.hostDiscountPct > 0 || p.hostBountyPct > 0;
+          return {
+            id: p.code,
+            title: `${p.name} (${p.code})`,
+            sub: `${stats.visits} visit${stats.visits === 1 ? '' : 's'}, ${stats.paid} paid signup${stats.paid === 1 ? '' : 's'}${hostsOn() ? `, ${hostStats.hosts} host${hostStats.hosts === 1 ? '' : 's'}, ${gifts.unused} unused gift${gifts.unused === 1 ? '' : 's'}` : ''}`,
+            badges: [
+              ...(owedCents > 0 ? [{ text: `Owed ${dollars(owedCents)}`, tone: 'warn' as const }] : []),
+              ...(discount === 'missing' ? [{ text: 'Discount missing', tone: 'bad' as const }] : []),
+              p.active ? { text: 'Active', tone: 'good' as const } : { text: 'Off', tone: 'quiet' as const },
+            ],
+            search: `${p.name} ${p.code}`.toLowerCase(),
+            flags: { owed: owedCents > 0, active: p.active, off: !p.active, hosts: forHosts, gifts: gifts.unused > 0 },
+            nums: { owed: owedCents, visits: stats.visits, paid: stats.paid, hosts: hostStats.hosts },
+            body: (
+              <>
           <p className="note" style={{ wordBreak: 'break-all' }}>
             Their link to share: {SITE}/r/{p.code}
             <br />
@@ -136,12 +162,19 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
               </button>
             </form>
           </div>
-        </section>
-      ))}
-      <section className="bento">
-        <div className="bento-head">
-          <h2>Add a partner</h2>
-        </div>
+              </>
+            ),
+          };
+        })}
+      />
+      <details className="fold" style={{ marginTop: 14 }}>
+        <summary>
+          <span className="fold-arrow" aria-hidden="true" />
+          <span className="fold-main">
+            <span className="fold-title">Add a partner</span>
+          </span>
+        </summary>
+        <div className="fold-body" style={{ paddingTop: 14 }}>
         <form method="post" action="/api/partners/admin" className="prefs">
           <input type="hidden" name="action" value="add" />
           <label className="signup-label" htmlFor="name">Name</label>
@@ -157,7 +190,8 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
           </button>
         </form>
         <p className="note">A discount creates the same code at Stripe, first year only. The code and the amounts cannot be edited afterwards: switch the partner off and add a new code instead.</p>
-      </section>
+        </div>
+      </details>
       {hostsOn() && <HostsSection />}
     </div>
   );
