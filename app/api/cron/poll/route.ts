@@ -10,6 +10,7 @@ import { hasDb, recordStatusChanges } from '@/lib/db';
 import { liveGuestDeps } from '@/lib/guest-send';
 import { runGuestAlerts, runGuestCleanup } from '@/lib/guests';
 import { hostsOn } from '@/lib/hosts';
+import { cleanApplications } from '@/lib/partner-applications';
 import { COMMUNITIES } from '@/lib/communities';
 import { isMailConfigured } from '@/lib/mailer';
 import { runStormEmails } from '@/lib/storm-mail';
@@ -36,6 +37,8 @@ export async function GET(request: Request) {
   // first so it still happens on a check where Caltrans does not answer.
   let guestCleanup: unknown = 'Cabin hosts are switched off.';
   if (hostsOn() && hasDb()) guestCleanup = await runGuestCleanup(new Date()).catch((e) => ({ error: e instanceof Error ? e.message : 'cleanup error' }));
+  // Partner applications never confirmed, and declined ones, go after 30 days.
+  if (hasDb()) await cleanApplications(new Date()).catch(() => 0);
   const snap = await getSnapshot();
   if (!snap.ok) return NextResponse.json({ ok: false, error: snap.error }, { status: 502 });
   if (!hasDb()) return NextResponse.json({ ok: false, error: 'DATABASE_URL is not set' }, { status: 500 });

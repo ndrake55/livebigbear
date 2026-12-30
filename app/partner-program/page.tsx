@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { isMailConfigured } from '@/lib/mailer';
+import { APPLY_NAME_MAX, APPLY_WHERE_MAX } from '@/lib/partner-applications';
+import { ApplyForm } from './apply-form';
 import { ExplainerVideo } from '../explainer-video';
 import Link from 'next/link';
 import { legal } from '@/lib/legal';
@@ -155,19 +158,19 @@ export default function PartnerProgramPage() {
         ))}
       </section>
 
-      <section>
+      <section id="apply">
         <h2>How to apply</h2>
         <p className="lede">
-          {l.email ? (
-            <>
-              Email <a href={`mailto:${l.email}?subject=${subject}`}>{l.email}</a> with who you are, where you would
-              share your link, and the code you would like (3 to 20 letters or numbers).
-            </>
-          ) : (
-            <>Applications open soon.</>
-          )}{' '}
-          A person reads every application, and we add partners by hand, so not everyone who applies is accepted.
+          Tell us who you are and where you would share your link. A person reads every application, and we add partners by hand, so not
+          everyone who applies is accepted. If you are, we email you your code, your link and your numbers page.
         </p>
+        {isMailConfigured() ? (
+          <div className="card">
+            <ApplyForm nameMax={APPLY_NAME_MAX} whereMax={APPLY_WHERE_MAX} />
+          </div>
+        ) : (
+          <p className="lede">Applications open soon.</p>
+        )}
       </section>
       <SiteFooter />
     </div>

@@ -8,6 +8,7 @@ import { hostsOn } from '@/lib/hosts';
 import { giftCounts } from '@/lib/host-gifts';
 import { hostReferralStats } from '@/lib/host-referrals';
 import { HostStatRows, StatRows } from '../stat-rows';
+import { suggestCode, waitingApplications } from '@/lib/partner-applications';
 import { type FoldItem, FoldList } from './fold-list';
 import { HostsSection } from './hosts-section';
 
@@ -52,6 +53,7 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
   }
   const partners = await listPartners();
   const all = await Promise.all(partners.map(async (p) => ({ p, stats: await partnerStats(p.code), hostStats: await hostReferralStats(p.code), gifts: await giftCounts(p.code), discount: await discountState(p).catch(() => 'unknown' as const) })));
+  const waiting = await waitingApplications();
   const owed = all.reduce((sum, x) => sum + x.stats.owedCents + x.hostStats.owedCents, 0);
   return (
     <div className="shell">
@@ -67,6 +69,57 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
       <p className="note">
         {partners.length} partner{partners.length === 1 ? '' : 's'}. Owed right now: {dollars(owed)}. {isStripeConfigured() ? '' : 'Stripe is not set up yet, so partners can be added without a discount only.'}
       </p>
+      {waiting.length > 0 && (
+        <section className="bento" id="applications">
+          <div className="bento-head">
+            <h2>
+              {waiting.length} application{waiting.length === 1 ? '' : 's'} waiting
+            </h2>
+          </div>
+          <p className="note" style={{ marginTop: 0 }}>
+            Each of these confirmed their email address. Approving makes them a partner and emails them their code and links. Declining sends nothing.
+          </p>
+          {waiting.map((a) => (
+            <div key={a.id} className="card" style={{ marginTop: 10 }}>
+              <p className="lede" style={{ marginBottom: 6 }}>
+                <strong>{a.name}</strong>
+              </p>
+              <p className="note" style={{ wordBreak: 'break-word' }}>
+                Where they would share: {a.where}
+                <br />
+                {a.email}
+                {a.phone ? `, ${a.phone}` : ''}
+              </p>
+              <form method="post" action="/api/partners/admin" className="prefs" style={{ marginTop: 10 }}>
+                <input type="hidden" name="id" value={a.id} />
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                  <label className="signup-label" style={{ margin: 0, flex: '1 1 160px' }}>
+                    Code
+                    <input className="signup-input" style={{ width: '100%', display: 'block' }} name="code" defaultValue={suggestCode(a.name)} maxLength={20} required />
+                  </label>
+                  <label className="signup-label" style={{ margin: 0 }}>
+                    Bounty $
+                    <input className="signup-input" style={{ width: 90, display: 'block' }} name="bounty" inputMode="decimal" defaultValue="5" />
+                  </label>
+                  <label className="signup-label" style={{ margin: 0 }}>
+                    Discount $
+                    <input className="signup-input" style={{ width: 90, display: 'block' }} name="discount" inputMode="decimal" defaultValue="0" />
+                  </label>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button className="button" type="submit" name="action" value="approve" style={{ flex: '1 1 160px' }}>
+                    Approve
+                  </button>
+                  <button className="button-quiet" type="submit" name="action" value="decline" formNoValidate style={{ minHeight: 48, borderRadius: 14, flex: '0 1 140px' }}>
+                    Decline
+                  </button>
+                </div>
+              </form>
+            </div>
+          ))}
+        </section>
+      )}
+
       <FoldList
         noun="partner"
         filters={[

@@ -653,3 +653,16 @@ Two 30-second videos from the marketing agency, made from a script checked again
 - The player (`app/explainer-video.tsx`) sits under the page heading. It shows the upright cut below 720 pixels wide and the wide cut above. It never plays by itself and downloads nothing until play is pressed, so page speed is unchanged.
 - The hosts video shows the Winter Pass and yearly prices ($49, $79, $179, $279) and "7 days free on yearly plans". **If a price changes, the video needs redoing or removing.**
 - The earlier combined video was not used: it told cabin hosts to put a partner link in their booking emails, which is the free partner route, not the paid host plan.
+
+### Partner applications: apply on the site, Neal approves (Dec 29, 2026)
+
+Replaces "email us" on `/partner-program`. Agreed with Neal on a call on Dec 29.
+
+- **The form**: name or business name, email, "Where would you share your link?" (required), phone (optional). No box for the applicant to propose their own rate.
+- **Confirm by email first.** The applicant gets a link, which opens a page with one button. Nothing reaches Neal until that button is pressed. That, a hidden trap field and limits (5 an hour per visitor, 2 a day per address, 60 a day for the site) are the spam guards.
+- **Neal is told** by email (`PARTNER_APPLY_NOTIFY_EMAIL`, or the reply address) and the application appears at the top of the owner page as "waiting".
+- **Approve**: Neal sets the code (one is suggested from the name), bounty and discount, and presses Approve. The partner is made the usual way and emailed their code, share link and private numbers page. Pressing Approve twice makes one partner. A code that is taken leaves the application waiting.
+- **Marketing is told only after approval** (`PARTNER_APPROVED_NOTIFY_EMAIL`), with who they are, where they share and how to reach them. Never the private numbers page.
+- **Decline** is silent: no email to anyone.
+- **Kept**: an approved application stays with the partner record. Unconfirmed and declined ones are deleted after 30 days. The Privacy page says so.
+- **Host percentages** for an agent are still set afterwards, on the partner's row ("Save host terms").
