@@ -162,6 +162,14 @@ export default function PrivacyPage() {
         </S>
       )}
 
+      <S title="Partner applications">
+        <p className="lede">
+          If you apply to the partner program, we keep the name, email address, optional phone number and the description you give of
+          where you would share your link. We use them to decide on your application and to contact you about it. If you are accepted,
+          they stay with your partner record. An application that is never confirmed, or is declined, is deleted after 30 days.
+        </p>
+      </S>
+
       <S title="How long we keep it">
         <p className="lede">
           Signups that are never confirmed are deleted after a week. We keep your address, number and settings while you are subscribed.
