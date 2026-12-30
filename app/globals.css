@@ -459,3 +459,11 @@ html[data-alerts='on'] .alert-prompt { display: none; }
 .fold-body { padding: 4px 14px 16px; border-top: 1px solid var(--line); }
 @media (min-width: 720px) { .fold-tools { grid-template-columns: 1fr auto; } }
 @media (prefers-reduced-motion: reduce) { .fold-arrow { transition: none; } }
+.explainer { margin: 0 0 18px; }
+.explainer video { display: block; width: 100%; height: auto; border-radius: 16px; background: #1b2a4a; }
+.explainer-tall { max-width: 300px; margin: 0 auto; }
+.explainer-wide { display: none !important; }
+@media (min-width: 720px) {
+  .explainer-tall { display: none !important; }
+  .explainer-wide { display: block !important; }
+}

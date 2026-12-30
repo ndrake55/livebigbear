@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ExplainerVideo } from '../explainer-video';
 import Link from 'next/link';
 import { legal } from '@/lib/legal';
 import { money, PAYOUT_MIN_CENTS, PAYOUT_WAYS, PAYOUT_WHEN, USUAL_BOUNTY_CENTS } from '@/lib/partner-offer';
@@ -52,6 +53,8 @@ export default function PartnerProgramPage() {
         <h1>Live Big Bear partner program</h1>
         <p>Earn when the people you send here sign up for text alerts.</p>
       </div>
+
+      <ExplainerVideo name="partners" label="A 30-second video: how the Live Big Bear partner program works" />
 
       <section>
         <p className="lede">
