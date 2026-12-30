@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ExplainerVideo } from '../explainer-video';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadGuestData } from '@/lib/guest-data';
@@ -103,6 +104,8 @@ export default async function HostsPage() {
         <h1>Road alerts for your Big Bear cabin guests</h1>
         <p>Your name on a live road page. Free alerts for their stay. No booking software to connect.</p>
       </div>
+
+      <ExplainerVideo name="hosts" label="A 30-second video: how guest road alerts work for cabin hosts" />
 
       <section>
         <p className="lede">

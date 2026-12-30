@@ -644,3 +644,12 @@ Neal asked for this on Dec 28 so the page stays short as agents, hosts and gifts
 - Temporary redirects (307), at the marketing agency's request, so they can be changed later.
 - Nothing changes for `livebigbear.com`, `www.livebigbear.com` or preview addresses. The rules are in `next.config.mjs`, first in the list.
 - The Stripe and Twilio webhooks and the scheduled check all use `www.livebigbear.com`, so they are not affected.
+
+### Explainer videos on the hosts and partner program pages (Dec 29, 2026)
+
+Two 30-second videos from the marketing agency, made from a script checked against the site: "Guest Road Alerts" for `/hosts` and "Partner Program" for `/partner-program`. Each has an upright cut for phones and a wide cut for tablets and laptops.
+
+- The files are in `public/video/` as smaller web copies (about 2 MB each, 720p) with a still image each. The agency's full-size originals are not in the repo.
+- The player (`app/explainer-video.tsx`) sits under the page heading. It shows the upright cut below 720 pixels wide and the wide cut above. It never plays by itself and downloads nothing until play is pressed, so page speed is unchanged.
+- The hosts video shows the Winter Pass and yearly prices ($49, $79, $179, $279) and "7 days free on yearly plans". **If a price changes, the video needs redoing or removing.**
+- The earlier combined video was not used: it told cabin hosts to put a partner link in their booking emails, which is the free partner route, not the paid host plan.
