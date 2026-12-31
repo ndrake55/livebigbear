@@ -11,6 +11,7 @@ import { HostStatRows, StatRows } from '../stat-rows';
 import { suggestCode, waitingApplications } from '@/lib/partner-applications';
 import { type FoldItem, FoldList } from './fold-list';
 import { HostsSection } from './hosts-section';
+import { IncidentLogSection } from './incident-log-section';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Partners', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -246,6 +247,7 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
         </div>
       </details>
       {hostsOn() && <HostsSection />}
+      <IncidentLogSection />
     </div>
   );
 }

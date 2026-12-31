@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server';
 import { runBackup } from '@/lib/backup';
 import { refreshDriveTimes } from '@/lib/drivetime';
 import { getIncidents } from '@/lib/chp';
-import { runBlockageAlerts } from '@/lib/blockage-alerts';
+import { type BlockageRun, runBlockageAlerts } from '@/lib/blockage-alerts';
+import { recordIncidents } from '@/lib/incident-log';
 import { blockageChanges, indexNowOn, notePing, pagesFor, pingIndexNow } from '@/lib/indexnow';
 import { getSnapshot } from '@/lib/caltrans';
 import { hasDb, recordStatusChanges } from '@/lib/db';
@@ -78,13 +79,19 @@ export async function GET(request: Request) {
     // through the same lists and switches as the alerts above. See lib/blockage-alerts.ts.
     const chp = await getIncidents().catch(() => null);
     let blockages: unknown = 'CHP could not be read.';
+    let blockageRun: BlockageRun | null = null;
     if (chp) {
       try {
-        blockages = await runBlockageAlerts(snap.routes, chp, await getWeather(COMMUNITIES[0]).catch(() => null), new Date());
+        blockageRun = await runBlockageAlerts(snap.routes, chp, await getWeather(COMMUNITIES[0]).catch(() => null), new Date());
+        blockages = blockageRun;
       } catch (e) {
         blockages = { error: e instanceof Error ? e.message : 'blockage alert error' };
       }
     }
+    // A record of what CHP reported and what was done about it, for the owner page. It only
+    // writes things down: a failure here changes nothing above.
+    let incidentLog: unknown = 'CHP could not be read.';
+    if (chp) incidentLog = await recordIncidents(chp, snap.routes.filter((r) => r.level === 'closed').map((r) => r.def.id), blockageRun, new Date()).catch((e) => ({ error: e instanceof Error ? e.message : 'incident log error' }));
     // Free alerts for cabin hosts' guests, after everyone on the paid plan has been told. A
     // failure here never holds up anything above.
     let guests: unknown = 'Cabin hosts are switched off.';
@@ -124,7 +131,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, blockages, guestCleanup, guests, backup, drive, indexNow, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, blockages, incidentLog, guestCleanup, guests, backup, drive, indexNow, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },
