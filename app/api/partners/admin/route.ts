@@ -1,5 +1,5 @@
 import { markHostPaidOut, setHostTerms } from '@/lib/host-referrals';
-import { adminCookieOk, createPartner, dollars, markPaidOut, repairDiscount, setPartnerActive } from '@/lib/partners';
+import { adminCookieOk, createPartner, dollars, markPaidOut, repairDiscount, setPartnerActive, newPartnerKey } from '@/lib/partners';
 import { isMailConfigured, sendMail, siteUrl } from '@/lib/mailer';
 import { approvedNotifyEmail, approveApplication, declineApplication, partnerApprovedMail, partnerWelcomeMail } from '@/lib/partner-applications';
 import { announceChoose } from '@/lib/choose-link';
@@ -43,6 +43,10 @@ export async function POST(request: Request) {
     }
     if (action === 'on' || action === 'off') {
       return back((await setPartnerActive(form.get('code'), action === 'on')) ? `Switched ${action}.` : 'No such partner.');
+    }
+    if (action === 'newkey') {
+      const p = await newPartnerKey(form.get('code'));
+      return back(p ? `${p.name} has a new private link. The old one no longer works. Open their row to copy the new one and send it to them.` : 'No such partner.');
     }
     if (action === 'repair') return back((await repairDiscount(form.get('code'))).say);
     if (action === 'paid') {
