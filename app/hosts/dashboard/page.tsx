@@ -19,6 +19,7 @@ export const metadata: Metadata = { title: 'Your host page', robots: { index: fa
 
 const SAY: Record<string, { text: string; bad?: boolean }> = {
   welcome: { text: 'You are set up. Your guest page is live.' },
+  welcomefree: { text: 'You are set up. Your guest page is live. The email address shown above is how you sign in next time, so check it is spelled right. If it is wrong, tell us and we will fix it.' },
   paid: { text: 'Thank you. Your plan is running again.' },
   saved: { text: 'Saved. Your guest page shows the change now.' },
   error: { text: 'Something went wrong on our side. Please try again in a minute.', bad: true },

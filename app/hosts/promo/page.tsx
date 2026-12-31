@@ -9,7 +9,6 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Your free guest road page', robots: { index: false, follow: false } };
 
 const SAY: Record<string, { text: string; bad?: boolean }> = {
-  sent: { text: 'Check your email. We sent a link to open your guest page. It works for 48 hours. Your spot is held once you open it and press the button.' },
   name: { text: 'That name cannot be used. It needs 2 to 40 characters, no web address, and cannot use words like Caltrans, CHP, Sheriff or Official.', bad: true },
   email: { text: 'That email address does not look right. Check the spelling and use one you keep.', bad: true },
   exists: { text: 'That email address already has a host page. Sign in to it instead. This offer is for new hosts.', bad: true },
@@ -27,7 +26,7 @@ export default async function HostPromoPage({ searchParams }: { searchParams: Pr
       <Link href="/hosts" className="back">
         <span aria-hidden="true">‹</span> For cabin hosts
       </Link>
-      {!promo || (!promoOpen(promo) && say !== 'sent') ? (
+      {!promo || !promoOpen(promo) ? (
         <div className="title">
           <h1>This offer is full</h1>
           <p>
@@ -45,7 +44,7 @@ export default async function HostPromoPage({ searchParams }: { searchParams: Pr
               {note.text}
             </p>
           )}
-          {say !== 'sent' && (
+          {(
             <>
               <section className="card">
                 <p className="lede">Your guests get a live road conditions page with your cabin&rsquo;s name on it, and free road alerts for the days of their stay. You get a link and a QR code to share.</p>
@@ -69,9 +68,9 @@ export default async function HostPromoPage({ searchParams }: { searchParams: Pr
                     <input className="signup-input" style={{ width: '100%' }} id="promo-email" name="email" type="email" required autoComplete="email" inputMode="email" />
                   </div>
                   <button className="button button-full" type="submit">
-                    Continue
+                    Open my guest page
                   </button>
-                  <p className="note">We email you a link to confirm your address. No card is asked for. There are a limited number of free spots, and yours is held once you confirm.</p>
+                  <p className="note">No card is asked for. Your email is how you sign in to your host page later, and where we send your welcome email, so check the spelling. There are a limited number of free spots.</p>
                 </form>
               </section>
             </>

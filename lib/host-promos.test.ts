@@ -157,13 +157,33 @@ describe('promo links in the app', () => {
     for (const f of [['app', 'api', 'hosts', 'promo', 'route.ts'], ['app', 'hosts', 'promo', 'page.tsx']]) expect(read(...f)).not.toMatch(/createPromo|setPromoOff/);
   });
 
-  it('a spot is taken only at the last button, never by opening a page or starting the form', () => {
-    for (const f of [['app', 'api', 'hosts', 'promo', 'route.ts'], ['app', 'hosts', 'promo', 'page.tsx'], ['app', 'hosts', 'confirm', 'page.tsx']]) expect(read(...f)).not.toMatch(/redeemPromo/);
+  it('a spot is taken only by sending the form, never by opening the link, and no confirm email is sent', () => {
+    // The pages never take a spot.
+    for (const f of [['app', 'hosts', 'promo', 'page.tsx'], ['app', 'hosts', 'confirm', 'page.tsx']]) expect(read(...f)).not.toMatch(/redeemPromo/);
+    const route = read('app', 'api', 'hosts', 'promo', 'route.ts');
+    expect(route).toContain('export async function POST');
+    expect(route).toContain("export const GET = () => NextResponse.json({ error: 'Use the link you were given.' }, { status: 405 });");
+    // Checked before the spot is taken: the link, the limit per visitor, the name and email, and that the address has a mail server.
+    for (const guard of ['promoOpen(promo)', 'hostAllow(', 'startHostSignup(', 'canReceiveMail(']) expect(route.indexOf(guard)).toBeLessThan(route.indexOf('redeemPromo('));
+    // Straight to the dashboard, signed in, with the note to check the address. No confirm email.
+    expect(route).toContain("'/hosts/dashboard?say=welcomefree'");
+    expect(route).toContain('hostSessionCookie(done.host.id)');
+    expect(route).not.toMatch(/hostPromoConfirmMail|confirmToken/);
+    expect(read('app', 'hosts', 'dashboard', 'page.tsx')).toContain('is how you sign in next time, so check it is spelled right');
+    // No Stripe on the free path, here or for a claim started before this change.
+    expect(route).not.toMatch(/createHostCheckout|hostPriceId|ensureHostCoupon|stripe/i);
     const checkout = read('app', 'api', 'hosts', 'checkout', 'route.ts');
     const branch = checkout.slice(checkout.indexOf('if (signup.promoId)'), checkout.indexOf('if (!hostSignupOpen(now)) return go(request, backTo);'));
     expect(branch).toContain('redeemPromo(signup, now)');
-    // No Stripe on the free path.
     expect(branch).not.toMatch(/createHostCheckout|hostPriceId|ensureHostCoupon/);
+  });
+
+  it('the owner page lists open promotions first and folds switched-off and full ones away', () => {
+    const section = read('app', 'partners', 'admin', 'hosts-section.tsx');
+    expect(section).toContain('const openPromos = promos.filter((p) => promoOpen(p));');
+    expect(section).toContain('const finishedPromos = promos.filter((p) => !promoOpen(p));');
+    expect(section.indexOf('{openPromos.map(promoRow)}')).toBeLessThan(section.indexOf('Finished promotions'));
+    expect(section.indexOf('Finished promotions')).toBeLessThan(section.indexOf('{finishedPromos.map(promoRow)}'));
   });
 
   it('the claim page is not indexed and is behind the hosts switch', () => {

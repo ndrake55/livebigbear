@@ -713,6 +713,17 @@ Agreed with Neal on a call. People forget they can tune their alerts and reply S
 - **One-off announcement**, only when Neal presses "Send the announcement" on the owner page: one text and, for a real confirmed address, one email to each text subscriber. Nobody gets it twice. People inside their quiet hours, or paused, are left for a later press. The text does not count against the daily limit.
 - Database: new table `text_choose_links`; new columns `email_subscribers.choose_link_at` and `choose_announced_at`. Additive. Expired links are deleted (with a `WHERE`) when a new one is made.
 
+### Promo links: no confirm email (Dec 31, 2026)
+
+Neal tried a promo link himself: the confirm email landed in junk at Outlook, and the steps felt like too many. For promo links only, the confirm step is gone.
+
+- The winner opens the link, types a cabin name and an email, presses "Open my guest page", and is on their dashboard, signed in.
+- The spot is taken when the form is sent. Opening the link still uses nothing.
+- In place of the confirm step: the address is checked for spelling and for a mail server; a welcome email goes to it; the dashboard shows the address with a note to check it, because it is how they sign in next time.
+- The risk accepted: a mistyped address means they cannot sign in again from another device until Neal fixes it by hand. The link is handed out privately, so this is small.
+- Paid signup and gift links still confirm the email first. Nothing about them changed.
+- A promo claim started before this change (a confirm email already sent) still works.
+
 ### Owner can change a host's sign-in email (Dec 31, 2026)
 
 Neal's case: an employee signed the agency up with a work address, then left, and the address was deleted. Hosts sign in by emailed link only, so they were locked out with no fix.
