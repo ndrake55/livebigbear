@@ -148,7 +148,15 @@ export async function hostFromCookies(header: string | null | undefined, now = D
   } catch {
     return null;
   }
-  return id ? hostById(id) : null;
+  if (!id) return null;
+  const host = await hostById(id);
+  // Signed in before the owner changed this account's sign-in email: no longer in.
+  if (host?.sessionsAfter) {
+    const expires = Number(found.slice(HOST_COOKIE.length + 1).split('.')[1]);
+    const issued = (expires - HOST_SESSION_DAYS * 86_400) * 1000;
+    if (!(issued >= host.sessionsAfter.getTime())) return null;
+  }
+  return host;
 }
 
 // ───────────────────────── What Stripe tells us ─────────────────────────

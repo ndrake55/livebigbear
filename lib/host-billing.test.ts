@@ -300,7 +300,7 @@ describe('what a host can change', () => {
 });
 
 describe('what the host sees about their plan', () => {
-  const base = { id: '1', email: 'h@example.com', name: 'Cozy', slug: 'cozy', community: 'Big Bear Lake', note: '', color: 'pine', source: 'signup', createdAt: NOW, customer: 'cus_1', subscription: '', trialEnd: null, periodEnd: null, cancelAtPeriodEnd: false, graceUntil: null, trialTexts: 0, giftedBy: '', promoId: '' } as const;
+  const base = { id: '1', email: 'h@example.com', name: 'Cozy', slug: 'cozy', community: 'Big Bear Lake', note: '', color: 'pine', source: 'signup', createdAt: NOW, customer: 'cus_1', subscription: '', trialEnd: null, periodEnd: null, cancelAtPeriodEnd: false, graceUntil: null, trialTexts: 0, giftedBy: '', promoId: '', sessionsAfter: null } as const;
   it('says it in one plain sentence', () => {
     expect(planSentence({ ...base, tier: 'solo', pass: 'winter', status: 'active', accessUntil: new Date('2027-05-01T06:59:59Z') }, NOW)).toBe('Paid through April 30, 2027. It does not renew.');
     expect(planSentence({ ...base, tier: 'solo', pass: 'yearly', status: 'trialing', accessUntil: null, subscription: 'sub_1', trialEnd: new Date('2027-01-03T20:00:00Z') }, NOW)).toBe('Free trial until January 3, 2027, then $79 a year. Cancel before then under Billing and you pay nothing.');

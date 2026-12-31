@@ -712,3 +712,16 @@ Agreed with Neal on a call. People forget they can tune their alerts and reply S
 - **On every alert email**: a clear "Choose your alerts" line under the headline, as well as the small print link.
 - **One-off announcement**, only when Neal presses "Send the announcement" on the owner page: one text and, for a real confirmed address, one email to each text subscriber. Nobody gets it twice. People inside their quiet hours, or paused, are left for a later press. The text does not count against the daily limit.
 - Database: new table `text_choose_links`; new columns `email_subscribers.choose_link_at` and `choose_announced_at`. Additive. Expired links are deleted (with a `WHERE`) when a new one is made.
+
+### Owner can change a host's sign-in email (Dec 31, 2026)
+
+Neal's case: an employee signed the agency up with a work address, then left, and the address was deleted. Hosts sign in by emailed link only, so they were locked out with no fix.
+
+- Owner page, in each host's row: "Change their sign-in email". Type the new address and press the button.
+- The account moves to the new address. The guest page, its address, the plan and the guests are untouched.
+- Every browser signed in before the change is signed out (`host_accounts.sessions_after`), so whoever held the old address is no longer in.
+- A sign-in link is emailed to the new address.
+- Refused: a bad or temporary address, the same address, or one another host already uses.
+- It is the owner's job to be sure the person asking really is from that cabin or agency. The page says so.
+- For a paid host, Stripe still has the old address for receipts. That is changed in Stripe.
+- Partners are different: their private numbers page is a link, not an email sign-in. The owner page shows each partner's link, so it can be sent to someone new. There is no way yet to replace a partner's link with a new one.
