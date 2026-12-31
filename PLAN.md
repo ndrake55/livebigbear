@@ -689,3 +689,16 @@ Neal asked what CHP reported on the roads to Big Bear today and whether we flagg
 - Kept 30 days. CHP's public log only: nothing about any person.
 - Owner page, "CHP incident log": counts, then a folding list with filters (today, alert sent, every lane, some lanes, no lanes).
 - A record only. It changes nothing about who is alerted. It is there to decide, from real numbers, which crash choices are worth offering subscribers.
+
+### Crash texts: subscribers choose how much (Dec 30, 2026)
+
+Neal: "we want the user to be able to choose whatever data they want", and "we have to be respectful". Start quiet; let people turn it up.
+
+- New text setting, "Crashes: text me": only when every lane is blocked (the default, and where everyone starts) / when any lane is blocked / every crash on the highways.
+- Nobody's texts change unless they change the setting.
+- Rules: one text per report per person, no "cleared" follow-up; two checks before a text; never about a report first seen over an hour ago; roads, days, pause, quiet hours and daily limit apply; one text of the daily limit is always left free for a closing; highways only, never streets inside the valley; never fires, roadwork or weather reports; nothing for a road Caltrans has closed; nothing during a CHP outage.
+- `CRASH_TEXTS=off` switches it off without a deploy of code. `TEXT_ALERTS=off` does too.
+- Cabin guests are not included.
+- The incident log shows how many crash texts each report sent.
+- Database: new table `crash_text_log` (report, subscriber id, time; kept 30 days), new column `chp_incident_log.crash_texts`.
+- Still to do, agreed on the call: "Choose your alerts" with a link on the welcome text; a backup alert for slow drives (design not settled).

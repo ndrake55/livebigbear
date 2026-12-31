@@ -32,7 +32,7 @@ export async function IncidentLogSection() {
           <p className="note">
             Last {INCIDENT_LOG_DAYS} days: {all.length} report{all.length === 1 ? '' : 's'} on our roads, {all.filter((i) => pacificDay(i.firstSeen) === today).length} today. Every lane blocked: {all.filter((i) => i.worst === 'closed').length}. Some lanes blocked: {all.filter((i) => i.worst === 'blocking').length}. No lanes blocked: {all.filter((i) => i.worst === 'info').length}. Alerts sent: {all.filter((i) => i.outcome === 'alerted').length}.
           </p>
-          <p className="note">An alert goes out only when CHP reports every lane blocked on two checks in a row. Roadwork is left out. Times are when our ten-minute check saw the report, not when CHP opened it.</p>
+          <p className="note">An alert to everyone goes out only when CHP reports every lane blocked on two checks in a row. Subscribers who turned their crash setting up also get a text for smaller crashes. Roadwork is left out. Times are when our ten-minute check saw the report, not when CHP opened it.</p>
           <FoldList
             noun="report"
             filters={[
@@ -73,6 +73,7 @@ export async function IncidentLogSection() {
                     <br />
                     <strong>{OUTCOME_WORDS[i.outcome]}.</strong>
                     {i.announcedAt ? ` ${when(i.announcedAt)}: ${i.texts} text${i.texts === 1 ? '' : 's'}, ${i.emails} email${i.emails === 1 ? '' : 's'}.` : ''}
+                    {i.crashTexts > 0 ? ` Crash texts to subscribers who asked for them: ${i.crashTexts}.` : ''}
                   </p>
                 ),
               };
