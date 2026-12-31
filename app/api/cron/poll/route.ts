@@ -4,6 +4,7 @@ import { runBackup } from '@/lib/backup';
 import { refreshDriveTimes } from '@/lib/drivetime';
 import { getIncidents } from '@/lib/chp';
 import { type BlockageRun, runBlockageAlerts } from '@/lib/blockage-alerts';
+import { cleanCrashTextLog, runCrashTexts } from '@/lib/crash-texts';
 import { recordIncidents } from '@/lib/incident-log';
 import { blockageChanges, indexNowOn, notePing, pagesFor, pingIndexNow } from '@/lib/indexnow';
 import { getSnapshot } from '@/lib/caltrans';
@@ -91,7 +92,15 @@ export async function GET(request: Request) {
     // A record of what CHP reported and what was done about it, for the owner page. It only
     // writes things down: a failure here changes nothing above.
     let incidentLog: unknown = 'CHP could not be read.';
+    let crashTexts: unknown = 'CHP could not be read.';
     if (chp) incidentLog = await recordIncidents(chp, snap.routes.filter((r) => r.level === 'closed').map((r) => r.def.id), blockageRun, new Date()).catch((e) => ({ error: e instanceof Error ? e.message : 'incident log error' }));
+    // Crash texts for subscribers who turned the crash setting up from its default. Off unless
+    // chosen. It reads the incident log just written, so it runs after it. See lib/crash-texts.ts.
+    if (chp) {
+      const closedNow = snap.routes.filter((r) => r.level === 'closed').map((r) => r.def.id);
+      crashTexts = await runCrashTexts(chp, closedNow, new Date()).catch((e) => ({ error: e instanceof Error ? e.message : 'crash text error' }));
+      await cleanCrashTextLog(new Date()).catch(() => 0);
+    }
     // Free alerts for cabin hosts' guests, after everyone on the paid plan has been told. A
     // failure here never holds up anything above.
     let guests: unknown = 'Cabin hosts are switched off.';
@@ -131,7 +140,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, blockages, incidentLog, guestCleanup, guests, backup, drive, indexNow, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, blockages, incidentLog, crashTexts, guestCleanup, guests, backup, drive, indexNow, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },
