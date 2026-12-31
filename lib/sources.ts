@@ -52,7 +52,7 @@ export const SOURCES: Source[] = [
     id: 'drive',
     what: 'Drive times',
     from: 'TomTom',
-    how: 'Checked every 40 minutes, from 5 AM to 11 PM',
+    how: 'Checked every 20 minutes at busy times and every 40 minutes otherwise, from 5 AM to 11 PM',
     limits:
       'Each time is from the bottom of the road to Big Bear Lake village, with live traffic, compared with TomTom’s usual time for that hour. It can be up to 40 minutes old, so a new crash may not show yet. It does not include chain control stops or putting chains on, and no time is shown for a way with a closed or blocked road.',
     url: 'https://www.tomtom.com/traffic-index/',

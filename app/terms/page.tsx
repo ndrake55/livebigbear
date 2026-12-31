@@ -69,7 +69,8 @@ export default function TermsPage() {
         <p className="lede">
           <strong>How often.</strong> Message frequency varies with the weather. Most days there are none. On storm days there can be
           several, up to the daily limit you choose in your settings (10 at most). If you choose to be texted about smaller crashes, there
-          can be more on any day, inside the same daily limit.
+          can be more on any day, inside the same daily limit. A text can also tell you when a drive up or down the hill is running much
+          slower than usual, which you can turn down or off in your settings.
         </p>
         <p className="lede">
           <strong>Cost of messages.</strong> Message and data rates may apply, depending on your mobile plan.

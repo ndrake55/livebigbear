@@ -11,10 +11,23 @@ import { getSql, hasDb, type Sql } from './db';
  *  - it asks at most every REFRESH_MINUTES, between FIRST_HOUR and LAST_HOUR Pacific;
  *  - eight requests a time (four ways, up and down), one after another, never side by side,
  *    because TomTom also limits requests per second.
- * That is 27 rounds x 8 = 216 requests a day, about 6,700 a month. A request TomTom turns away
- * for coming too fast is tried once more, so a bad day can cost a few extra.
+ * That is 27 rounds x 8 = 216 requests on an ordinary day. A request TomTom turns away for
+ * coming too fast is tried once more, so a bad day can cost a few extra.
+ *
+ * Busy times get checked twice as often (Dec 31, 2026). Live Cajon Pass gave up its Las Vegas
+ * leg (9,424 requests in a 31-day month, down from 12,028), and that room is spent here on the
+ * hours when the hill backs up: Friday 2 PM to 10 PM, Saturday 7 AM to noon, Sunday 11 AM to
+ * 8 PM. In those hours a round runs every BUSY_MINUTES. That adds 32 rounds a week:
+ *   Friday 312, Saturday 272, Sunday 320, other days 216 requests. At most about 8,000 a month.
+ * With Cajon's 9,424 that is about 17,400 of the 20,000.
+ * Setting DRIVE_BUSY=on in Vercel makes every hour a busy hour (432 a day), for a holiday; it
+ * should not stay on for more than a few days.
  */
 export const REFRESH_MINUTES = 40;
+/** The wait between rounds in the busy hours. The scheduled job runs every ten minutes, so this must be a multiple of ten. */
+export const BUSY_MINUTES = 20;
+/** Pacific busy hours by day of the week (0 is Sunday): from the first hour up to, not including, the second. */
+export const BUSY_HOURS: Record<number, [number, number]> = { 5: [14, 22], 6: [7, 12], 0: [11, 20] };
 export const FIRST_HOUR = 5;
 export const LAST_HOUR = 23;
 /** A time older than this is not shown as current. */
@@ -122,6 +135,15 @@ interface Kept {
 const KEY = 'drive_times';
 const table = (sql: Sql) => sql`CREATE TABLE IF NOT EXISTS app_notes (key TEXT PRIMARY KEY, value TEXT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`;
 const pacific = (now: Date) => new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
+/** True in the hours when the hill usually backs up, or all day when DRIVE_BUSY is on. */
+export const isBusy = (now: Date) => {
+  if (process.env.DRIVE_BUSY === 'on') return true;
+  const d = pacific(now);
+  const span = BUSY_HOURS[d.getDay()];
+  return Boolean(span) && d.getHours() >= span[0] && d.getHours() < span[1];
+};
+/** How long to wait between rounds right now. */
+export const refreshMinutes = (now: Date) => (isBusy(now) ? BUSY_MINUTES : REFRESH_MINUTES);
 export const inHours = (now: Date) => {
   const h = pacific(now).getHours();
   return h >= FIRST_HOUR && h < LAST_HOUR;
@@ -173,7 +195,7 @@ export async function refreshDriveTimes(now: Date, sql?: Sql, ask: Ask = askTomT
   await table(run);
   const last = await readKept(run).catch(() => null);
   // A minute of slack, so a job that starts a few seconds early does not wait a whole extra round.
-  if (last && now.getTime() - Date.parse(last.at) < (REFRESH_MINUTES - 1) * 60_000) return 'Still fresh.';
+  if (last && now.getTime() - Date.parse(last.at) < (refreshMinutes(now) - 1) * 60_000) return 'Still fresh.';
 
   const trips: Trip[] = [];
   const errors: string[] = [];

@@ -124,6 +124,8 @@ export function announceMail(to: string, manageUrl: string, unsubscribeUrl: stri
     '',
     'New: crashes. You start on the quietest setting, a text only when every lane of a road is blocked. You can turn that up to any lane blocked, or every crash on the highways. Your quiet hours and daily limit still apply.',
     '',
+    'New: backups. You get a text when a drive up or down the hill is running an hour or more slower than usual. You can make that 30 or 15 minutes, or turn it off.',
+    '',
     `Choose your alerts: ${manageUrl}`,
     '',
     'Nothing changes unless you change it.',
@@ -135,6 +137,7 @@ export function announceMail(to: string, manageUrl: string, unsubscribeUrl: stri
 <p style="margin:0 0 6px;font-size:20px;font-weight:800">Live Big Bear</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.5">You can now choose exactly which alerts you get by text.</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.5"><strong>New: crashes.</strong> You start on the quietest setting, a text only when every lane of a road is blocked. You can turn that up to any lane blocked, or every crash on the highways. Your quiet hours and daily limit still apply.</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.5"><strong>New: backups.</strong> You get a text when a drive up or down the hill is running an hour or more slower than usual. You can make that 30 or 15 minutes, or turn it off.</p>
 <p style="margin:0 0 18px"><a href="${manageUrl}" style="display:inline-block;background:#1F4E9C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:12px">Choose your alerts</a></p>
 <p style="margin:0;font-size:13px;line-height:1.5;color:#4A5B6C">Nothing changes unless you change it. <a href="${unsubscribeUrl}" style="color:#4A5B6C">Unsubscribe from emails</a></p>
 </div></body></html>`;
