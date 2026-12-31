@@ -56,6 +56,20 @@ export async function HostsSection() {
               ) : (
                 <p className="note">Nobody has claimed a spot yet.</p>
               )}
+              <form method="post" action="/api/hosts/admin" className="prefs" style={{ marginTop: 8 }}>
+                <input type="hidden" name="id" value={p.id} />
+                <input type="hidden" name="action" value="promo-spots" />
+                <label className="signup-label" htmlFor={`promo-spots-${p.id}`}>
+                  Number of spots ({Math.max(1, p.claimed)} to {PROMO_SPOTS_MAX})
+                </label>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <input className="signup-input" style={{ width: 110 }} id={`promo-spots-${p.id}`} name="spots" type="number" min={Math.max(1, p.claimed)} max={PROMO_SPOTS_MAX} defaultValue={p.spots} required inputMode="numeric" />
+                  <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+                    Change spots
+                  </button>
+                </div>
+                <p className="note">The link stays the same. It cannot go below the number already claimed.</p>
+              </form>
               <form method="post" action="/api/hosts/admin" style={{ marginTop: 8 }}>
                 <input type="hidden" name="id" value={p.id} />
                 <input type="hidden" name="action" value={p.off ? 'promo-on' : 'promo-off'} />

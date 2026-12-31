@@ -1,4 +1,4 @@
-import { createPromo, setPromoOff } from '@/lib/host-promos';
+import { createPromo, setPromoOff, setPromoSpots } from '@/lib/host-promos';
 import { loginToken } from '@/lib/host-billing';
 import { hostLoginMail } from '@/lib/host-mail';
 import { changeHostEmail, createHost, hostsOn, setHostSuspended } from '@/lib/hosts';
@@ -47,6 +47,10 @@ export async function POST(request: Request) {
     if (action === 'promo-add') {
       const made = await createPromo({ name: form.get('name'), tier: form.get('tier'), pass: form.get('pass'), spots: form.get('spots') });
       return go(request, `/partners/admin?say=${encodeURIComponent(made.ok ? `Promo link made: ${made.promo.name}. Copy the link from its row.` : made.problem)}#promos`);
+    }
+    if (action === 'promo-spots') {
+      const changed = await setPromoSpots(form.get('id'), form.get('spots'));
+      return go(request, `/partners/admin?say=${encodeURIComponent(changed.ok ? `${changed.promo.name} now has ${changed.promo.spots} spot${changed.promo.spots === 1 ? '' : 's'}: ${changed.promo.claimed} claimed, ${changed.promo.spots - changed.promo.claimed} left. The link is the same.` : changed.problem)}#promos`);
     }
     if (action === 'promo-off' || action === 'promo-on') {
       return go(request, `/partners/admin?say=${encodeURIComponent((await setPromoOff(form.get('id'), action === 'promo-off')) ? `Promo link switched ${action === 'promo-off' ? 'off' : 'back on'}.` : 'Nothing changed.')}#promos`);
