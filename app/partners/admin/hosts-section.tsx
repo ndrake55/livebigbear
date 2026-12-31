@@ -19,6 +19,56 @@ export async function HostsSection() {
   const promos = await listPromos();
   const claimers = await promoClaimers();
   const onSale = passesOnSale(now);
+  // One promotion's row. Open ones are listed first; switched-off and full ones are folded away below.
+  const promoRow = (p: (typeof promos)[number]) => {
+        const who = claimers[p.id] ?? [];
+        const link = `${SITE}/hosts/promo?token=${promoToken(p)}`;
+        return (
+          <details key={p.id} className="fold">
+            <summary>
+              <span className="fold-arrow" aria-hidden="true" />
+              <span className="fold-main">
+                <span className="fold-title">{p.name}</span>
+                <span className="fold-sub">
+                  {promoLabel(p.tier, p.pass)}. {p.claimed} of {p.spots} claimed
+                </span>
+              </span>
+              <span className="fold-badges">
+                <span className={`fold-badge fold-${p.off ? 'quiet' : promoOpen(p) ? 'good' : 'warn'}`}>{p.off ? 'Off' : promoOpen(p) ? 'Open' : 'Full'}</span>
+              </span>
+            </summary>
+            <div className="fold-body" style={{ paddingTop: 14 }}>
+              <label className="signup-label" htmlFor={`promo-link-${p.id}`}>
+                The link to send
+              </label>
+              <input className="signup-input" style={{ width: '100%' }} id={`promo-link-${p.id}`} readOnly value={link} />
+              <p className="note">Works until it is full, you switch it off, or one year after it was made.</p>
+              {who.length > 0 ? (
+                <p className="note" style={{ wordBreak: 'break-word' }}>
+                  Claimed by:
+                  {who.map((w) => (
+                    <span key={w.slug}>
+                      <br />
+                      <a href={`/p/${w.slug}`}>{w.name}</a>, {w.email}
+                    </span>
+                  ))}
+                </p>
+              ) : (
+                <p className="note">Nobody has claimed a spot yet.</p>
+              )}
+              <form method="post" action="/api/hosts/admin" style={{ marginTop: 8 }}>
+                <input type="hidden" name="id" value={p.id} />
+                <input type="hidden" name="action" value={p.off ? 'promo-on' : 'promo-off'} />
+                <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+                  Switch {p.off ? 'back on' : 'off'}
+                </button>
+              </form>
+            </div>
+          </details>
+        );
+  };
+  const openPromos = promos.filter((p) => promoOpen(p));
+  const finishedPromos = promos.filter((p) => !promoOpen(p));
   return (
     <>
       <div className="title" id="hosts">
@@ -162,53 +212,25 @@ export async function HostsSection() {
       <p className="note">
         One link per promotion, to hand out yourself. Each person who opens it types a cabin name and an email and lands on their own host page, with nothing to pay and no confirm email. A spot is used only when a page is made. Anyone who has the link can claim a spot until it is full, so send it privately.
       </p>
-      {promos.map((p) => {
-        const who = claimers[p.id] ?? [];
-        const link = `${SITE}/hosts/promo?token=${promoToken(p)}`;
-        return (
-          <details key={p.id} className="fold">
-            <summary>
-              <span className="fold-arrow" aria-hidden="true" />
-              <span className="fold-main">
-                <span className="fold-title">{p.name}</span>
-                <span className="fold-sub">
-                  {promoLabel(p.tier, p.pass)}. {p.claimed} of {p.spots} claimed
-                </span>
+      {openPromos.length === 0 && promos.length > 0 && <p className="note">No promotion is open right now.</p>}
+      {openPromos.map(promoRow)}
+      {finishedPromos.length > 0 && (
+        <details className="fold" style={{ marginTop: 14 }}>
+          <summary>
+            <span className="fold-arrow" aria-hidden="true" />
+            <span className="fold-main">
+              <span className="fold-title">Finished promotions</span>
+              <span className="fold-sub">
+                {finishedPromos.length} switched off or full. {finishedPromos.reduce((n, p) => n + p.claimed, 0)} claimed in all
               </span>
-              <span className="fold-badges">
-                <span className={`fold-badge fold-${p.off ? 'quiet' : promoOpen(p) ? 'good' : 'warn'}`}>{p.off ? 'Off' : promoOpen(p) ? 'Open' : 'Full'}</span>
-              </span>
-            </summary>
-            <div className="fold-body" style={{ paddingTop: 14 }}>
-              <label className="signup-label" htmlFor={`promo-link-${p.id}`}>
-                The link to send
-              </label>
-              <input className="signup-input" style={{ width: '100%' }} id={`promo-link-${p.id}`} readOnly value={link} />
-              <p className="note">Works until it is full, you switch it off, or one year after it was made.</p>
-              {who.length > 0 ? (
-                <p className="note" style={{ wordBreak: 'break-word' }}>
-                  Claimed by:
-                  {who.map((w) => (
-                    <span key={w.slug}>
-                      <br />
-                      <a href={`/p/${w.slug}`}>{w.name}</a>, {w.email}
-                    </span>
-                  ))}
-                </p>
-              ) : (
-                <p className="note">Nobody has claimed a spot yet.</p>
-              )}
-              <form method="post" action="/api/hosts/admin" style={{ marginTop: 8 }}>
-                <input type="hidden" name="id" value={p.id} />
-                <input type="hidden" name="action" value={p.off ? 'promo-on' : 'promo-off'} />
-                <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
-                  Switch {p.off ? 'back on' : 'off'}
-                </button>
-              </form>
-            </div>
-          </details>
-        );
-      })}
+            </span>
+          </summary>
+          <div className="fold-body" style={{ paddingTop: 10 }}>
+            <p className="note">A switched-off promotion can be switched back on. Hosts who claimed keep their plan either way.</p>
+            {finishedPromos.map(promoRow)}
+          </div>
+        </details>
+      )}
       <details className="fold" style={{ marginTop: 14 }}>
         <summary>
           <span className="fold-arrow" aria-hidden="true" />

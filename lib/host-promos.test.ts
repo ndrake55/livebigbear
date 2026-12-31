@@ -178,6 +178,14 @@ describe('promo links in the app', () => {
     expect(branch).not.toMatch(/createHostCheckout|hostPriceId|ensureHostCoupon/);
   });
 
+  it('the owner page lists open promotions first and folds switched-off and full ones away', () => {
+    const section = read('app', 'partners', 'admin', 'hosts-section.tsx');
+    expect(section).toContain('const openPromos = promos.filter((p) => promoOpen(p));');
+    expect(section).toContain('const finishedPromos = promos.filter((p) => !promoOpen(p));');
+    expect(section.indexOf('{openPromos.map(promoRow)}')).toBeLessThan(section.indexOf('Finished promotions'));
+    expect(section.indexOf('Finished promotions')).toBeLessThan(section.indexOf('{finishedPromos.map(promoRow)}'));
+  });
+
   it('the claim page is not indexed and is behind the hosts switch', () => {
     const page = read('app', 'hosts', 'promo', 'page.tsx');
     expect(page).toContain('robots: { index: false, follow: false }');
