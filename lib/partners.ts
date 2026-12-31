@@ -359,5 +359,19 @@ export function adminCookieOk(header: string | null): boolean {
   const m = new RegExp(`(?:^|;\\s*)${ADMIN_COOKIE}=([^;]+)`).exec(header ?? '');
   return Boolean(m && same(m[1], adminCookieValue()));
 }
+/**
+ * Gives a partner a new private numbers page link and makes the old one stop working at once
+ * (Dec 31, 2026). For when the person who held the link has left, or it went somewhere it should
+ * not have. Nothing else changes: the code, the share link, the discount, what is owed and the
+ * history all stay. The new link is shown on the owner page, for the owner to send on.
+ */
+export async function newPartnerKey(rawCode: unknown): Promise<Partner | null> {
+  const code = cleanCode(rawCode);
+  if (!code) return null;
+  await ensurePartnerTables();
+  const rows = await getSql()`UPDATE partners SET key = ${randomBytes(18).toString('base64url')} WHERE code = ${code} RETURNING code`;
+  return rows[0] ? partnerByCode(code) : null;
+}
+
 /** True when the key in a partner's private link is theirs. */
 export const partnerKeyOk = (p: Partner, key: unknown) => same(String(key ?? ''), p.key);

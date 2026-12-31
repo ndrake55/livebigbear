@@ -163,6 +163,17 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
             Bounty {dollars(p.bountyCents)} per paid signup. {p.discountCents > 0 ? `Discount ${dollars(p.discountCents)} off the first year.` : 'No discount.'}
             {discount === 'working' ? ' Stripe has the discount code: working.' : discount === 'unknown' ? ' Could not check the discount code at Stripe.' : ''}
           </p>
+          <details style={{ marginBottom: 10 }}>
+            <summary className="note" style={{ cursor: 'pointer' }}>Give them a new private link</summary>
+            <form method="post" action="/api/partners/admin" style={{ marginTop: 8 }}>
+              <input type="hidden" name="code" value={p.code} />
+              <input type="hidden" name="action" value="newkey" />
+              <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+                Make a new private link
+              </button>
+              <p className="note">The old link to their numbers page stops working straight away, and the new one appears above for you to send. Use it when the person who had the link has left. Their code, their link to share, their discount and what they are owed do not change.</p>
+            </form>
+          </details>
           {discount === 'missing' && (
             <div className="notice">
               Stripe does not have this discount code, so this link opens checkout at full price. That happens when the code was made with Stripe&apos;s test keys and the site now uses live keys, or the other way round. Signups are still credited.
