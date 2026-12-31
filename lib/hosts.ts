@@ -135,6 +135,9 @@ export function ensureHostTables(): Promise<void> {
     // Gifts (Dec 28, 2026): a signup that redeems a prepaid gift, and who a host's plan was a gift from.
     await sql`ALTER TABLE host_signups ADD COLUMN IF NOT EXISTS gift_id BIGINT`;
     await sql`ALTER TABLE host_accounts ADD COLUMN IF NOT EXISTS gifted_by TEXT`;
+    // Free promo links (Dec 30, 2026): a signup that claims a promo spot, and which promotion a host came from.
+    await sql`ALTER TABLE host_signups ADD COLUMN IF NOT EXISTS promo_id BIGINT`;
+    await sql`ALTER TABLE host_accounts ADD COLUMN IF NOT EXISTS promo_id BIGINT`;
     // Each Stripe notice is handled once, even when Stripe sends it twice.
     await sql`
       CREATE TABLE IF NOT EXISTS host_stripe_events (
@@ -250,6 +253,8 @@ export interface Host {
   trialTexts: number;
   /** The partner who paid for this host's plan as a gift. Empty for none. */
   giftedBy: string;
+  /** The free promotion this host claimed a spot in. Empty for none. */
+  promoId: string;
 }
 
 export const toHost = (r: Record<string, any>): Host => ({
@@ -274,6 +279,7 @@ export const toHost = (r: Record<string, any>): Host => ({
   graceUntil: r.grace_until ? new Date(r.grace_until) : null,
   trialTexts: Number(r.trial_texts ?? 0),
   giftedBy: String(r.gifted_by ?? ''),
+  promoId: r.promo_id ? String(r.promo_id) : '',
 });
 
 /**

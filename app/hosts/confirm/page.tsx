@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { signupById } from '@/lib/host-billing';
 import { giftById, giftLabel, giftUsable } from '@/lib/host-gifts';
 import { planLine } from '@/lib/host-mail';
+import { promoById, promoLabel, promoOpen } from '@/lib/host-promos';
 import { hostPriceAfter, hostTerms } from '@/lib/host-referrals';
 import { HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, passesOnSale } from '@/lib/host-rules';
 import { money } from '@/lib/partner-offer';
@@ -30,8 +31,9 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
     signup = null;
   }
   // A gift is already paid for, so it does not depend on what is on sale today.
-  const onSale = signup ? Boolean(signup.giftId) || passesOnSale(new Date()).includes(signup.pass) : false;
+  const onSale = signup ? Boolean(signup.giftId || signup.promoId) || passesOnSale(new Date()).includes(signup.pass) : false;
   const terms = signup?.ref ? await hostTerms(signup.ref).catch(() => null) : null;
+  const promo = signup?.promoId ? await promoById(signup.promoId).catch(() => null) : null;
   const gift = signup?.giftId ? await giftById(signup.giftId).catch(() => null) : null;
 
   return (
@@ -78,6 +80,34 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
               </p>
               <p className="lede">{giftLabel(gift.gift.tier, gift.gift.pass)}</p>
               <p className="host-say">A gift from {gift.partner.name}. Already paid for.</p>
+              <form method="post" action="/api/hosts/checkout" style={{ marginTop: 14 }}>
+                <input type="hidden" name="token" value={token ?? ''} />
+                <button className="button button-full" type="submit">
+                  Open my guest page
+                </button>
+              </form>
+            </section>
+          </>
+        )
+      ) : signup.promoId ? (
+        !promo || !promoOpen(promo) || state === 'promofull' ? (
+          <div className="title">
+            <h1>This offer is full</h1>
+            <p>All the free spots have been taken, or the offer has ended. You can still <Link href="/hosts">see the plans</Link>.</p>
+          </div>
+        ) : (
+          <>
+            <div className="title">
+              <h1>One more step</h1>
+              <p>Your email is confirmed. There is nothing to pay and no card is asked for.</p>
+            </div>
+            {state === 'error' && <p className="host-say host-say-bad">Your guest page could not be made. Please try again in a minute.</p>}
+            <section className="card">
+              <p className="lede">
+                <strong>{signup.name}</strong>
+              </p>
+              <p className="lede">{promoLabel(promo.tier, promo.pass)}</p>
+              <p className="host-say">Free from Live Big Bear. It does not renew and nothing is billed.</p>
               <form method="post" action="/api/hosts/checkout" style={{ marginTop: 14 }}>
                 <input type="hidden" name="token" value={token ?? ''} />
                 <button className="button button-full" type="submit">

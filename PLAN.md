@@ -666,3 +666,16 @@ Replaces "email us" on `/partner-program`. Agreed with Neal on a call on Dec 29.
 - **Decline** is silent: no email to anyone.
 - **Kept**: an approved application stays with the partner record. Unconfirmed and declined ones are deleted after 30 days. The Privacy page says so.
 - **Host percentages** for an agent are still set afterwards, on the partner's row ("Save host terms").
+
+### Free promo links for hosts (Dec 30, 2026)
+
+Asked for by Neal on a call: giveaways in the Big Bear Facebook groups, with winners sent a link by direct message.
+
+- **Make one** on the owner page, under "Free promo links": a name (for Neal only), tier, pass and number of spots (1 to 50). Only passes on sale today can be given away, so Winter and Yearly for now.
+- **One link per promotion**, shared by everyone it is sent to. Anyone who has it can claim a spot until it is full, so it is sent privately.
+- **Claiming** is the real host signup without payment: cabin name and email, confirm by email, one button, then the dashboard. No card, no Stripe.
+- **A spot is used only when the host page is made.** Opening the link or starting the form uses nothing. The spot is taken in one statement that refuses at the limit.
+- **Full or switched off**: the link says the offer is full. Hosts who already claimed keep their plan.
+- **Free time, not a subscription**: Winter ends April 30, Yearly runs 365 days from the claim. Nothing renews or bills. No partner is credited.
+- **Counting**: the owner page shows claimed of spots and who claimed. Hosts can be filtered by "Free promo". Analytics event "Host promo claimed" (name only).
+- Database: new table `host_promos`; new columns `host_signups.promo_id`, `host_accounts.promo_id`. Additive only.
