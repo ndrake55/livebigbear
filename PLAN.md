@@ -723,3 +723,16 @@ Neal tried a promo link himself: the confirm email landed in junk at Outlook, an
 - The risk accepted: a mistyped address means they cannot sign in again from another device until Neal fixes it by hand. The link is handed out privately, so this is small.
 - Paid signup and gift links still confirm the email first. Nothing about them changed.
 - A promo claim started before this change (a confirm email already sent) still works.
+
+### Owner can change a host's sign-in email (Dec 31, 2026)
+
+Neal's case: an employee signed the agency up with a work address, then left, and the address was deleted. Hosts sign in by emailed link only, so they were locked out with no fix.
+
+- Owner page, in each host's row: "Change their sign-in email". Type the new address and press the button.
+- The account moves to the new address. The guest page, its address, the plan and the guests are untouched.
+- Every browser signed in before the change is signed out (`host_accounts.sessions_after`), so whoever held the old address is no longer in.
+- A sign-in link is emailed to the new address.
+- Refused: a bad or temporary address, the same address, or one another host already uses.
+- It is the owner's job to be sure the person asking really is from that cabin or agency. The page says so.
+- For a paid host, Stripe still has the old address for receipts. That is changed in Stripe.
+- Partners are different: their private numbers page is a link, not an email sign-in. The owner page shows each partner's link, so it can be sent to someone new. There is no way yet to replace a partner's link with a new one.

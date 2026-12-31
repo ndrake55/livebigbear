@@ -152,6 +152,19 @@ export async function HostsSection() {
               Switch {h.status === 'suspended' ? 'back on' : 'off'}
             </button>
           </form>
+          <details style={{ marginTop: 12 }}>
+            <summary className="note" style={{ cursor: 'pointer' }}>Change their sign-in email</summary>
+            <form method="post" action="/api/hosts/admin" className="prefs" style={{ marginTop: 8 }}>
+              <input type="hidden" name="id" value={h.id} />
+              <input type="hidden" name="action" value="email" />
+              <label className="signup-label" htmlFor={`host-email-${h.id}`}>New sign-in email</label>
+              <input className="signup-input" style={{ width: '100%' }} id={`host-email-${h.id}`} name="email" type="email" required autoComplete="off" />
+              <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+                Change it and email them a sign-in link
+              </button>
+              <p className="note">For a host who cannot read the old address any more. Be sure the person asking really is from this cabin or agency: whoever has the new address gets the host page. Anyone signed in with the old address is signed out. Their guest page, plan and guests do not change.</p>
+            </form>
+          </details>
               </>
             ),
           };

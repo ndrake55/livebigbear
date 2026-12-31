@@ -1,4 +1,5 @@
 import { getSql } from './db';
+import { isDisposable, normalizeEmail } from './email-check';
 import { cleanHostName, cleanHostNote, DEFAULT_HOST_COLOR, HOST_COLORS, type HostPass, type HostTier, isHostSlug, slugFor } from './host-rules';
 
 export * from './host-rules';
@@ -138,6 +139,8 @@ export function ensureHostTables(): Promise<void> {
     // Free promo links (Dec 30, 2026): a signup that claims a promo spot, and which promotion a host came from.
     await sql`ALTER TABLE host_signups ADD COLUMN IF NOT EXISTS promo_id BIGINT`;
     await sql`ALTER TABLE host_accounts ADD COLUMN IF NOT EXISTS promo_id BIGINT`;
+    // Set when the owner changes a host's sign-in email: browsers signed in before this moment are signed out.
+    await sql`ALTER TABLE host_accounts ADD COLUMN IF NOT EXISTS sessions_after TIMESTAMPTZ`;
     // Each Stripe notice is handled once, even when Stripe sends it twice.
     await sql`
       CREATE TABLE IF NOT EXISTS host_stripe_events (
@@ -255,6 +258,8 @@ export interface Host {
   giftedBy: string;
   /** The free promotion this host claimed a spot in. Empty for none. */
   promoId: string;
+  /** Browsers that signed in before this are signed out. Set when the owner changes the sign-in email. */
+  sessionsAfter: Date | null;
 }
 
 export const toHost = (r: Record<string, any>): Host => ({
@@ -280,6 +285,7 @@ export const toHost = (r: Record<string, any>): Host => ({
   trialTexts: Number(r.trial_texts ?? 0),
   giftedBy: String(r.gifted_by ?? ''),
   promoId: r.promo_id ? String(r.promo_id) : '',
+  sessionsAfter: r.sessions_after ? new Date(r.sessions_after) : null,
 });
 
 /**
@@ -374,6 +380,30 @@ export async function createHost(input: NewHost, now = new Date()): Promise<{ ok
 }
 
 /** The owner's switch: off hides the host's name from their guest page at once; on restores it. */
+export type EmailChanged = { ok: true; host: Host; from: string } | { ok: false; problem: string };
+
+/**
+ * The owner moves a host account to a new sign-in email, for a host who can no longer read the
+ * old one (an employee left, a typo at signup). Every browser signed in before now is signed
+ * out, so whoever held the old address is no longer in. The guest page, its address, the plan
+ * and the guests are untouched. For a paid host the receipts in Stripe still go to the address
+ * Stripe has: that is changed in Stripe.
+ */
+export async function changeHostEmail(id: unknown, rawEmail: unknown, now = new Date()): Promise<EmailChanged> {
+  if (!/^\d{1,18}$/.test(String(id))) return { ok: false, problem: 'No such host.' };
+  const email = normalizeEmail(rawEmail);
+  if (!email) return { ok: false, problem: 'That email address does not look right.' };
+  if (isDisposable(email)) return { ok: false, problem: 'Use an email address they keep, not a temporary one.' };
+  await ensureHostTables();
+  const sql = getSql();
+  const before = await sql`SELECT email FROM host_accounts WHERE id = ${String(id)}::bigint`;
+  if (!before[0]) return { ok: false, problem: 'No such host.' };
+  if (String(before[0].email) === email) return { ok: false, problem: 'That is already their sign-in email.' };
+  if ((await sql`SELECT 1 FROM host_accounts WHERE email = ${email}`).length > 0) return { ok: false, problem: 'Another host already signs in with that email address.' };
+  const rows = await sql`UPDATE host_accounts SET email = ${email}, sessions_after = ${now.toISOString()}::timestamptz, updated_at = now() WHERE id = ${String(id)}::bigint RETURNING *`;
+  return rows[0] ? { ok: true, host: toHost(rows[0]), from: String(before[0].email) } : { ok: false, problem: 'No such host.' };
+}
+
 export async function setHostSuspended(id: unknown, suspended: boolean): Promise<boolean> {
   if (!/^\d{1,18}$/.test(String(id))) return false;
   await ensureHostTables();

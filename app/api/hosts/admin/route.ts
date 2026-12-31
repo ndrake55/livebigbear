@@ -1,11 +1,14 @@
 import { createPromo, setPromoOff } from '@/lib/host-promos';
-import { createHost, hostsOn, setHostSuspended } from '@/lib/hosts';
+import { loginToken } from '@/lib/host-billing';
+import { hostLoginMail } from '@/lib/host-mail';
+import { changeHostEmail, createHost, hostsOn, setHostSuspended } from '@/lib/hosts';
+import { isMailConfigured, sendMail, siteUrl } from '@/lib/mailer';
 import { adminCookieOk } from '@/lib/partners';
 import { go } from '@/lib/text-http';
 
 export const dynamic = 'force-dynamic';
 
-/** The owner's actions for cabin hosts: add one by hand, switch one off or back on, make or switch off a free promo link. */
+/** The owner's actions for cabin hosts: add one by hand, switch one off or back on, change a sign-in email, make or switch off a free promo link. */
 export async function POST(request: Request) {
   if (!adminCookieOk(request.headers.get('cookie'))) return go(request, '/partners/admin');
   const back = (say: string) => go(request, `/partners/admin?say=${encodeURIComponent(say)}#hosts`);
@@ -28,6 +31,18 @@ export async function POST(request: Request) {
     }
     if (action === 'off' || action === 'on') {
       return back((await setHostSuspended(form.get('id'), action === 'off')) ? `Host switched ${action}.` : 'Nothing changed.');
+    }
+    if (action === 'email') {
+      const changed = await changeHostEmail(form.get('id'), form.get('email'));
+      if (!changed.ok) return back(changed.problem);
+      // A sign-in link goes to the new address, so they are back in without doing anything else.
+      let sent = 'A sign-in link could not be emailed. They can ask for one on the host sign-in page.';
+      if (isMailConfigured()) {
+        sent = await sendMail(hostLoginMail(changed.host.email, `${siteUrl()}/api/hosts/enter?token=${encodeURIComponent(loginToken(changed.host.id))}`))
+          .then(() => 'A sign-in link was emailed to the new address. It works for 30 minutes.')
+          .catch(() => 'The sign-in link email failed. They can ask for one on the host sign-in page.');
+      }
+      return back(`${changed.host.name} now signs in with ${changed.host.email}. Anyone signed in with the old address has been signed out. ${sent}`);
     }
     if (action === 'promo-add') {
       const made = await createPromo({ name: form.get('name'), tier: form.get('tier'), pass: form.get('pass'), spots: form.get('spots') });
