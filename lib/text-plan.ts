@@ -176,7 +176,9 @@ export async function verifyPhone(id: string, code: string, send: Texter = sendT
   if (!st.phone || st.status === 'none') return false;
   if (!(await checkCode(st.phone, code))) return false;
   await getSql()`UPDATE email_subscribers SET phone_verified_at = now() WHERE id = ${id}::bigint`;
-  await send(st.phone, welcomeText()).catch(() => {});
+  // The welcome text carries the person's "Choose your alerts" link. Loaded here, not at the top, because that file reads this one.
+  const { welcomeTextFor } = await import('./choose-link');
+  await send(st.phone, await welcomeTextFor(id).catch(() => welcomeText())).catch(() => {});
   return true;
 }
 
@@ -276,7 +278,9 @@ export async function textOnce(r: Reader, kind: string, day: string, body: strin
   }
   await sql`INSERT INTO text_log (subscriber, kind, day) VALUES (${r.id}::bigint, ${kind}, ${day})`;
   try {
-    await send(r.phone, body);
+    // About once a month this text carries the person's "Choose your alerts" link. See lib/choose-link.ts.
+    const { withChooseLink } = await import('./choose-link');
+    await send(r.phone, await withChooseLink(r.id, body).catch(() => body));
     run.sent++;
   } catch {
     run.failed++;
