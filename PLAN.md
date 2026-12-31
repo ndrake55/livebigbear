@@ -679,3 +679,13 @@ Asked for by Neal on a call: giveaways in the Big Bear Facebook groups, with win
 - **Free time, not a subscription**: Winter ends April 30, Yearly runs 365 days from the claim. Nothing renews or bills. No partner is credited.
 - **Counting**: the owner page shows claimed of spots and who claimed. Hosts can be filtered by "Free promo". Analytics event "Host promo claimed" (name only).
 - Database: new table `host_promos`; new columns `host_signups.promo_id`, `host_accounts.promo_id`. Additive only.
+
+### CHP incident log on the owner page (Dec 30, 2026)
+
+Neal asked what CHP reported on the roads to Big Bear today and whether we flagged it. Nobody could say: the app only knows what CHP reports right now.
+
+- New table `chp_incident_log`, written once per scheduled check after the blockage alerts have run. One row per CHP report on our roads (roadwork left out): road, kind, place, the worst it ever was (no lanes, some lanes, every lane), first and last seen, how many checks saw it, and whether an alert went out with how many texts and emails.
+- When CHP is not answering, nothing is written.
+- Kept 30 days. CHP's public log only: nothing about any person.
+- Owner page, "CHP incident log": counts, then a folding list with filters (today, alert sent, every lane, some lanes, no lanes).
+- A record only. It changes nothing about who is alerted. It is there to decide, from real numbers, which crash choices are worth offering subscribers.
