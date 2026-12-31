@@ -160,7 +160,7 @@ export async function HostsSection() {
         <h1>Free promo links</h1>
       </div>
       <p className="note">
-        One link per promotion, to hand out yourself. Each person who opens it sets up their own host page with nothing to pay. A spot is used only when a page is made. Anyone who has the link can claim a spot until it is full, so send it privately.
+        One link per promotion, to hand out yourself. Each person who opens it types a cabin name and an email and lands on their own host page, with nothing to pay and no confirm email. A spot is used only when a page is made. Anyone who has the link can claim a spot until it is full, so send it privately.
       </p>
       {promos.map((p) => {
         const who = claimers[p.id] ?? [];
