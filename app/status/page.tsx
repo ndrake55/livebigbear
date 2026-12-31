@@ -155,7 +155,7 @@ export default async function StatusPage() {
                   }).join(' ')}${drive.errors?.length ? ` Failed last round: ${drive.errors.join('; ')}.` : ''}`}
             </span>
             <span className="row-sub">
-              Requests to TomTom: {tomtom.today} today, {tomtom.month} this month. Plan: about 216 a day and 6,700 a month, asked every {REFRESH_MINUTES} minutes from 5 AM to 11 PM. The free allowance of 20,000 a month is shared with Live Cajon Pass.
+              Requests to TomTom: {tomtom.today} today, {tomtom.month} this month. Plan: 216 on an ordinary day, 312 on a Friday, 272 on a Saturday and 320 on a Sunday, at most about 8,000 a month. Asked every {REFRESH_MINUTES} minutes from 5 AM to 11 PM, and every 20 minutes in the busy hours (Friday 2 PM to 10 PM, Saturday 7 AM to noon, Sunday 11 AM to 8 PM). The free allowance of 20,000 a month is shared with Live Cajon Pass.
             </span>
           </span>
           <span className={`tag ${!drive.enabled ? 'tag-unknown' : drive.ok ? 'tag-open' : 'tag-closed'}`}>{!drive.enabled ? 'Off' : drive.ok ? 'Working' : 'Nothing to show'}</span>

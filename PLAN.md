@@ -723,3 +723,27 @@ Neal tried a promo link himself: the confirm email landed in junk at Outlook, an
 - The risk accepted: a mistyped address means they cannot sign in again from another device until Neal fixes it by hand. The link is handed out privately, so this is small.
 - Paid signup and gift links still confirm the email first. Nothing about them changed.
 - A promo claim started before this change (a confirm email already sent) still works.
+
+### Busy-hour drive time checks, and backup alerts (Dec 31, 2026)
+
+Agreed with Neal on Dec 30 and 31. Live Cajon Pass switched off its Las Vegas leg (9,424 TomTom requests in a 31-day month, down from 12,028) so Live Big Bear could check more often when it matters.
+
+**The schedule**
+- Every 40 minutes from 5 AM to 11 PM, as before, and every 20 minutes in the busy hours: Friday 2 PM to 10 PM, Saturday 7 AM to noon, Sunday 11 AM to 8 PM (Pacific).
+- Requests a day: 216 ordinary, 312 Friday, 272 Saturday, 320 Sunday. At most about 8,000 a month. With Cajon, about 17,400 of the 20,000.
+- `DRIVE_BUSY=on` in Vercel makes every hour a busy hour (432 a day), for a holiday. Not for more than a few days.
+- Not done: holidays are not known to the schedule. A holiday Monday is an ordinary day unless `DRIVE_BUSY` is switched on.
+
+**Backup alerts**
+- A text when a drive up or down the hill is much slower than usual, from the drive times the site already has.
+- Everyone on the text plan starts at "an hour or more slower than usual". They can choose 30 minutes, 15 minutes, or never. The choice is on the full settings page and on the "Choose your alerts" page.
+- Two texts at most per backup per person: when it passes their delay, and when it is back to about its usual time. Only a person who was told about it hears that it ended.
+- A backup starts being tracked at 15 minutes and ends under 10.
+- The text says how much slower and how long the drive is, and names another way on the same side that is at its usual time when there is one and it fits in 160 characters.
+- Roads, days, pause, quiet hours and the daily limit apply; one text of the limit is always left free for a closing.
+- Nothing for a way with a road Caltrans has closed. A closure ends a backup without a "back to usual" text.
+- A backup never seen to end (checks stop at 11 PM) is dropped quietly after 150 minutes without a reading.
+- Runs only straight after a new set of drive times. `BACKUP_TEXTS=off` or `TEXT_ALERTS=off` stops it.
+- Cabin guests are not included.
+- Database: new tables `drive_backups` and `backup_text_log`, kept 30 days.
+- It can be 20 to 40 minutes behind the road, and it knows nothing between 11 PM and 5 AM.

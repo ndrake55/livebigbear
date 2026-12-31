@@ -1,7 +1,8 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { runBackup } from '@/lib/backup';
-import { refreshDriveTimes } from '@/lib/drivetime';
+import { runBackupAlerts } from '@/lib/backup-alerts';
+import { getDriveTimes, refreshDriveTimes } from '@/lib/drivetime';
 import { getIncidents } from '@/lib/chp';
 import { type BlockageRun, runBlockageAlerts } from '@/lib/blockage-alerts';
 import { cleanCrashTextLog, runCrashTexts } from '@/lib/crash-texts';
@@ -115,6 +116,13 @@ export async function GET(request: Request) {
     const backup = await runBackup(new Date()).catch((e) => `Backup error: ${e instanceof Error ? e.message : 'unknown'}`);
     // Drive times: asks TomTom only when the last answer is 40 minutes old, and never overnight.
     const drive = await refreshDriveTimes(new Date()).catch((e) => `Drive time error: ${e instanceof Error ? e.message.replace(/key=[^&\s]+/g, 'key=…') : 'unknown'}`);
+    // Backup texts, only straight after a new set of drive times, so they never speak from an old number. See lib/backup-alerts.ts.
+    let backups: unknown = 'No new drive times on this check.';
+    if (drive.startsWith('Asked TomTom')) {
+      backups = await getDriveTimes(undefined, new Date())
+        .then((d): unknown => (d.ok ? runBackupAlerts(d.trips, snap.routes.filter((r) => r.level === 'closed').map((r) => r.def.id), new Date()) : 'Drive times could not be read.'))
+        .catch((e) => ({ error: e instanceof Error ? e.message : 'backup alert error' }));
+    }
     // Tell Bing which pages just changed, so search engines and assistants read the new answer now.
     // Only when a road's status changed, or a full blockage reported by CHP started or cleared.
     let indexNow: unknown = 'Nothing changed.';
@@ -140,7 +148,7 @@ export async function GET(request: Request) {
     } catch (e) {
       pages = { error: e instanceof Error ? e.message : 'refresh error' };
     }
-    return NextResponse.json({ ok: true, changed, email, texts, blockages, incidentLog, crashTexts, guestCleanup, guests, backup, drive, indexNow, pages });
+    return NextResponse.json({ ok: true, changed, email, texts, blockages, incidentLog, crashTexts, backups, guestCleanup, guests, backup, drive, indexNow, pages });
   } catch (e) {
     return NextResponse.json(
       { ok: false, error: e instanceof Error ? e.message : 'database error' },

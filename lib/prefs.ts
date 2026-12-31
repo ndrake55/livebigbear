@@ -25,6 +25,8 @@ export interface Prefs {
   textMorning: boolean;
   /** Text plan: how small a crash to text about. "full" is every lane blocked only, and is where everyone starts. */
   textCrash: CrashLevel;
+  /** Text plan: text when a drive up or down the hill is this many minutes slower than usual. 0 is never. Everyone starts at 60. */
+  textBackup: BackupLevel;
   /** Text plan: no texts from this hour until quietTo, Pacific time. Equal hours means no quiet time. */
   quietFrom: number;
   quietTo: number;
@@ -42,6 +44,15 @@ export const CRASH_LEVELS: { key: CrashLevel; name: string; blurb: string }[] = 
   { key: 'all', name: 'Every crash on the highways', blurb: 'Even when no lane is reported blocked. The most texts.' },
 ];
 
+/** How slow a drive has to be, in minutes over its usual time, before a backup text. 0 turns them off. */
+export type BackupLevel = 0 | 15 | 30 | 60;
+export const BACKUP_LEVELS: { key: BackupLevel; name: string }[] = [
+  { key: 60, name: 'An hour or more slower than usual' },
+  { key: 30, name: '30 minutes or more slower than usual' },
+  { key: 15, name: '15 minutes or more slower than usual' },
+  { key: 0, name: 'Never' },
+];
+
 /** The snow amounts people can choose between, in inches. */
 export const SNOW_STEPS = [3, 6, 12];
 
@@ -49,7 +60,7 @@ export const SNOW_STEPS = [3, 6, 12];
 export const MORNING_HOURS = [5, 6, 7, 8];
 
 export const DEFAULT_PREFS: Prefs = { roads: [], days: [], morning: true, morningHour: 6, closures: true, snow: 6, warnings: true,
-  textClosed: true, textReopened: true, textChainsOn: true, textChainsOff: true, textMorning: true, textCrash: 'full', quietFrom: 21, quietTo: 6, textCap: 10,
+  textClosed: true, textReopened: true, textChainsOn: true, textChainsOff: true, textMorning: true, textCrash: 'full', textBackup: 60, quietFrom: 21, quietTo: 6, textCap: 10,
   pauseUntil: '' };
 
 /** The daily text limits people can choose between. */
@@ -82,6 +93,8 @@ export function normalizePrefs(raw: unknown): Prefs {
     textChainsOff: flag(r.textChainsOff),
     textMorning: flag(r.textMorning),
     textCrash: r.textCrash === 'lanes' || r.textCrash === 'all' ? r.textCrash : 'full',
+    // Kept exactly when it is one of the four choices (a saved 0 means they turned it off). Anything else is the starting 60.
+    textBackup: ([0, 15, 30, 60] as const).find((n) => String(n) === String(r.textBackup)) ?? 60,
     quietFrom: hourOr(r.quietFrom, DEFAULT_PREFS.quietFrom),
     quietTo: hourOr(r.quietTo, DEFAULT_PREFS.quietTo),
     textCap: TEXT_CAPS.includes(Number(r.textCap)) ? Number(r.textCap) : DEFAULT_PREFS.textCap,

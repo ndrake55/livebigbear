@@ -1,5 +1,5 @@
 import type { Road } from '@/lib/closure';
-import { REFRESH_MINUTES, VILLAGE, WAYS, type DriveData, type Trip } from '@/lib/drivetime';
+import { BUSY_MINUTES, REFRESH_MINUTES, VILLAGE, WAYS, type DriveData, type Trip } from '@/lib/drivetime';
 import { pacificTime } from '@/lib/view';
 
 const find = (trips: Trip[], way: string, dir: Trip['dir']) => trips.find((t) => t.way === way && t.dir === dir && t.onWay);
@@ -47,7 +47,7 @@ export function DriveTimes({ data, roads, route, bento }: { data: DriveData; roa
           </div>
           <p className="note">
             From TomTom, with live traffic, as of {pacificTime(data.at)}
-            {data.demo ? ' (sample data here)' : ''}. Checked every {REFRESH_MINUTES} minutes, so a new crash may not show yet. Chain control stops and putting chains on are not included.
+            {data.demo ? ' (sample data here)' : ''}. Checked every {BUSY_MINUTES} to {REFRESH_MINUTES} minutes, so a new crash may not show yet. Chain control stops and putting chains on are not included.
           </p>
         </>
       )}

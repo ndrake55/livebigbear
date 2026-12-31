@@ -32,6 +32,7 @@ export async function POST(request: Request) {
         textChainsOff: on('textChainsOff'),
         textMorning: on('textMorning'),
         textCrash: String(form.get('textCrash') ?? ''),
+        textBackup: String(form.get('textBackup') ?? ''),
         quietFrom: String(form.get('quietFrom') ?? ''),
         quietTo: String(form.get('quietTo') ?? ''),
         textCap: String(form.get('textCap') ?? ''),

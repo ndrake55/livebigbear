@@ -1,6 +1,6 @@
 import { RefNote } from '../ref-note';
 import Link from 'next/link';
-import { hourLabel, type Prefs, TEXT_CAPS, CRASH_LEVELS } from '@/lib/prefs';
+import { hourLabel, type Prefs, TEXT_CAPS, BACKUP_LEVELS, CRASH_LEVELS } from '@/lib/prefs';
 import { maskPhone } from '@/lib/sms';
 import type { TextState } from '@/lib/text-plan';
 
@@ -178,6 +178,19 @@ export function TextSettings({ p }: { p: Prefs }) {
       </select>
       <p className="note">
         You choose how much you hear. Turning this up means more texts, one per crash, on the highways into the valley and only for the roads and days you picked. Your quiet hours and daily limit still apply, and one text of your limit is always kept free for a road closing.
+      </p>
+      <label className="signup-label" htmlFor="textBackup" style={{ marginTop: 8 }}>
+        Backups: text me when a drive up or down the hill is
+      </label>
+      <select id="textBackup" name="textBackup" className="signup-input" defaultValue={String(p.textBackup)}>
+        {BACKUP_LEVELS.map((b) => (
+          <option key={b.key} value={String(b.key)}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+      <p className="note">
+        Two texts at most for each backup: one when it starts, saying how much slower and how long the drive is, and one when it is back to about its usual time. Drive times are checked every 20 to 40 minutes from 5 AM to 11 PM, so a backup can be that old before you hear.
       </p>
       <label className="signup-label" htmlFor="quietFrom">
         Quiet hours: no texts from

@@ -1,10 +1,11 @@
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Sql } from './db';
-import { FIRST_HOUR, GAP_MS, getDriveTimes, inHours, LAST_HOUR, paceOf, parseTrip, refreshDriveTimes, REFRESH_MINUTES, requestCounts, RETRY_MS, tripUrl, WAYS } from './drivetime';
+import { BUSY_MINUTES, FIRST_HOUR, GAP_MS, isBusy, refreshMinutes, getDriveTimes, inHours, LAST_HOUR, paceOf, parseTrip, refreshDriveTimes, REFRESH_MINUTES, requestCounts, RETRY_MS, tripUrl, WAYS } from './drivetime';
 import { APPROACHES } from './routes';
 
-const at = (hhmm: string, day = 16) => new Date(`2027-01-${day}T${hhmm}:00-08:00`);
+// Jan 13, 2027 is a Wednesday: an ordinary day, with no busy hours.
+const at = (hhmm: string, day = 13) => new Date(`2027-01-${day}T${hhmm}:00-08:00`);
 const answer = (seconds: number, usual: number, meters: number) => ({ routes: [{ summary: { travelTimeInSeconds: seconds, historicTrafficTravelTimeInSeconds: usual, noTrafficTravelTimeInSeconds: usual - 120, lengthInMeters: meters } }] });
 const METERS: Record<string, number> = { '330': 50_000, crestline: 64_000, '38': 84_000, back: 40_000 };
 
@@ -69,6 +70,42 @@ describe('drive times', () => {
     expect(inHours(at(`0${FIRST_HOUR}:00`))).toBe(true);
     expect(inHours(at(`${LAST_HOUR}:00`))).toBe(false);
     expect(REFRESH_MINUTES).toBe(40);
+  });
+
+  it('checks twice as often in the busy hours, and the week stays inside the budget', async () => {
+    const dayTotal = async (day: number) => {
+      await pg.exec('DROP TABLE IF EXISTS app_notes');
+      asked = [];
+      for (let minute = 0; minute < 24 * 60; minute += 10) {
+        await refreshDriveTimes(at(`${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`, day), sql, ask, wait);
+      }
+      return asked.length;
+    };
+    // Jan 15 is a Friday, 16 a Saturday, 17 a Sunday, 18 a Monday.
+    const week = { fri: await dayTotal(15), sat: await dayTotal(16), sun: await dayTotal(17), mon: await dayTotal(18) };
+    expect(week).toEqual({ fri: 312, sat: 272, sun: 320, mon: 216 });
+    // A 31-day month with five of each weekend day, the worst case, plus Live Cajon Pass's 9,424.
+    const month = 5 * (week.fri + week.sat + week.sun) + 16 * 216;
+    expect(month).toBeLessThan(8_100);
+    expect(month + 9_424).toBeLessThan(18_000);
+    expect(BUSY_MINUTES % 10).toBe(0);
+    expect([isBusy(at('13:59', 15)), isBusy(at('14:00', 15)), isBusy(at('21:59', 15)), isBusy(at('22:00', 15))]).toEqual([false, true, true, false]);
+    expect([isBusy(at('06:59', 16)), isBusy(at('07:00', 16)), isBusy(at('12:00', 16))]).toEqual([false, true, false]);
+    expect([isBusy(at('10:59', 17)), isBusy(at('11:00', 17)), isBusy(at('20:00', 17))]).toEqual([false, true, false]);
+    expect(refreshMinutes(at('09:00', 13))).toBe(40);
+    expect(refreshMinutes(at('15:00', 15))).toBe(20);
+  });
+
+  it('DRIVE_BUSY=on makes every hour a busy hour, for a holiday', async () => {
+    process.env.DRIVE_BUSY = 'on';
+    try {
+      expect(isBusy(at('09:00', 13))).toBe(true);
+      expect(refreshMinutes(at('09:00', 13))).toBe(20);
+      // Still never overnight.
+      expect(await refreshDriveTimes(at('02:00', 13), sql, ask, wait)).toBe('Outside the hours drive times are checked.');
+    } finally {
+      delete process.env.DRIVE_BUSY;
+    }
   });
 
   it('a page never asks TomTom', async () => {
