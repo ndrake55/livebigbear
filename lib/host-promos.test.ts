@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setSqlForTests, type Sql } from './db';
 import { startHostSignup } from './host-billing';
 import { hostPromoConfirmMail } from './host-mail';
-import { createPromo, listPromos, PROMO_SPOTS_MAX, promoById, promoByToken, promoClaimers, promoOpen, promoToken, redeemPromo, resetPromoTablesForTests, setPromoOff } from './host-promos';
+import { createPromo, listPromos, PROMO_SPOTS_MAX, promoById, promoByToken, promoClaimers, promoOpen, promoToken, redeemPromo, resetPromoTablesForTests, setPromoOff, setPromoSpots } from './host-promos';
 import { createHost, hostLive, listHosts, resetHostTablesForTests } from './hosts';
 import { resetEmailTablesForTests } from './subscribers';
 import { verifyLink } from './tokens';
@@ -133,6 +133,34 @@ describe('claiming a free spot', () => {
     expect(await setPromoOff('nope', true)).toBe(false);
   });
 
+  it('more spots can be added to a full promotion, and the same link opens again', async () => {
+    const p = await promo(1);
+    const token = promoToken(p);
+    expect((await redeemPromo(await signup(p, 'a@example.com', 'Cabin A'), NOW)).ok).toBe(true);
+    expect(await redeemPromo(await signup(p, 'b@example.com', 'Cabin B'), NOW)).toEqual({ ok: false, why: 'full' });
+    const more = await setPromoSpots(p.id, '3');
+    expect(more.ok && more.promo).toMatchObject({ spots: 3, claimed: 1 });
+    expect(promoOpen((await promoById(p.id))!)).toBe(true);
+    // The link did not change.
+    expect(promoToken((await promoById(p.id))!)).toBe(token);
+    expect((await redeemPromo(await signup(p, 'c@example.com', 'Cabin C'), NOW)).ok).toBe(true);
+  });
+
+  it('spots can go down, but never below what is already claimed, and only to a sensible number', async () => {
+    const p = await promo(5);
+    await redeemPromo(await signup(p, 'a@example.com', 'Cabin A'), NOW);
+    await redeemPromo(await signup(p, 'b@example.com', 'Cabin B'), NOW);
+    expect(await setPromoSpots(p.id, 1)).toEqual({ ok: false, problem: '2 spots are already claimed, so it cannot go below 2.' });
+    expect((await setPromoSpots(p.id, 2)).ok).toBe(true);
+    expect(promoOpen((await promoById(p.id))!)).toBe(false);
+    for (const bad of [0, -3, 2.5, PROMO_SPOTS_MAX + 1, 'lots', '']) expect((await setPromoSpots(p.id, bad)).ok).toBe(false);
+    expect(await setPromoSpots('999', 5)).toEqual({ ok: false, problem: 'No such promotion.' });
+    expect(await setPromoSpots('1; DROP TABLE host_promos', 5)).toEqual({ ok: false, problem: 'No such promotion.' });
+    expect((await promoById(p.id))!).toMatchObject({ spots: 2, claimed: 2 });
+    // Hosts who claimed are untouched.
+    expect((await listHosts()).length).toBe(2);
+  });
+
   it('a signup with no promotion cannot be redeemed here', async () => {
     const s = await startHostSignup({ name: 'Paid Cabin', email: 'p@example.com', tier: 'solo', pass: 'winter', color: 'pine' }, NOW);
     if (!s.ok || s.kind !== 'confirm') throw new Error('setup');
@@ -154,7 +182,8 @@ describe('promo links in the app', () => {
   it('only the owner can make or switch off a promo link', () => {
     const admin = read('app', 'api', 'hosts', 'admin', 'route.ts');
     expect(admin.indexOf('adminCookieOk(')).toBeLessThan(admin.indexOf("action === 'promo-add'"));
-    for (const f of [['app', 'api', 'hosts', 'promo', 'route.ts'], ['app', 'hosts', 'promo', 'page.tsx']]) expect(read(...f)).not.toMatch(/createPromo|setPromoOff/);
+    expect(admin.indexOf('adminCookieOk(')).toBeLessThan(admin.indexOf("action === 'promo-spots'"));
+    for (const f of [['app', 'api', 'hosts', 'promo', 'route.ts'], ['app', 'hosts', 'promo', 'page.tsx']]) expect(read(...f)).not.toMatch(/createPromo|setPromoOff|setPromoSpots/);
   });
 
   it('a spot is taken only by sending the form, never by opening the link, and no confirm email is sent', () => {

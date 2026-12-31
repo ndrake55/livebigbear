@@ -125,6 +125,25 @@ export async function setPromoOff(id: unknown, off: boolean, now = new Date()): 
   return rows.length > 0;
 }
 
+export type SpotsChanged = { ok: true; promo: Promo } | { ok: false; problem: string };
+
+/**
+ * The owner changes how many spots a promotion has, so the same link can carry on with more
+ * seats (or fewer). It can never go below the number already claimed: hosts who claimed keep
+ * their plan whatever happens here. A full promotion given more spots is open again at once.
+ */
+export async function setPromoSpots(id: unknown, rawSpots: unknown): Promise<SpotsChanged> {
+  if (!/^\d{1,18}$/.test(String(id))) return { ok: false, problem: 'No such promotion.' };
+  const spots = Number(rawSpots);
+  if (!Number.isInteger(spots) || spots < 1 || spots > PROMO_SPOTS_MAX) return { ok: false, problem: `Spots must be a whole number from 1 to ${PROMO_SPOTS_MAX}.` };
+  await ensurePromoTables();
+  // One statement, so a claim arriving at the same moment cannot leave more claimed than spots.
+  const rows = await getSql()`UPDATE host_promos SET spots = ${spots} WHERE id = ${String(id)}::bigint AND claimed <= ${spots} RETURNING *`;
+  if (rows[0]) return { ok: true, promo: toPromo(rows[0]) };
+  const now = await promoById(String(id));
+  return { ok: false, problem: now ? `${now.claimed} spots are already claimed, so it cannot go below ${now.claimed}.` : 'No such promotion.' };
+}
+
 export const promoToken = (p: Pick<Promo, 'id' | 'createdAt'>) => signLink('host-promo', p.id, PROMO_LINK_DAYS * 86_400, p.createdAt.getTime());
 
 export async function promoById(id: string): Promise<Promo | null> {
