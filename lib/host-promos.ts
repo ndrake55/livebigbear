@@ -7,11 +7,12 @@ import { signLink, verifyLink } from './tokens';
 /**
  * Free promo links (Dec 30, 2026). The owner makes a promotion on the owner page: a name, a tier,
  * a pass and a number of spots. That gives one link to hand out (in a direct message, say).
- * Each person who opens it types their cabin name and email, confirms the email, and has a host
- * account with nothing to pay and no card asked for.
+ * Each person who opens it types their cabin name and email and has a host account straight away,
+ * with nothing to pay and no card asked for. There is no confirm-your-email step for a promo link
+ * (see app/api/hosts/promo/route.ts for why).
  *
- * A spot is used only when a host account is made. Opening the link, or starting and never
- * confirming, uses nothing. When the spots are gone, or the owner switches the promotion off,
+ * A spot is used only when a host account is made, which is when the form is sent. Opening the
+ * link uses nothing. When the spots are gone, or the owner switches the promotion off,
  * the link says the offer is full.
  *
  * A promo plan is free time, not a subscription: a yearly one runs 365 days from the day it is
