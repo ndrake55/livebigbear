@@ -15,7 +15,8 @@ export type SiteEvent =
   | 'Text plan ended'
   | 'Host signup started'
   | 'Host checkout started'
-  | 'Host signed up';
+  | 'Host signed up'
+  | 'Host promo claimed';
 
 /**
  * Where events are sent. Vercel's own helper posts to the deployment's generated address

@@ -64,6 +64,8 @@ export interface HostSignup {
   ref: string;
   /** The prepaid gift this signup redeems. Empty for none: then it is paid for at Stripe. */
   giftId: string;
+  /** The free promotion this signup claims a spot in. Empty for none. */
+  promoId: string;
 }
 
 const toSignup = (r: Record<string, any>): HostSignup => ({
@@ -77,6 +79,7 @@ const toSignup = (r: Record<string, any>): HostSignup => ({
   used: Boolean(r.used_at),
   ref: String(r.ref ?? ''),
   giftId: r.gift_id ? String(r.gift_id) : '',
+  promoId: r.promo_id ? String(r.promo_id) : '',
 });
 
 export async function signupById(id: unknown): Promise<HostSignup | null> {
@@ -94,23 +97,25 @@ export type SignupStart =
   | { ok: false; problem: string };
 
 /** The first step of signup. Checks what was typed and holds it until the email link is clicked. */
-export async function startHostSignup(input: { name: unknown; email: unknown; tier: unknown; pass: unknown; color: unknown; ref?: string | null; gift?: { id: string; tier: HostTier; pass: HostPass } }, now = new Date()): Promise<SignupStart> {
+export async function startHostSignup(input: { name: unknown; email: unknown; tier: unknown; pass: unknown; color: unknown; ref?: string | null; gift?: { id: string; tier: HostTier; pass: HostPass }; promo?: { id: string; tier: HostTier; pass: HostPass } }, now = new Date()): Promise<SignupStart> {
   const named = cleanHostName(input.name);
   if (!named.ok) return named;
   const email = normalizeEmail(input.email);
   if (!email) return { ok: false, problem: 'Enter a valid email address.' };
   if (isDisposable(email)) return { ok: false, problem: 'Please use an email address you keep, not a temporary one.' };
   // A gift is already paid for, so its size and plan come from the gift, whatever is on sale today.
-  const tier: HostTier = input.gift ? input.gift.tier : input.tier === 'agency' ? 'agency' : 'solo';
-  const pass = input.gift ? input.gift.pass : passesOnSale(now).find((p) => p === input.pass);
+  // A free promo spot works the same way: its size and plan come from the promotion.
+  const fixed = input.gift ?? input.promo;
+  const tier: HostTier = fixed ? fixed.tier : input.tier === 'agency' ? 'agency' : 'solo';
+  const pass = fixed ? fixed.pass : passesOnSale(now).find((p) => p === input.pass);
   if (!pass) return { ok: false, problem: 'Choose one of the plans shown on the page.' };
   if (!slugFor(named.name)) return { ok: false, problem: 'That name cannot be turned into a page address. Try a longer or different name.' };
   const color = typeof input.color === 'string' && HOST_COLORS[input.color] ? input.color : DEFAULT_HOST_COLOR;
   const existing = await hostByEmail(email);
   if (existing) return { ok: true, kind: 'login', host: existing };
   const rows = await getSql()`
-    INSERT INTO host_signups (email, display_name, tier, pass, brand_color, created_at, ref, gift_id)
-    VALUES (${email}, ${named.name}, ${tier}, ${pass}, ${color}, ${now.toISOString()}::timestamptz, ${input.ref || null}, ${input.gift ? input.gift.id : null}::bigint)
+    INSERT INTO host_signups (email, display_name, tier, pass, brand_color, created_at, ref, gift_id, promo_id)
+    VALUES (${email}, ${named.name}, ${tier}, ${pass}, ${color}, ${now.toISOString()}::timestamptz, ${input.ref || null}, ${input.gift ? input.gift.id : null}::bigint, ${input.promo && !input.gift ? input.promo.id : null}::bigint)
     RETURNING *`;
   return { ok: true, kind: 'confirm', signup: toSignup(rows[0]) };
 }

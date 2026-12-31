@@ -1,5 +1,7 @@
 import { guestTotals, hostUsage } from '@/lib/guests';
 import { type FoldItem, FoldList } from './fold-list';
+import { listPromos, PROMO_NAME_MAX, PROMO_SPOTS_MAX, promoClaimers, promoLabel, promoOpen, promoToken } from '@/lib/host-promos';
+import { passesOnSale } from '@/lib/host-rules';
 import { HOST_COLORS, HOST_TEXTS_PER_MONTH, hostCounts, hostLive, listHosts } from '@/lib/hosts';
 import { SITE } from '@/lib/site';
 
@@ -14,6 +16,9 @@ export async function HostsSection() {
   const hosts = await listHosts();
   const all = await Promise.all(hosts.map(async (h) => ({ h, counts: await hostCounts(h.id, now), usage: await hostUsage(h, now) })));
   const totals = await guestTotals(now);
+  const promos = await listPromos();
+  const claimers = await promoClaimers();
+  const onSale = passesOnSale(now);
   return (
     <>
       <div className="title" id="hosts">
@@ -31,6 +36,7 @@ export async function HostsSection() {
           { key: 'failed', label: 'Payment failed' },
           { key: 'ended', label: 'Ended or off' },
           { key: 'gift', label: 'Gifts' },
+          { key: 'promo', label: 'Free promo' },
         ]}
         sorts={[
           { key: 'texts', label: 'Most texts used (share of limit)' },
@@ -58,7 +64,7 @@ export async function HostsSection() {
                       : { text: 'Live', tone: 'good' as const },
             ],
             search: `${h.name} ${h.email} ${h.slug} ${h.giftedBy}`.toLowerCase(),
-            flags: { live, trial: h.status === 'trialing', near: share >= 80, failed: h.status === 'past_due', ended: !live, gift: h.source === 'gift' },
+            flags: { live, trial: h.status === 'trialing', near: share >= 80, failed: h.status === 'past_due', ended: !live, gift: h.source === 'gift', promo: h.source === 'promo' },
             nums: { texts: share, guests: counts.guestSignups, visits: counts.visits, newest: h.createdAt.getTime() },
             body: (
               <>
@@ -70,7 +76,7 @@ export async function HostsSection() {
             <br />
             {h.email}
             <br />
-            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass}, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. {h.source === 'owner' ? 'Added by hand.' : h.source === 'gift' ? `A gift from ${h.giftedBy}.` : 'Signed up by themselves.'}
+            {h.tier === 'agency' ? 'Agency' : 'Solo'}, {h.pass}, up to {HOST_TEXTS_PER_MONTH[h.tier]} guest texts a month. {h.source === 'owner' ? 'Added by hand.' : h.source === 'gift' ? `A gift from ${h.giftedBy}.` : h.source === 'promo' ? `Free promo: ${promos.find((p) => p.id === h.promoId)?.name ?? 'a promo link'}.` : 'Signed up by themselves.'}
             <br />
             {h.status === 'trialing'
               ? `On the free trial until ${day(h.trialEnd)}.`
@@ -146,7 +152,94 @@ export async function HostsSection() {
             Add host
           </button>
         </form>
-        <p className="note">A host added by hand pays nothing here and gets no login yet. The page address is made from the name and never changes.</p>
+        <p className="note">A host added by hand pays nothing here and is not emailed. They can sign in on the host sign-in page with this email. The page address is made from the name and never changes.</p>
+        </div>
+      </details>
+
+      <div className="title" id="promos" style={{ marginTop: 28 }}>
+        <h1>Free promo links</h1>
+      </div>
+      <p className="note">
+        One link per promotion, to hand out yourself. Each person who opens it sets up their own host page with nothing to pay. A spot is used only when a page is made. Anyone who has the link can claim a spot until it is full, so send it privately.
+      </p>
+      {promos.map((p) => {
+        const who = claimers[p.id] ?? [];
+        const link = `${SITE}/hosts/promo?token=${promoToken(p)}`;
+        return (
+          <details key={p.id} className="fold">
+            <summary>
+              <span className="fold-arrow" aria-hidden="true" />
+              <span className="fold-main">
+                <span className="fold-title">{p.name}</span>
+                <span className="fold-sub">
+                  {promoLabel(p.tier, p.pass)}. {p.claimed} of {p.spots} claimed
+                </span>
+              </span>
+              <span className="fold-badges">
+                <span className={`fold-badge fold-${p.off ? 'quiet' : promoOpen(p) ? 'good' : 'warn'}`}>{p.off ? 'Off' : promoOpen(p) ? 'Open' : 'Full'}</span>
+              </span>
+            </summary>
+            <div className="fold-body" style={{ paddingTop: 14 }}>
+              <label className="signup-label" htmlFor={`promo-link-${p.id}`}>
+                The link to send
+              </label>
+              <input className="signup-input" style={{ width: '100%' }} id={`promo-link-${p.id}`} readOnly value={link} />
+              <p className="note">Works until it is full, you switch it off, or one year after it was made.</p>
+              {who.length > 0 ? (
+                <p className="note" style={{ wordBreak: 'break-word' }}>
+                  Claimed by:
+                  {who.map((w) => (
+                    <span key={w.slug}>
+                      <br />
+                      <a href={`/p/${w.slug}`}>{w.name}</a>, {w.email}
+                    </span>
+                  ))}
+                </p>
+              ) : (
+                <p className="note">Nobody has claimed a spot yet.</p>
+              )}
+              <form method="post" action="/api/hosts/admin" style={{ marginTop: 8 }}>
+                <input type="hidden" name="id" value={p.id} />
+                <input type="hidden" name="action" value={p.off ? 'promo-on' : 'promo-off'} />
+                <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+                  Switch {p.off ? 'back on' : 'off'}
+                </button>
+              </form>
+            </div>
+          </details>
+        );
+      })}
+      <details className="fold" style={{ marginTop: 14 }}>
+        <summary>
+          <span className="fold-arrow" aria-hidden="true" />
+          <span className="fold-main">
+            <span className="fold-title">Make a promo link</span>
+          </span>
+        </summary>
+        <div className="fold-body" style={{ paddingTop: 14 }}>
+          <form method="post" action="/api/hosts/admin" className="prefs">
+            <input type="hidden" name="action" value="promo-add" />
+            <label className="signup-label" htmlFor="promo-name">Name, for your eyes only</label>
+            <input className="signup-input" style={{ width: '100%' }} id="promo-name" name="name" required maxLength={PROMO_NAME_MAX} placeholder="Facebook giveaway" />
+            <label className="signup-label" htmlFor="promo-tier">Tier</label>
+            <select className="signup-input" style={{ width: '100%' }} id="promo-tier" name="tier" defaultValue="solo">
+              <option value="solo">Solo, up to {HOST_TEXTS_PER_MONTH.solo} guest texts a month</option>
+              <option value="agency">Agency, up to {HOST_TEXTS_PER_MONTH.agency} guest texts a month</option>
+            </select>
+            <label className="signup-label" htmlFor="promo-pass">Pass</label>
+            <select className="signup-input" style={{ width: '100%' }} id="promo-pass" name="pass" defaultValue={onSale[0]}>
+              {onSale.map((pass) => (
+                <option key={pass} value={pass}>
+                  {pass === 'winter' ? 'Winter, to April 30' : pass === 'summer' ? 'Summer, to October 31' : 'Yearly, 12 months from the day they claim'}
+                </option>
+              ))}
+            </select>
+            <label className="signup-label" htmlFor="promo-spots">How many spots (1 to {PROMO_SPOTS_MAX})</label>
+            <input className="signup-input" style={{ width: '100%' }} id="promo-spots" name="spots" type="number" min={1} max={PROMO_SPOTS_MAX} defaultValue={5} required inputMode="numeric" />
+            <button className="button button-full" type="submit">
+              Make the link
+            </button>
+          </form>
         </div>
       </details>
     </>

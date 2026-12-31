@@ -18,6 +18,14 @@ ${button ? `<p style="margin:0 0 18px"><a href="${button.url}" style="display:in
 <p style="margin:0;font-size:13px;line-height:1.5;color:#4A5B6C">${small}</p>
 </div></body></html>`;
 
+/** A free promo spot: proves the address is theirs. Nothing to pay, so no payment wording. */
+export function hostPromoConfirmMail(signup: HostSignup, url: string): Mail {
+  const plan = `${HOST_TIER_NAME[signup.tier]}, ${PASS_LABEL[signup.pass]}`;
+  const text = [`Your free guest road alerts for ${signup.name} on Live Big Bear are one step away.`, '', `Plan: ${plan}. It is free. No card is asked for and nothing renews.`, '', 'Open your guest page here (the link works for 48 hours):', url, '', 'Your spot is held only once you open this link and press the button.', '', 'If this was not you, ignore this email. No page is made.'].join('\n');
+  const html = page([`Your free guest road alerts for <strong>${esc(signup.name)}</strong> are one step away.`, `Plan: ${esc(plan)}. It is free. No card is asked for and nothing renews.`], { url, label: 'Open my guest page' }, 'The link works for 48 hours. Your spot is held only once you open it and press the button. If this was not you, ignore this email. No page is made.');
+  return { to: signup.email, subject: 'Your free guest road page: one more step', text, html };
+}
+
 /** Step one of signup: proves the address is theirs, and leads to payment. */
 export function hostConfirmMail(signup: HostSignup, url: string, giftFrom = ''): Mail {
   if (giftFrom) {

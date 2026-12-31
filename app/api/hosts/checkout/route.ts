@@ -3,6 +3,7 @@ import { noteProblem } from '@/lib/db';
 import { hostByEmail, hostAllow, hostLive, hostsOn } from '@/lib/hosts';
 import { hostCheckoutMeta, hostFromCookies, hostPriceId, hostSessionCookie, hostSignupOpen, hostTrialDays, signupById } from '@/lib/host-billing';
 import { redeemGift } from '@/lib/host-gifts';
+import { redeemPromo } from '@/lib/host-promos';
 import { countHost, notFound404, sendNewHostMails } from '@/lib/host-http';
 import { hostTerms } from '@/lib/host-referrals';
 import { type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
@@ -45,6 +46,17 @@ export async function POST(request: Request) {
         if (!done.ok) return go(request, done.why === 'exists' ? '/hosts/login' : `/hosts/confirm?token=${encodeURIComponent(token)}&state=${done.why === 'used' ? 'giftused' : 'error'}`);
         await sendNewHostMails({ host: done.host, isNew: true });
         await countHost('Host signed up');
+        const res = NextResponse.redirect(new URL('/hosts/dashboard?say=welcome', request.url), 303);
+        res.headers.set('Set-Cookie', hostSessionCookie(done.host.id));
+        return res;
+      }
+      // A free promo spot: no Stripe either. The spot is taken here, when the account is made.
+      if (signup.promoId) {
+        const done = await redeemPromo(signup, now);
+        if (!done.ok) return go(request, done.why === 'exists' ? '/hosts/login' : `/hosts/confirm?token=${encodeURIComponent(token)}&state=${done.why === 'full' ? 'promofull' : 'error'}`);
+        await sendNewHostMails({ host: done.host, isNew: true });
+        await countHost('Host signed up');
+        await countHost('Host promo claimed');
         const res = NextResponse.redirect(new URL('/hosts/dashboard?say=welcome', request.url), 303);
         res.headers.set('Set-Cookie', hostSessionCookie(done.host.id));
         return res;

@@ -134,7 +134,7 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
           {HOST_TIER_NAME[host.tier]}, {PASS_LABEL[host.pass]}. Up to {HOST_TEXTS_PER_MONTH[host.tier]} guest texts a month.
         </p>
         <p className="lede">{planSentence(host, now)}</p>
-        {host.giftedBy && <p className="note">A gift from {host.giftedBy}.</p>}
+        {host.giftedBy && <p className="note">{host.source === 'promo' ? `Free from ${host.giftedBy}.` : `A gift from ${host.giftedBy}.`}</p>}
         {host.status === 'trialing' && host.subscription && !host.cancelAtPeriodEnd && (
           <>
             <p className="note">
