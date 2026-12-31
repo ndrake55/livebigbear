@@ -159,6 +159,7 @@ export function stormMail(
     '',
     big,
     detail,
+    ...(manageUrl ? ['', `Choose your alerts: ${manageUrl}`] : []),
     '',
     ...listed.map((r) => `${r.def.name} (${r.def.sub}): ${HEADLINE[r.level]}`),
     ...(extra ? ['', extra] : []),
@@ -186,6 +187,7 @@ export function stormMail(
 <p style="margin:0 0 16px;font-size:14px;color:#4A5B6C">${esc(opening)}</p>
 <p style="margin:0 0 4px;font-size:22px;font-weight:800;line-height:1.25">${esc(big)}</p>
 <p style="margin:0 0 16px;font-size:16px;line-height:1.5">${esc(detail)}</p>
+${manageUrl ? `<p style="margin:0 0 16px;font-size:15px"><a href="${manageUrl}" style="color:#1F4E9C;font-weight:700">Choose your alerts</a></p>` : ''}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">${rows}</table>
 ${extra ? `<p style="margin:16px 0 0;font-size:15px;line-height:1.5">${esc(extra)}</p>` : ''}
 <p style="margin:20px 0 0"><a href="${site}/" style="display:inline-block;background:#1F4E9C;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:12px">See live status and cameras</a></p>

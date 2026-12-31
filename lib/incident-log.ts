@@ -126,6 +126,8 @@ export interface LoggedIncident {
   announcedAt: Date | null;
   texts: number;
   emails: number;
+  /** Texts to subscribers who asked to hear about smaller crashes. */
+  crashTexts: number;
   outcome: Outcome;
 }
 
@@ -141,8 +143,8 @@ export const OUTCOME_WORDS: Record<Outcome, string> = {
   caltrans: 'Every lane blocked. Left to the Caltrans closure alert, which covers that road',
   brief: 'Every lane blocked, but gone before the second check. No alert',
   unsent: 'Every lane blocked on two checks or more, and no alert went out',
-  some: 'Some lanes blocked. Shown on the site, no alert',
-  none: 'No lanes blocked. Shown on the site, no alert',
+  some: 'Some lanes blocked. Shown on the site. No alert to everyone',
+  none: 'No lanes blocked. Shown on the site. No alert to everyone',
 };
 
 export async function listIncidentLog(limit = 300): Promise<LoggedIncident[]> {
@@ -165,6 +167,7 @@ export async function listIncidentLog(limit = 300): Promise<LoggedIncident[]> {
       announcedAt: r.announced_at ? new Date(r.announced_at) : null,
       texts: Number(r.texts_sent),
       emails: Number(r.emails_sent),
+      crashTexts: Number(r.crash_texts ?? 0),
       outcome: outcomeOf({ worst, closedRuns: Number(r.closed_runs), announced: Boolean(r.announced_at), caltransClosed: r.caltrans_closed === true }),
     };
   });

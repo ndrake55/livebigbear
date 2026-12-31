@@ -23,6 +23,8 @@ export interface Prefs {
   textChainsOff: boolean;
   /** Text plan: a short morning summary by text as well. */
   textMorning: boolean;
+  /** Text plan: how small a crash to text about. "full" is every lane blocked only, and is where everyone starts. */
+  textCrash: CrashLevel;
   /** Text plan: no texts from this hour until quietTo, Pacific time. Equal hours means no quiet time. */
   quietFrom: number;
   quietTo: number;
@@ -32,6 +34,14 @@ export interface Prefs {
   pauseUntil: string;
 }
 
+/** How much to hear about crashes by text: every lane blocked only, any lane blocked, or every crash on the highways. */
+export type CrashLevel = 'full' | 'lanes' | 'all';
+export const CRASH_LEVELS: { key: CrashLevel; name: string; blurb: string }[] = [
+  { key: 'full', name: 'Only when every lane is blocked', blurb: 'The fewest texts. This is where everyone starts.' },
+  { key: 'lanes', name: 'When any lane is blocked', blurb: 'Crashes and hazards that block part of a highway.' },
+  { key: 'all', name: 'Every crash on the highways', blurb: 'Even when no lane is reported blocked. The most texts.' },
+];
+
 /** The snow amounts people can choose between, in inches. */
 export const SNOW_STEPS = [3, 6, 12];
 
@@ -39,7 +49,7 @@ export const SNOW_STEPS = [3, 6, 12];
 export const MORNING_HOURS = [5, 6, 7, 8];
 
 export const DEFAULT_PREFS: Prefs = { roads: [], days: [], morning: true, morningHour: 6, closures: true, snow: 6, warnings: true,
-  textClosed: true, textReopened: true, textChainsOn: true, textChainsOff: true, textMorning: true, quietFrom: 21, quietTo: 6, textCap: 10,
+  textClosed: true, textReopened: true, textChainsOn: true, textChainsOff: true, textMorning: true, textCrash: 'full', quietFrom: 21, quietTo: 6, textCap: 10,
   pauseUntil: '' };
 
 /** The daily text limits people can choose between. */
@@ -71,6 +81,7 @@ export function normalizePrefs(raw: unknown): Prefs {
     textChainsOn: flag(r.textChainsOn),
     textChainsOff: flag(r.textChainsOff),
     textMorning: flag(r.textMorning),
+    textCrash: r.textCrash === 'lanes' || r.textCrash === 'all' ? r.textCrash : 'full',
     quietFrom: hourOr(r.quietFrom, DEFAULT_PREFS.quietFrom),
     quietTo: hourOr(r.quietTo, DEFAULT_PREFS.quietTo),
     textCap: TEXT_CAPS.includes(Number(r.textCap)) ? Number(r.textCap) : DEFAULT_PREFS.textCap,

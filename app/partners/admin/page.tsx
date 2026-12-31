@@ -12,6 +12,7 @@ import { suggestCode, waitingApplications } from '@/lib/partner-applications';
 import { type FoldItem, FoldList } from './fold-list';
 import { HostsSection } from './hosts-section';
 import { IncidentLogSection } from './incident-log-section';
+import { announcePending } from '@/lib/choose-link';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Partners', robots: { index: false, follow: false }, referrer: 'no-referrer' };
@@ -55,6 +56,7 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
   const partners = await listPartners();
   const all = await Promise.all(partners.map(async (p) => ({ p, stats: await partnerStats(p.code), hostStats: await hostReferralStats(p.code), gifts: await giftCounts(p.code), discount: await discountState(p).catch(() => 'unknown' as const) })));
   const waiting = await waitingApplications();
+  const announceLeft = await announcePending().catch(() => null);
   const owed = all.reduce((sum, x) => sum + x.stats.owedCents + x.hostStats.owedCents, 0);
   return (
     <div className="shell">
@@ -247,6 +249,20 @@ export default async function PartnerAdmin({ searchParams }: { searchParams: Pro
         </div>
       </details>
       {hostsOn() && <HostsSection />}
+      <div className="title" id="announce" style={{ marginTop: 28 }}>
+        <h1>Text subscribers</h1>
+      </div>
+      <p className="note">
+        The &ldquo;Choose your alerts&rdquo; announcement: one text and, where they have an email address, one email, telling each text subscriber they can now choose which alerts they get. Nobody gets it twice. People inside their quiet hours are left for a later press. Still to send: {announceLeft === null ? 'could not be counted' : announceLeft}.
+      </p>
+      {announceLeft !== null && announceLeft > 0 && (
+        <form method="post" action="/api/partners/admin">
+          <input type="hidden" name="action" value="announce-choose" />
+          <button className="button-quiet" type="submit" style={{ minHeight: 48, borderRadius: 14 }}>
+            Send the announcement to {announceLeft} subscriber{announceLeft === 1 ? '' : 's'}
+          </button>
+        </form>
+      )}
       <IncidentLogSection />
     </div>
   );
