@@ -68,7 +68,10 @@ describe('crash closure alerts', () => {
     expect(mails[0].subject).toBe('Big Bear road blocked: Hwy 330');
     expect(mails[0].text).toContain('CHP reports every lane blocked on Hwy 330');
     expect(mails[0].text).not.toContain('Caltrans has just reported a closure');
-    expect(texts).toEqual([{ to: '+19095551234', body: blockedText('Hwy 330', SAMPLE_INCIDENTS[0]) }]);
+    // This subscriber's first alert text carries their "Choose your alerts" link in place of the plain site address.
+    expect(texts).toHaveLength(1);
+    expect(texts[0].to).toBe('+19095551234');
+    expect(texts[0].body.replace(/ Choose your alerts: livebigbear\.com\/a\/[A-Z2-9]{10} Reply/, ' livebigbear.com Reply')).toBe(blockedText('Hwy 330', SAMPLE_INCIDENTS[0]));
     expect(texts[0].body).toContain('Hwy 330 BLOCKED. CHP reports every lane blocked');
 
     // Still blocked an hour later: nobody is told again.

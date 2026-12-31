@@ -2,6 +2,7 @@ import { markHostPaidOut, setHostTerms } from '@/lib/host-referrals';
 import { adminCookieOk, createPartner, dollars, markPaidOut, repairDiscount, setPartnerActive } from '@/lib/partners';
 import { isMailConfigured, sendMail, siteUrl } from '@/lib/mailer';
 import { approvedNotifyEmail, approveApplication, declineApplication, partnerApprovedMail, partnerWelcomeMail } from '@/lib/partner-applications';
+import { announceChoose } from '@/lib/choose-link';
 import { go } from '@/lib/text-http';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,10 @@ export async function POST(request: Request) {
       return back(`Approved ${done.partner.name} as ${done.partner.code}. ${mailed}`);
     }
     if (action === 'decline') return back((await declineApplication(form.get('id'))) ? 'Declined. Nothing was sent to them.' : 'That application has already been decided.');
+    if (action === 'announce-choose') {
+      const run = await announceChoose();
+      return back(`Announcement sent: ${run.texts} text${run.texts === 1 ? '' : 's'}, ${run.emails} email${run.emails === 1 ? '' : 's'}.${run.waiting > 0 ? ` ${run.waiting} left for later: inside their quiet hours, or paused. Press again in the daytime.` : ''}${run.failed > 0 ? ` ${run.failed} could not be sent.` : ''}`);
+    }
     if (action === 'on' || action === 'off') {
       return back((await setPartnerActive(form.get('code'), action === 'on')) ? `Switched ${action}.` : 'No such partner.');
     }

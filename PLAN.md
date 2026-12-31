@@ -702,3 +702,13 @@ Neal: "we want the user to be able to choose whatever data they want", and "we h
 - The incident log shows how many crash texts each report sent.
 - Database: new table `crash_text_log` (report, subscriber id, time; kept 30 days), new column `chp_incident_log.crash_texts`.
 - Still to do, agreed on the call: "Choose your alerts" with a link on the welcome text; a backup alert for slow drives (design not settled).
+
+### "Choose your alerts" (Dec 30, 2026)
+
+Agreed with Neal on a call. People forget they can tune their alerts and reply STOP instead.
+
+- **Short private link for texts**: `livebigbear.com/a/` and ten characters. Opens one page with the text choices only (what to text, crash level, quiet hours, daily limit). Never billing, the phone number or the email address: those stay behind the full signed link. Works seven days; a new one is made each time a link goes out. It stops working if the person leaves the text plan.
+- **On the welcome text**, then **about once a month** on an alert text that was going out anyway, in place of the plain site address. Never a text of its own.
+- **On every alert email**: a clear "Choose your alerts" line under the headline, as well as the small print link.
+- **One-off announcement**, only when Neal presses "Send the announcement" on the owner page: one text and, for a real confirmed address, one email to each text subscriber. Nobody gets it twice. People inside their quiet hours, or paused, are left for a later press. The text does not count against the daily limit.
+- Database: new table `text_choose_links`; new columns `email_subscribers.choose_link_at` and `choose_announced_at`. Additive. Expired links are deleted (with a `WHERE`) when a new one is made.
