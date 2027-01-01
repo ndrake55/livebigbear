@@ -178,19 +178,26 @@ export async function HomeView({ demo, picked, scene }: { demo?: string; picked?
           <Link href={`${base}/map`}>See the map</Link>
         </div>
         <div className="road-rows">
-          {snap.routes.map((r) => (
-            <Link key={r.def.id} href={`${base}/roads/${r.def.id}`} className="road-row">
-              <span className={`road-dot dot-${r.level}`} aria-hidden="true" />
-              <span className="row-text">
-                <span className="row-name">{r.def.name}</span>
-                <span className="row-sub">{r.def.sub}</span>
-                {chp.ok && blockingOn(chp.incidents, r.def.id) > 0 && (
-                  <span className="row-flag">{banner?.roads.some((b) => b.id === r.def.id) && r.level !== 'closed' ? 'CHP: every lane blocked, see below' : 'CHP: lanes blocked, see below'}</span>
-                )}
-              </span>
-              <span className={`tag tag-${r.level}`}>{LABEL[r.level]}</span>
-            </Link>
-          ))}
+          {snap.routes.map((r) => {
+            // CHP reports every lane blocked on a road Caltrans has not closed. The row must not say
+            // "Open" beside that: it shows "Blocked", and says which of the two sources says what.
+            const chpShut = Boolean(banner?.roads.some((b) => b.id === r.def.id)) && r.level !== 'closed';
+            return (
+              <Link key={r.def.id} href={`${base}/roads/${r.def.id}`} className="road-row">
+                <span className={`road-dot dot-${chpShut ? 'closed' : r.level}`} aria-hidden="true" />
+                <span className="row-text">
+                  <span className="row-name">{r.def.name}</span>
+                  <span className="row-sub">{r.def.sub}</span>
+                  {chpShut ? (
+                    <span className="row-flag">CHP reports every lane blocked, see below. Caltrans has not closed it.</span>
+                  ) : (
+                    chp.ok && blockingOn(chp.incidents, r.def.id) > 0 && <span className="row-flag">CHP: lanes blocked, see below</span>
+                  )}
+                </span>
+                <span className={`tag tag-${chpShut ? 'closed' : r.level}`}>{chpShut ? 'Blocked' : LABEL[r.level]}</span>
+              </Link>
+            );
+          })}
         </div>
         {!snap.demo && snap.ok && <ShareButton text={shareText(v, effectiveRoads(roads, chp), pacificTime(snap.fetchedAt))} path={href(picked?.slug)} label="Share the roads right now" />}
       </section>
