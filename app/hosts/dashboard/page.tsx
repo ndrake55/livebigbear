@@ -7,7 +7,7 @@ import { hostUsage } from '@/lib/guests';
 import { HOST_COOKIE, hostFromCookies, hostSignupOpen } from '@/lib/host-billing';
 import { PASS_LABEL } from '@/lib/host-mail';
 import { planSentence } from '@/lib/host-plan';
-import { HOST_COLORS, HOST_NAME_MAX, HOST_NOTE_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_TEXTS, hostColor, type HostTier, passesOnSale } from '@/lib/host-rules';
+import { HOST_COLORS, HOST_NAME_MAX, HOST_NOTE_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_TEXTS, hostColor, type HostTier, passesOnSale, hostSizeLine } from '@/lib/host-rules';
 import { HOST_COMMUNITIES, hostCounts, hostLive, hostsOn } from '@/lib/hosts';
 import { legal } from '@/lib/legal';
 import { money } from '@/lib/partner-offer';
@@ -132,7 +132,7 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
       <section className="card" style={{ marginTop: 14 }} id="plan">
         <h2>Your plan</h2>
         <p className="lede">
-          {HOST_TIER_NAME[host.tier]}, {PASS_LABEL[host.pass]}. Up to {HOST_TEXTS_PER_MONTH[host.tier]} guest texts a month.
+          {HOST_TIER_NAME[host.tier]}, {PASS_LABEL[host.pass]}. {hostSizeLine(host.tier)}
         </p>
         <p className="lede">{planSentence(host, now)}</p>
         {host.giftedBy && <p className="note">{host.source === 'promo' ? `Free from ${host.giftedBy}.` : `A gift from ${host.giftedBy}.`}</p>}
@@ -174,7 +174,7 @@ export default async function HostDashboard({ searchParams }: { searchParams: Pr
                           {pass === 'yearly' ? ' a year' : ''}
                         </strong>
                         <span className="row-sub">
-                          Up to {HOST_TEXTS_PER_MONTH[tier]} guest texts a month. {pass === 'yearly' ? 'Billed today, then once a year until you cancel.' : 'One payment. Does not renew.'}
+                          {hostSizeLine(tier)} {pass === 'yearly' ? 'Billed today, then once a year until you cancel.' : 'One payment. Does not renew.'}
                         </span>
                       </span>
                     </label>

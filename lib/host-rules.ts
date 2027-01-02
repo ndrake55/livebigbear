@@ -19,6 +19,30 @@ export const HOST_PRICES: Record<HostTier, Record<HostPass, number>> = {
 };
 export const HOST_TIER_NAME: Record<HostTier, string> = { solo: 'Solo Host', agency: 'Cabin Rental Agency' };
 
+/**
+ * The one wording for what each size and the yearly plan include (Jan 1, 2027). Every page, email
+ * and the Stripe payment page uses these, so they cannot drift apart. Cabins lead, because that is
+ * how a host sizes themselves up. The cabin numbers are a guide: nothing counts cabins. The guest
+ * texts are the real limit.
+ */
+export const HOST_CABINS: Record<HostTier, string> = { solo: 'For 1 to 3 cabins', agency: 'For 4 or more cabins' };
+/** "For 1 to 3 cabins. Up to 80 guest texts a month. Guest emails included." */
+export const hostSizeLine = (tier: HostTier) => `${HOST_CABINS[tier]}. Up to ${HOST_TEXTS_PER_MONTH[tier]} guest texts a month. Guest emails included.`;
+const dollars = (cents: number) => `$${cents % 100 === 0 ? cents / 100 : (cents / 100).toFixed(2)}`;
+/**
+ * The yearly plan in one sentence. With the free trial it says what the trial holds and, so
+ * nobody reads the trial's texts as the whole year, what follows it.
+ */
+export const hostYearlyLine = (tier: HostTier, trial = true) =>
+  trial
+    ? `${HOST_TRIAL_DAYS} days free, with up to ${HOST_TRIAL_TEXTS[tier]} guest texts during the trial. Then ${dollars(HOST_PRICES[tier].yearly)} a year, with up to ${HOST_TEXTS_PER_MONTH[tier]} guest texts a month. Cancel any time.`
+    : `${dollars(HOST_PRICES[tier].yearly)} a year, with up to ${HOST_TEXTS_PER_MONTH[tier]} guest texts a month. Billed once a year until you cancel.`;
+/** For the Stripe payment page, which has little room: the size, and the trial's texts when there is a trial. */
+export const hostStripeLine = (tier: HostTier, pass: HostPass, trial: boolean) =>
+  `${hostSizeLine(tier)}${pass === 'yearly' && trial ? ` The free trial includes up to ${HOST_TRIAL_TEXTS[tier]} guest texts.` : ''}`;
+/** A season pass in one sentence. */
+export const hostSeasonLine = (tier: HostTier) => `One payment. Up to ${HOST_TEXTS_PER_MONTH[tier]} guest texts a month. Does not renew.`;
+
 /** The summer pass is built in but not sold until the summer side of the app exists. */
 export const SUMMER_PASS_ON = false;
 

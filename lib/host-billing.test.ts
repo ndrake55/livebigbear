@@ -340,7 +340,7 @@ describe('the host checkout at Stripe', () => {
 
   it('yearly: a subscription with a 7-day trial, a card asked for up front, tagged as a host purchase', async () => {
     const calls = capture();
-    await createHostCheckout({ site: 'https://www.livebigbear.com', priceId: 'price_sy', yearly: true, trialDays: 7, email: 'host@example.com', metadata: hostCheckoutMeta({ signup: '5' }, 'solo', 'yearly') });
+    await createHostCheckout({ site: 'https://www.livebigbear.com', priceId: 'price_sy', yearly: true, trialDays: 7, includes: 'For 1 to 3 cabins. Up to 80 guest texts a month. Guest emails included.', email: 'host@example.com', metadata: hostCheckoutMeta({ signup: '5' }, 'solo', 'yearly') });
     const p = Object.fromEntries(calls[0]);
     expect(p).toMatchObject({
       mode: 'subscription',
@@ -358,7 +358,7 @@ describe('the host checkout at Stripe', () => {
 
   it('a season pass: one payment, no trial, a customer kept for refunds', async () => {
     const calls = capture();
-    await createHostCheckout({ site: 'https://www.livebigbear.com', priceId: 'price_sw', yearly: false, trialDays: 0, email: 'host@example.com', metadata: hostCheckoutMeta({ signup: '5' }, 'solo', 'winter') });
+    await createHostCheckout({ site: 'https://www.livebigbear.com', priceId: 'price_sw', yearly: false, trialDays: 0, includes: 'For 1 to 3 cabins. Up to 80 guest texts a month. Guest emails included.', email: 'host@example.com', metadata: hostCheckoutMeta({ signup: '5' }, 'solo', 'winter') });
     const p = Object.fromEntries(calls[0]);
     expect(p).toMatchObject({ mode: 'payment', customer_creation: 'always', 'payment_intent_data[metadata][product]': HOST_PRODUCT });
     expect(p['subscription_data[trial_period_days]']).toBeUndefined();
@@ -367,7 +367,7 @@ describe('the host checkout at Stripe', () => {
 
   it('has no partner code or discount unless one is passed in, never a discount box, and never the text plan’s consent wording', async () => {
     const calls = capture();
-    await createHostCheckout({ site: 'https://x', priceId: 'price_sy', yearly: true, trialDays: 0, email: 'h@example.com', customerId: 'cus_1', metadata: hostCheckoutMeta({ host: '9' }, 'agency', 'yearly') });
+    await createHostCheckout({ site: 'https://x', priceId: 'price_sy', yearly: true, trialDays: 0, includes: 'For 1 to 3 cabins. Up to 80 guest texts a month. Guest emails included.', email: 'h@example.com', customerId: 'cus_1', metadata: hostCheckoutMeta({ host: '9' }, 'agency', 'yearly') });
     const p = Object.fromEntries(calls[0]);
     expect(Object.keys(p).join(' ')).not.toMatch(/\bref\b|promotion|discount|phone_number_collection/);
     expect(p.customer).toBe('cus_1');
