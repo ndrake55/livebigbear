@@ -151,7 +151,8 @@ export default function TermsPage() {
           <p className="lede">
             <strong>Guest texts.</strong> Each plan includes a number of guest texts a month: up to {HOST_TEXTS_PER_MONTH.solo} for Solo
             Host and up to {HOST_TEXTS_PER_MONTH.agency} for Cabin Rental Agency. If they are used up, guest texts pause until the next
-            month and guests are offered email alerts instead. You are never charged extra.
+            month and guests are offered email alerts instead. You are never charged extra. Where we describe a plan by a number of
+            cabins, that is a guide to choosing a size, not a limit: the guest texts are the limit.
           </p>
           <p className="lede">
             <strong>Your name and note.</strong> The name and note you put on your guest page must be your own cabin or business, must

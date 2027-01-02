@@ -7,7 +7,7 @@ import { SITE } from '@/lib/site';
 import { pacificTime } from '@/lib/view';
 import { GIFT_PACK_PAYS_FOR, GIFT_PACK_SIZE, giftLabel, giftToken, giftUsable, listGifts } from '@/lib/host-gifts';
 import { hostReferralStats } from '@/lib/host-referrals';
-import { HOST_PRICES, HOST_TIER_NAME, passesOnSale } from '@/lib/host-rules';
+import { HOST_PRICES, HOST_TIER_NAME, passesOnSale, HOST_CABINS, HOST_TEXTS_PER_MONTH } from '@/lib/host-rules';
 import { isStripeConfigured } from '@/lib/stripe';
 import { CopyBox } from '../../../hosts/host-tools';
 import { hostsOn } from '@/lib/hosts';
@@ -113,8 +113,8 @@ export default async function PartnerPage({ params, searchParams }: { params: Pr
                   For
                 </label>
                 <select className="signup-input" style={{ width: '100%' }} id="gift-tier" name="tier" defaultValue="solo">
-                  <option value="solo">{HOST_TIER_NAME.solo}: one to three cabins</option>
-                  <option value="agency">{HOST_TIER_NAME.agency}: many cabins</option>
+                  <option value="solo">{HOST_TIER_NAME.solo}: {HOST_CABINS.solo.toLowerCase()}, up to {HOST_TEXTS_PER_MONTH.solo} guest texts a month</option>
+                  <option value="agency">{HOST_TIER_NAME.agency}: {HOST_CABINS.agency.toLowerCase()}, up to {HOST_TEXTS_PER_MONTH.agency} guest texts a month</option>
                 </select>
               </div>
               <div>

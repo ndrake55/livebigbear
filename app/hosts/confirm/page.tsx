@@ -6,7 +6,7 @@ import { giftById, giftLabel, giftUsable } from '@/lib/host-gifts';
 import { planLine } from '@/lib/host-mail';
 import { promoById, promoLabel, promoOpen } from '@/lib/host-promos';
 import { hostPriceAfter, hostTerms } from '@/lib/host-referrals';
-import { HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, passesOnSale } from '@/lib/host-rules';
+import { HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, passesOnSale, hostSizeLine, hostYearlyLine } from '@/lib/host-rules';
 import { money } from '@/lib/partner-offer';
 import { hostByEmail, hostsOn } from '@/lib/hosts';
 import { verifyLink } from '@/lib/tokens';
@@ -139,6 +139,7 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
               <strong>{signup.name}</strong>
             </p>
             <p className="lede">{planLine(signup.tier, signup.pass)}</p>
+            <p className="note">{hostSizeLine(signup.tier)}</p>
             {terms && terms.discountPct > 0 && (
               <p className="host-say">
                 {terms.discountPct}% off your first {signup.pass === 'yearly' ? 'year' : 'pass'}, with the code from {terms.partner.name}. You pay {money(hostPriceAfter(signup.tier, signup.pass, terms.discountPct))}
@@ -147,7 +148,7 @@ export default async function HostConfirmPage({ searchParams }: { searchParams: 
             )}
             <p className="note">
               {signup.pass === 'yearly'
-                ? `The first ${HOST_TRIAL_DAYS} days are free, with up to ${HOST_TRIAL_TEXTS[signup.tier]} guest texts. Cancel before they end and you pay nothing. After that it renews once a year until you cancel.`
+                ? `${hostYearlyLine(signup.tier)} Cancel before the ${HOST_TRIAL_DAYS} days end and you pay nothing. After that it renews once a year until you cancel.`
                 : 'One payment for this season. It does not renew.'}
             </p>
             <form method="post" action="/api/hosts/checkout" style={{ marginTop: 14 }}>

@@ -3,7 +3,7 @@ import { ExplainerVideo } from '../explainer-video';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadGuestData } from '@/lib/guest-data';
-import { HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
+import { HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, HOST_TRIAL_TEXTS, type HostPass, type HostTier, passesOnSale, hostSizeLine, hostYearlyLine } from '@/lib/host-rules';
 import { hostSignupOpen } from '@/lib/host-billing';
 import { hostsOn } from '@/lib/hosts';
 import { isMailConfigured } from '@/lib/mailer';
@@ -26,7 +26,7 @@ const PASS_NAME: Record<HostPass, string> = { winter: 'Winter Pass', summer: 'Su
 const PASS_NOTE: Record<HostPass, string> = {
   winter: 'One payment. Runs through April 30. Does not renew.',
   summer: 'One payment. Runs through October 31. Does not renew.',
-  yearly: `${HOST_TRIAL_DAYS} days free, then billed once a year. Cancel any time.`,
+  yearly: '',
 };
 const TIERS: HostTier[] = ['solo', 'agency'];
 
@@ -34,7 +34,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'What do my guests get?', a: 'A page with your cabin or agency name on it that shows whether the roads to Big Bear are open, closed or under chain control right now, with the weather and a live camera. They can also get free road alerts by email or text for the days of their stay.' },
   { q: 'Do guests need an app or an account?', a: 'No. They open your link or scan your QR code. Alerts stop by themselves when their stay ends.' },
   { q: 'Does it work with Airbnb, Vrbo or my booking software?', a: 'Yes, because it does not connect to any of them. You paste your link into your booking message or print the QR code for the cabin.' },
-  { q: 'What is the difference between Solo and Agency?', a: `How many guest texts are included each month: up to ${HOST_TEXTS_PER_MONTH.solo} for Solo and up to ${HOST_TEXTS_PER_MONTH.agency} for Agency. Guest emails are included on both. Most hosts with one to three cabins fit Solo.` },
+  { q: 'What is the difference between Solo and Agency?', a: `Solo Host is for 1 to 3 cabins and includes up to ${HOST_TEXTS_PER_MONTH.solo} guest texts a month. Cabin Rental Agency is for 4 or more cabins and includes up to ${HOST_TEXTS_PER_MONTH.agency}. Guest emails are included on both. The cabin numbers are a guide to picking a size: the guest texts are the limit.` },
   { q: 'What happens if I use all my texts in a month?', a: 'Guest texts pause until the next month and new guests are offered email alerts. You are never charged extra, and your guest page keeps working.' },
   { q: 'Is this run by Caltrans?', a: 'No. Live Big Bear is an independent site. It reads the public Caltrans and CHP feeds every few minutes and puts the answer in one place.' },
   { q: 'What if I stop paying?', a: 'Your page address keeps working and shows road conditions without your name. Your printed QR code never leads to an error, and paying again restores your page.' },
@@ -170,15 +170,14 @@ export default async function HostsPage() {
             <div key={tier} className="host-price">
               <h3>{HOST_TIER_NAME[tier]}</h3>
               <p className="note" style={{ margin: 0 }}>
-                Up to {HOST_TEXTS_PER_MONTH[tier]} guest texts a month. Guest emails included.{tier === 'solo' ? ' Fits most hosts with one to three cabins.' : ' For agencies and hosts with many cabins.'}
+                {hostSizeLine(tier)}
               </p>
               {SHOWN_PASSES.map((pass) => (
                 <div key={pass} className="host-price-row">
                   <span className="row-text">
                     <span className="row-name">{PASS_NAME[pass]}</span>
                     <span className="row-sub">
-                      {passes.includes(pass) ? PASS_NOTE[pass] : SUMMER_SOON}
-                      {pass === 'yearly' ? ` The trial includes up to ${HOST_TRIAL_TEXTS[tier]} guest texts.` : ''}
+                      {pass === 'yearly' ? hostYearlyLine(tier) : passes.includes(pass) ? PASS_NOTE[pass] : SUMMER_SOON}
                     </span>
                   </span>
                   <span className="host-price-amount">

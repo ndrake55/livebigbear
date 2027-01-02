@@ -760,3 +760,15 @@ Agreed with Neal on Dec 30 and 31. Live Cajon Pass switched off its Las Vegas le
 - Cabin guests are not included.
 - Database: new tables `drive_backups` and `backup_text_log`, kept 30 days.
 - It can be 20 to 40 minutes behind the road, and it knows nothing between 11 PM and 5 AM.
+
+### Host plans: one wording everywhere (Jan 1, 2027)
+
+Neal read the Yearly line on the price card, "The trial includes up to 20 guest texts", as $79 a year buying 20 texts. The prices were always in one place in the code; the words around them were not.
+
+- One wording, in `lib/host-rules.ts`, used by every page, the emails and the Stripe payment page:
+  - Solo Host: "For 1 to 3 cabins. Up to 80 guest texts a month. Guest emails included."
+  - Cabin Rental Agency: "For 4 or more cabins. Up to 400 guest texts a month. Guest emails included."
+  - Yearly: "7 days free, with up to 20 guest texts during the trial. Then $79 a year, with up to 80 guest texts a month. Cancel any time."
+- Cabins lead, because that is how a host sizes themselves up. The cabin numbers are a guide: nothing counts cabins, and nothing stops a five-cabin host buying Solo. The guest texts are the limit, and the "nearly out" email is the nudge to move up. The Terms say so.
+- No ceiling on Agency: the page already says to contact us past 400 texts a month.
+- Not changed: any price, any limit, what Stripe charges. The Stripe product names are typed in Stripe and are not set by the app.

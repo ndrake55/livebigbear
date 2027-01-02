@@ -2,7 +2,7 @@
 
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import type { GuestData } from '@/lib/guest-data';
-import { cleanHostName, DEFAULT_HOST_COLOR, HOST_COLORS, HOST_NAME_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, type HostPass, type HostTier, slugFor } from '@/lib/host-rules';
+import { cleanHostName, DEFAULT_HOST_COLOR, HOST_COLORS, HOST_NAME_MAX, HOST_PRICES, HOST_TEXTS_PER_MONTH, HOST_TIER_NAME, HOST_TRIAL_DAYS, type HostPass, type HostTier, slugFor, hostSizeLine, hostYearlyLine, hostSeasonLine } from '@/lib/host-rules';
 import { GuestRoadView } from '../guest-road-view';
 
 const SAMPLE_NAME = 'Cozy Pine Cabin';
@@ -194,7 +194,7 @@ export function HostPreview({ data, host, passes, canEmail, children }: { data: 
                   <input type="radio" name="tier" value={t} checked={tier === t} onChange={() => setTier(t)} />
                   <span>
                     <strong>{HOST_TIER_NAME[t]}</strong>
-                    <span className="row-sub">Up to {HOST_TEXTS_PER_MONTH[t]} guest texts a month</span>
+                    <span className="row-sub">{hostSizeLine(t)}</span>
                   </span>
                 </label>
               ))}
@@ -211,7 +211,7 @@ export function HostPreview({ data, host, passes, canEmail, children }: { data: 
                       {PASS_NAME[p]}, {price(HOST_PRICES[tier][p])}
                       {p === 'yearly' ? ' a year' : ''}
                     </strong>
-                    <span className="row-sub">{p === 'yearly' ? `${HOST_TRIAL_DAYS} days free, then billed once a year. Cancel any time.` : 'One payment. Does not renew.'}</span>
+                    <span className="row-sub">{p === 'yearly' ? hostYearlyLine(tier) : hostSeasonLine(tier)}</span>
                   </span>
                 </label>
               ))}

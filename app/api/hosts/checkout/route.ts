@@ -6,7 +6,7 @@ import { redeemGift } from '@/lib/host-gifts';
 import { redeemPromo } from '@/lib/host-promos';
 import { countHost, notFound404, sendNewHostMails } from '@/lib/host-http';
 import { hostTerms } from '@/lib/host-referrals';
-import { type HostPass, type HostTier, passesOnSale } from '@/lib/host-rules';
+import { type HostPass, type HostTier, passesOnSale, hostStripeLine } from '@/lib/host-rules';
 import { siteUrl } from '@/lib/mailer';
 import { createHostCheckout, ensureHostCoupon } from '@/lib/stripe';
 import { clientIp, go } from '@/lib/text-http';
@@ -71,6 +71,7 @@ export async function POST(request: Request) {
         priceId: hostPriceId(signup.tier, signup.pass),
         yearly: signup.pass === 'yearly',
         trialDays: hostTrialDays(signup.pass, true),
+        includes: hostStripeLine(signup.tier, signup.pass, true),
         email: signup.email,
         couponId: terms && terms.discountPct > 0 ? await ensureHostCoupon(terms.discountPct) : undefined,
         metadata: { ...hostCheckoutMeta({ signup: signup.id }, signup.tier, signup.pass), ...(terms ? { ref: terms.partner.code } : {}) },
@@ -95,6 +96,7 @@ export async function POST(request: Request) {
       yearly: pass === 'yearly',
       // The free trial is for a first signup only.
       trialDays: hostTrialDays(pass, false),
+      includes: hostStripeLine(tier, pass, false),
       email: host.email,
       customerId: host.customer || undefined,
       metadata: hostCheckoutMeta({ host: host.id }, tier, pass),

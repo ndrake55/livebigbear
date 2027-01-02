@@ -1,4 +1,4 @@
-import { HOST_PRICES, HOST_TIER_NAME, HOST_TRIAL_DAYS, type HostPass, type HostTier } from './host-rules';
+import { HOST_PRICES, HOST_TIER_NAME, HOST_TRIAL_DAYS, type HostPass, type HostTier, hostSizeLine, hostYearlyLine } from './host-rules';
 import type { Host } from './hosts';
 import type { HostSignup } from './host-billing';
 import type { Mail } from './mailer';
@@ -33,7 +33,8 @@ export function hostConfirmMail(signup: HostSignup, url: string, giftFrom = ''):
     const html = page([`<strong>${esc(giftFrom)}</strong> has given you guest road alerts for <strong>${esc(signup.name)}</strong>.`, `Plan: ${esc(HOST_TIER_NAME[signup.tier])}, ${PASS_LABEL[signup.pass]}. It is already paid for.`], { url, label: 'Open my guest page' }, 'The link works for 48 hours. If this was not you, ignore this email. No page is made.');
     return { to: signup.email, subject: 'Your gift: a guest road page for your cabin', text, html };
   }
-  const trial = signup.pass === 'yearly' ? ` The first ${HOST_TRIAL_DAYS} days are free and you can cancel before they end.` : '';
+  // The same words as the hosts page and the payment page: what the size includes and, for yearly, the trial and what follows it.
+  const trial = ` ${hostSizeLine(signup.tier)}${signup.pass === 'yearly' ? ` ${hostYearlyLine(signup.tier)}` : ''}`;
   const text = [
     `You asked to set up guest road alerts for ${signup.name} on Live Big Bear.`,
     '',

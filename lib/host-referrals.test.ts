@@ -217,7 +217,7 @@ describe('the discount at Stripe', () => {
     await expect(ensureHostCoupon(2.5)).rejects.toThrow();
 
     calls.length = 0;
-    await createHostCheckout({ site: 'https://x', priceId: 'price_sy', yearly: true, trialDays: 7, email: 'o@example.com', couponId: 'host-first-25', metadata: { ...hostCheckoutMeta({ signup: '5' }, 'solo', 'yearly'), ref: 'PINEREALTY' } });
+    await createHostCheckout({ site: 'https://x', priceId: 'price_sy', yearly: true, trialDays: 7, includes: 'For 1 to 3 cabins. Up to 80 guest texts a month. Guest emails included.', email: 'o@example.com', couponId: 'host-first-25', metadata: { ...hostCheckoutMeta({ signup: '5' }, 'solo', 'yearly'), ref: 'PINEREALTY' } });
     expect(calls[0].body).toMatchObject({ 'discounts[0][coupon]': 'host-first-25', 'metadata[ref]': 'PINEREALTY', 'subscription_data[metadata][ref]': 'PINEREALTY' });
     // The buyer is never given a box to type some other code into.
     expect(Object.keys(calls[0].body).join(' ')).not.toMatch(/allow_promotion_codes/);

@@ -221,6 +221,8 @@ export async function createHostCheckout(opts: {
   yearly: boolean;
   /** Free days before the first yearly charge. 0 for none. */
   trialDays: number;
+  /** What the size includes, in the site's own words, shown above the pay button. */
+  includes: string;
   email: string;
   /** An existing Stripe customer, when a host buys again. */
   customerId?: string;
@@ -235,8 +237,8 @@ export async function createHostCheckout(opts: {
     success_url: `${opts.site}/api/hosts/return?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${opts.site}/hosts#start`,
     'custom_text[submit][message]': opts.yearly
-      ? `Guest road alerts for cabin hosts.${opts.trialDays > 0 ? ` Free for ${opts.trialDays} days, then billed once a year.` : ' Billed once a year.'} Renews yearly until canceled. Cancel any time from your host page. Terms: livebigbear.com/terms`
-      : 'Guest road alerts for cabin hosts. One payment for this season. It does not renew. Terms: livebigbear.com/terms',
+      ? `Guest road alerts for cabin hosts. ${opts.includes}${opts.trialDays > 0 ? ` Free for ${opts.trialDays} days, then billed once a year.` : ' Billed once a year.'} Renews yearly until canceled. Cancel any time from your host page. Terms: livebigbear.com/terms`
+      : `Guest road alerts for cabin hosts. ${opts.includes} One payment for this season. It does not renew. Terms: livebigbear.com/terms`,
   };
   const under = opts.yearly ? 'subscription_data' : 'payment_intent_data';
   for (const [k, v] of Object.entries(opts.metadata)) {
